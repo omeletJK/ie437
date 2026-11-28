@@ -8,22 +8,38 @@
    predictor and a better controller — the shape of Figure 5 of
    the differentiable-MPC paper, reproduced from first principles.
 
-   truth      x' = 0.9 x + b(x) u,   b(x) = 1 + 0.6 x^2
+   The system is the heater of Lectures 9–11 with an actuator that
+   grows stronger away from the origin:
+   truth      x' = x + b(x) u,   b(x) = 1 + 0.6 x^2
    model      x' = a x + b u                (b cannot depend on x)
-   planner    min_u (x')^2 + 0.5 u^2   =>   u = -[ab/(b^2+0.5)] x
-   expert     the same planner on the TRUE dynamics
+   planner    min_u (x')^2 + u^2   =>   u = -[ab/(b^2+1)] x
+   expert     the same planner on the TRUE local gain, u = -[b(x)/(b(x)^2+1)] x
 
-   Both losses have closed forms in the fitted parameters, so
-   nothing here is sampled. Checked in node against a direct
-   quadrature over both distributions; the two agree to 5 dp.
-   At the default setting the prediction-fitted model predicts
-   3.5x better and controls 4.7x worse.
+   Closed forms in the fitted parameters (nothing here is sampled):
+     data   x ~ N(0, 0.5²), u ~ U(−1, 1)  (E u² = 1/3)
+     prediction loss  E[(x' − a x − b u)²]
+        = (1 − a)² E x² + (1/3) (E b(x)² − 2 b E b(x) + b²),
+        E b(x) = 1 + 0.6 σ²,  E b(x)² = 1 + 1.2 σ² + 3·0.36 σ⁴
+        (the cross term vanishes because E u = 0), minimised at
+        a = 1, b = E b(x) = 1.15
+     task loss  E_task[(k x − k*(x) x)²] = k² E x² − 2k E[x² k*(x)] + E[x² k*(x)²]
+        over the task's x ~ N(0, σ_task²), k = ab/(b² + 1); the task fit
+        hits k_task = E[x² k*(x)]/E x² and breaks the tie among (a, b) by
+        prediction loss.
+   Checked in node against a direct quadrature over both
+   distributions; the two agree to 5 dp at σ_task = 0.3 and 1.1
+   (prediction losses 0.01500 / 0.04520, task losses 0.05004 / 0.01401).
+   At the default setting (σ_task = 1.1) the prediction-fitted model
+   (a = 1.00, b = 1.15, k = 0.495) predicts 3.0x better and controls
+   3.6x worse than the task-fitted one (a = 0.65, b = 1.17, k = 0.323).
+   Across the slider: σ 0.3 → 1.0x / 1.1x (the fits coincide),
+   0.5 → 1.1x / 1.6x, 0.8 → 1.7x / 2.5x, 1.1 → 3.0x / 3.6x, 1.5 → 5.2x / 5.5x.
    ============================================================ */
 IE437.widget('task-vs-prediction', function (host) {
   var E = IE437.el;
   var INK = '#16181D', BLUE = '#2563EB', GREEN = '#16A34A', AMBER = '#D97706', SLATE = '#64748B';
 
-  var A = 0.9, G = 0.6, LAM = 0.5, SD = 0.5, EU2 = 1 / 3;
+  var A = 1.0, G = 0.6, LAM = 1.0, SD = 0.5, EU2 = 1 / 3;
   function bx(x) { return 1 + G * x * x; }
   function kstar(x) { var b = bx(x); return A * b / (b * b + LAM); }
   function kmod(a, b) { return a * b / (b * b + LAM); }
@@ -139,8 +155,8 @@ IE437.widget('task-vs-prediction', function (host) {
       '<br><br>predicts <b>' + (lpT / lpP).toFixed(1) + '&times;</b> worse' +
       '<br>controls <b>' + (ltP / ltT).toFixed(1) + '&times;</b> better';
     host.querySelector('[data-note]').innerHTML = (si === 0)
-      ? 'With the task inside the data band the two fits <b>coincide</b>. Task-loss training buys nothing when the model is already right where it is used.'
-      : 'The model class cannot bend, so it must choose <b>where</b> to be wrong. Prediction loss chooses on the data’s terms; the task loss chooses on the controller’s.';
+      ? 'Inside the data band the two fits <b>coincide</b>.<br>The task loss buys nothing where the model is already right.'
+      : 'The model class cannot bend.<br>It must choose <b>where</b> to be wrong.<br>Prediction loss serves the data.<br>The task loss serves the controller.';
   }
 
   IE437.slider(host.querySelector('[data-sl]'), {

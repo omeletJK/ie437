@@ -1,0 +1,450 @@
+# Ch 11 rework plan — the Ch 7–10 rules applied to Model-Based RL (2026-11-28)
+
+*What Ch 11 (Model-Based Reinforcement Learning, 59 slides) needs to meet the rules settled on
+Ch 7 (2026-11-09), Ch 8 (2026-11-11), Ch 9 (2026-11-15) and Ch 10 (2026-11-21 to 25). Written
+before the work, for the professor's approval. The source is `lecture_slides/10. Model Based
+Reinforcement Learning.pdf`, 141 pages, numbered 10 because it predates the renumbering (kept
+outside the repository, present on the authoring machine), extracted page by page in
+`md/_source/ch11_extract.md`. The source is five internal "MBRL lectures" plus a second author's
+differentiable-MPC deep-dive; its own organising figure is the four-row ladder of p. 2, walked one
+row at a time on pp. 3–8.*
+
+## Diagnosis
+
+- **Layout is nearly clean.** The walk (67 built slides, every press, 1280 × 720) finds one
+  squeezed slide (Backup 3, the four-versions table with its `small` paragraph, 12 px over the
+  fill), no slide past the footer, no overlapping blocks, no over-wide formula, no console errors;
+  several slides sit exactly at capacity. The sentence-wrap detector (`_wrap.mjs`) flags 98 blocks
+  where a sentence starts mid-line and 37 orphans on 55 of the 67 slides, ledes, captions, table
+  cells and both standouts included; Ch 10 had 86 before its pass. The chapter has never had the
+  one-sentence-per-line pass.
+- **Five slides carry a picture** (widgets `model-use-ladder`, `rollout-drift`, `dyna-imagination`,
+  `task-vs-prediction`, and the hand-drawn `dreamer-learning-loop.svg`). The other fifty-four are
+  formulas, tables and prose: the Ch 7–10 situation. The source is unusually rich in figures to
+  restore: the ladder (p. 2) and its lit walk (pp. 3–8); the learned-line-against-true-curve
+  picture (p. 16); the car leaving its lane and the car corrected (pp. 25–26, "REPLANNING HELPS
+  WITH MODEL ERRORS"); the HalfCheetah curve with "about 10 minutes" against "about 10 days"
+  (p. 29); the compounding staircase where data boxes turn into predicted boxes (p. 37) and its
+  "R.V.s | Data" annotation (p. 38); the fan of rollouts with widening slices (p. 41); PILCO's
+  three panels of model bias (p. 63); the backprop chain with the model's trajectory drifting
+  under it (pp. 61, 69); the three-stage build-up of trajectory optimisation into imitation
+  (pp. 70–72) and the three-row ladder of optimisation problems (p. 74); Sutton's
+  value/experience/model triangle (p. 98) and the short blue arrows sprouting from real
+  trajectories (pp. 100–101); the two loop pictures, agent against agent-with-model (p. 125); the
+  runtime bars (p. 134) and the non-realisable pendulum (p. 136).
+- **The source's argument is kept, but in the wrong form.** The source's Act 2 is an escalation,
+  Version 1 → 2 → 3 → 3+ → 4, each introduced by naming the failure of the last (pp. 17–47). The
+  deck has the versions, as `::: block` pseudocode, the form the professor rejected on 2026-11-11,
+  and interrupts them with a system-identification table, two arithmetic heater slides and a
+  "what does plan through the model compute" table before the loop is even closed.
+- **The three routes are exiled.** The source's third lecture (pp. 57–111, the largest) gives
+  three ways from a learned model to a policy: backprop through the model (PILCO), imitate
+  optimal control (GPS, PLATO), use the model's samples (Dyna, NAF, MBPO). The deck keeps Dyna and
+  MBPO as Act 3, and sends Routes 1 and 2, the three-row ladder (p. 74), the dual-descent
+  derivation (p. 75) and the "hazard admitted by the method's own authors" (p. 108) to two
+  extension sections *after* the closing, which nobody reaches.
+- **Act 4 is not in the source.** Six slides on Dreamer, DreamerV3 (Nature 2025) and a comparison
+  table of PETS, MBPO and Dreamer. The source names Dreamer once, on p. 118, as the horizon of
+  end-to-end policy learning ("learn simultaneously both the dynamic model and the policy"). The
+  slide "What imagination teaches — calculate one target" is arithmetic in prose. Under the rule
+  that a paper is cited where it carries a step, Dreamer carries one step, not an act.
+- **Derivations are archived.** Seven backup slides and two extension sections, twenty-one slides
+  after the closing: the KKT differentiation (Backup 1), the GPS program (Backup 2), the four
+  versions side by side (3), the sample-efficiency trade (4, 4b), GPS by alternation, the local
+  linear-Gaussian controller, PLATO, the whole differentiable-MPC bridge, the three routes, the
+  bilevel design return. The rule since 2026-11-11: derivations in the body, one line per press,
+  no appendix.
+- **No algorithm boxes, no ladder, no paper cards, no tracker.** The source has algorithm boxes
+  on pp. 18, 24, 26, 47, 61, 67, 76, 99–101, 107 and 131; twelve `{p}` citations carry the papers;
+  "Where we are" is a table and the closing is the same table with a cell added.
+- **Six arithmetic slides.** "Plan twice" (a three-row table), the temperature thread and its
+  "Try it" (a second heater, two actions, as in old Ch 10), "Dyna — the same update from two
+  sources" (a table of targets), "Why rollout error grows" (a table of bounds), "What imagination
+  teaches" (a return computed by hand). Numbers go to the notes; the slide shows the picture.
+- **No running system.** Lectures 9 and 10 ran the heater, $x_{t+1}=x_t+u_t$, cost $x^2+u^2$,
+  gain $0.618$, through every act. Here the heater appears only in the two arithmetic slides;
+  `rollout-drift` runs $x'=0.45x+0.5\sin 2x+0.35u$, `task-vs-prediction` runs $x'=0.9x+b(x)u$,
+  `dyna-imagination` runs Sutton's maze. Nothing in the chapter *learns the heater's model*, which
+  is the one thing a student of Lectures 9 and 10 would expect to watch.
+- **Seams left open.** Lecture 8's counting-model slide ends "Lecture 11 returns to this branch
+  once the learned model can carry its weight"; Lecture 10's opening foil asks why "a whole
+  dynamics model is estimated first and then trusted as if it were true". Neither sentence is
+  picked up. Lecture 10's closing promises "MBPO trains SAC on short synthetic rollouts, Dreamer
+  trains an actor and a critic in latent imagination": true today, and must stay true. Lecture 12
+  opens on "Lectures 8–11 could collect new transitions during learning"; the deck's closing
+  does not say that every version here appends to $\mathcal D$.
+- **Clean-up.** About twenty US spellings (optimization ×6, regularization, emphasize ×3,
+  optimizer ×2, factorization ×2, summarizes, prioritizes, normalization, behaviors, maximizing,
+  minimizing); forty-four bullet lines; a "Return later" row that contradicts the body rule; page
+  references in `sub` lines; a Nature 2025 link; `{p}` citations without cards.
+
+## The spine — one loop, and what goes wrong with it at every step
+
+The professor's rule from the Ch 10 review (2026-11-23): no act scheme imposed from above; every
+step forced by the problem the previous one leaves, the act boundaries falling where the problem
+changes. The source gives the chain almost ready-made, because its Version 1 → 4 escalation and its
+three routes are each introduced by a failure. Read down the middle column:
+
+| what we have | what breaks | what changes, and where it comes from |
+|---|---|---|
+| Lectures 8 and 10 deleted the model twice and set two detours aside: count the model (Ch 8 p. 15), identify the system (Ch 10's opening foil) | the bill for deleting it: HalfCheetah's model-free curve needs "about 10 days" of real time where the model-based one needs "about 10 minutes" (p. 29); when real time is what is scarce, the detours were set aside too soon | put the model back, **learned**: run a base policy, fit $f$ to the transitions, plan through it (Version 1, p. 18); the ladder of p. 2 says what a model is for, a plan or a policy |
+| Version 1: fit once, plan, execute the plan | $p_{\pi_f}(s_t)\neq p_{\pi_0}(s_t)$ (p. 23): the plan goes where the data is not, and the model is a straight line through a cluster that the true curve leaves (p. 16); worse with capacity; Lecture 5's optimiser-as-adversary | collect where the plan goes: append what happened, refit, repeat (Version 2, p. 24) |
+| Version 2 | the plan is executed open loop; a mistake in the middle is never corrected (p. 25, the car leaves its lane); Lecture 9's plan-against-feedback picture | execute the first action, measure, re-plan (Version 3, MPC, p. 26): "the more you replan, the less perfect each plan needs to be", shorter horizons, even random shooting |
+| Version 3 | the plan is still a rollout of the model composed with its own output: the staircase (pp. 37–38), predicted boxes replacing data boxes, so error compounds along the horizon; and the planner acts on the model's mean, which it has no reason to doubt (p. 30) | a model that carries its own uncertainty: $\sigma^2=\sigma_s^2+\sigma_m^2$ (p. 31), an ensemble as the cheap posterior (p. 33), the GP (p. 36), an uncertain input propagated by samples (pp. 39–40), the fan (p. 41); plan against the spread (Version 3+, PETS, pp. 42–43) |
+| planning at every step | a search at every step is a search at deployment, forever; the ladder's right-hand column had a second consumer, the policy (p. 60); Lecture 10's object | learn a policy *from* the model, three routes (p. 60) |
+| Route 1: the model is differentiable, so backpropagate through it into the policy (p. 61), Lecture 9's shooting view, Lecture 10's pathwise gradient | a product of Jacobians over the horizon: parameter sensitivity, vanishing and exploding gradients, and no dynamic programming because $\theta$ couples every step (p. 69); model bias, three fits through nine points (p. 63) | PILCO keeps Route 1 and pays with a GP that carries its uncertainty through the horizon (pp. 62–68: 17.5 s of cart-pole); or give up the chain and let the trajectory optimiser, which *has* dynamic programming, do the hard part |
+| Route 2: let optimal control teach (pp. 70–74): one constraint added to Lecture 9's problem, $u_t=\pi_\theta(x_t)$, and the policy imitates the trajectory | the teacher's states are not the learner's (p. 92, DAgger's problem in control); the two must be made to agree | dual gradient descent (p. 75, with $d\mathcal L/dx^*=0$ struck out), the GPS alternation (pp. 76–77): "the optimal-control teacher adapts to the learner"; the local controller *is* $u=Kx$ with a Gaussian around it (p. 81); PLATO's KL term (p. 92) |
+| Route 2 needs a planner that works inside the model (iLQR, local linear-Gaussian dynamics); Lectures 8 and 10 already have learners | keep those learners untouched and let the model only *make data* (p. 97: the score-function gradient "does not require multiplying many Jacobians") | Route 3: Dyna (pp. 98–99), the same Q-update from two sources; the Dyna-style recipe (p. 100) |
+| Dyna | imagined data inherits the model's bias, "severe bias when the learned model is inaccurate" (p. 108, the method's own authors); planning harder on a wrong model is worse than not planning | short rollouts branched from real states, as few as one step (pp. 100–101, MBPO); NAF's $Q=V+A$ as Lecture 8's wall answered from the other side (p. 106) |
+| every version and every route fits the model on a prediction loss, "independent of task, dependent on dataset" (p. 126) | a model can be prediction-accurate where the task does not care and wrong where it does; Act 1's objection made precise | fit the model *through* the planner: treat MPC as a policy class (p. 126), differentiate the argmin by its KKT conditions (pp. 129–131), a model built to be planned in (ICNN, pp. 51–55); the ladder's third row, dynamics as an inductive bias |
+| a learned model, used three ways | the limits (p. 111): sometimes the model is harder to learn than the policy; every method here still appends to $\mathcal D$ | Lecture 12 strikes out that line |
+
+So the acts fall in three places, not four: **plan in it** (Version 1 → 3+, the source's second
+lecture), **learn a policy from it** (the three routes, the source's third lecture), **fit it for
+the task** (the source's fourth and fifth lectures and the deep-dive). The latent-space Version 4
+(pp. 44–49) answers a different problem, the observation being an image, and closes Act 1 as two
+slides; Dreamer is one slide of Act 3, the policy branch of the ladder's third row.
+
+## Work plan, in priority order
+
+**1. The opening: the two detours, the bill, the ladder.** Title → "The two detours" with both
+earlier sentences quoted as blocks: Lecture 8's "count the model, then value iteration" (Ch 8
+p. 15, with its own verdict "errors in the model compound through planning") and Lecture 10's
+"why estimate a whole dynamics model and then trust it" → "The bill for deleting the model":
+p. 29 redrawn (item 7a), the one number that justifies the chapter, with Nagabandi's card →
+"Two ways to come by a model" (p. 13), kept, bullets to prose → the ladder (p. 2, item 7b) as the
+figure the chapter returns to, with row 1 lit "Lecture 9" and row 4 lit "Lectures 8 and 10", then
+row 2's first arrow lit "today" → the learning route as one `lede` of the chain ("fit a model;
+plan in it; collect where the plan goes; re-plan every step; carry the model's uncertainty; learn
+a policy from it three ways; fit it for the task") plus the "Bring from" lines (Lecture 9: MPC,
+the Riccati gain, $u=Kx$; Lecture 10: the pathwise gradient, SAC; Lecture 2: the posterior;
+Lecture 5: the optimiser as adversary; Lecture 1: dual ascent, convexity, the trust region).
+
+**2. Act 1 as the escalation, each version an algorithm box with one line changed.** The first
+slide states the loop and the heater: a base policy excites the heater, least squares fits
+$x'=\hat a x+\hat b u$, the Riccati recursion gives $\hat k$ (item 8a), so Lecture 10's detour is
+done in one picture and found valid (p. 19, "yes: system identification"). Then the chain, one
+version per press of the box: Version 1 (p. 18) with its four lines; "does it work? No" with the
+p. 16 picture on the heater (item 7c) and $p_{\pi_f}\neq p_{\pi_0}$ labelled as what the picture
+shows; Version 2 (p. 24), line 5 lit and the loop arrow drawn; the lane (p. 25, item 7d); Version 3
+(p. 26), two loops, "execute the first action" lit, with the heater's re-plan on
+`heater-pictures` `feedback` driven by a wrong model rather than a disturbance (item 9); the three
+sentences of p. 26 as the keypoint; what "plan through the model" computes, one slide (random
+shooting, CEM, gradient), numbers to the note. Then the compounding: the staircase (item 7e) with
+its "R.V.s | Data" line; `rollout-drift` re-run on the heater (item 8b); the bound
+$e_{t+1}\le Le_t+\epsilon$ in two `\step` lines, the table to the note. Then uncertainty: p. 30's
+flaw (the plan acts on the mean); $\sigma^2=\sigma_s^2+\sigma_m^2$ in three lines, labelled
+"Lecture 0's split, in dynamics"; three ways to $\sigma_m$ on one slide, the ensemble's two lines
+(p. 33) derived, the GP named as Lecture 4's posterior (p. 36), Bayes by Backprop one sentence;
+an uncertain input through the model (p. 39) in three lines, integral → GP → Monte Carlo; the fan
+(p. 41, item 7f) on the heater ensemble; PETS's card and box (p. 42) with the "under 100 000
+steps" number in the note; Version 4 as two slides (pp. 44–46: the three models over an image,
+the objective as Lecture 6's reconstruction plus prediction, E2C's payload that a linear latent
+makes Lecture 9 apply); the check. Hand-off keypoint: "every version here plans at every step; the
+ladder's right column had a second consumer".
+
+**3. Act 2 as the three routes, each with its failure.** The ladder with row 2's second arrow lit
+(p. 59) → the three routes (p. 60) as three lines with their course ancestry (Lecture 9's shooting;
+Lecture 9 teaching Lecture 10; Lecture 7 feeding Lecture 8) → **Route 1**: the backprop chain
+(p. 61, item 7g) and its box; the chain rule in two lines (the deck's $D_\theta a_t$, $D_\theta
+s_{t+1}$ recursion, labelled "the pathwise gradient of Lecture 10, through a learned $f$"); the
+heater's gradient against horizon (item 8c); PILCO's card with the model-bias picture (p. 63,
+item 7h), its GP on the state difference and the moment matching in the note, the 17.5 s and the
+$\R^4/\R^6/\R^{12}$ table in the note; "what goes wrong" (p. 69) as the picture of the model's
+trajectory drifting under the chain → **Route 2**: the three-stage build-up (pp. 70–72, item 7i)
+one press per stage; the three-row ladder (p. 74, item 7j) "Lecture 1 → Lecture 9 → Lecture 11 in
+three rows"; dual gradient descent (p. 75) in four `\step` lines with the vanishing term struck in
+red, labelled "Lecture 1's dual ascent, and the envelope argument Act 3 reuses"; the GPS
+alternation (pp. 76–77) as a box, trajectory optimisation / supervised fit / dual update, its card;
+the local controller slide (p. 81): the KL ball named as Lecture 10's trust region in trajectory
+space and the controller as Lecture 9's $u=Kx$ with a Gaussian around it; PLATO (p. 92), "the
+only difference from ordinary MPC is the KL term", one slide, the flight numbers in the note →
+**Route 3**: the two gradients side by side (p. 97) with the reason to prefer the score function;
+Sutton's triangle (p. 98, item 7k); Dyna's box (p. 99) with the imagined update lit and its card;
+the short-arrows picture (pp. 100–101, item 7l) with the branch length as the thing that changes;
+MBPO's card ("when to trust your model"); the heater Dyna demo (item 8d); the hazard admitted
+(p. 108) with NAF's $Q=V+A$ beside it as Lecture 8's wall answered (p. 106); the summary of the
+three routes (p. 110) as the act's last slide, which also names the next problem: "every route
+fitted the model on a prediction loss"; the check.
+
+**4. Act 3 as the model fitted for its use.** The ladder with row 3 lit (pp. 114, 117) → p. 126:
+the MPC problem with a learned $f_\theta$, "the model is learned by minimising the predictive
+loss, independent of task, dependent on dataset", and the idea "treat MPC as a policy class" → the
+three-column ledger (p. 127) as the act's thesis, loss moved from prediction to task → "differentiate
+a solution, first with one number" drawn (item 7m): the parabola moving with $\theta$ and $u^*$
+sliding → the KKT differentials (pp. 129–131, from Backup 1) in four `\step` lines, labelled, ending
+on "the backward pass is itself an LQR solve"; the runtime figure's numbers in the note (p. 134) →
+the non-realisable result (p. 136) on `task-vs-prediction` re-run on the heater (item 8e), the
+paper's own numbers in the note → a model built to be planned in: ICNN's convexity by construction
+(p. 52) in two lines, Lecture 1's answer imposed on a network, with the building result
+(pp. 55–56) as one sentence and the card → the policy branch of the same row: Dreamer (p. 118) as
+one slide, "the model and the policy learned together; Route 1's chain cut short by a critic in
+imagination; Lecture 3's hidden state, Lecture 6's latent, Lecture 10's actor–critic in one
+loop", with its card; DreamerV3 dropped → the check.
+
+**5. Algorithm boxes (`::: algorithm`), eight.** Version 1, Version 2 and Version 3 as one box
+grown line by line across three slides (the new line lit, the loop by indentation; Version 3's two
+loops as two `repeat` levels, as the source draws two arrows); PETS (ensemble, trajectory
+sampling, MPC); backprop into the policy (p. 61); GPS (pp. 76–77); Dyna (p. 99); the Dyna-style
+recipe with the branched rollout (pp. 100–101, MBPO). Same keyword column and
+act → observe → learn → move rhythm as Ch 7–10; each box before the demo that runs it.
+
+**6. The ladder of plates: one loop, the use of the model changed.** `mdp-pictures` ladder plates
+from the markdown, six at most. All plates share "collect $\mathcal D$ under the current policy;
+fit $f_\theta$; **use** $f_\theta$; act; append to $\mathcal D$" and change the *use* line in
+red: *Version 1* plan once and execute all → *Version 2* refit, plan, execute all → *Version 3*
+plan, execute the first action, re-plan → *Version 3+* plan against an ensemble of $f$ →
+*Dyna, MBPO* imagine transitions from real states and hand them to Lecture 8's or 10's learner →
+*end to end* fit $f_\theta$ by the task loss through the planner. Routes 1 and 2 are named in the
+plate notes. The closing standout reads the ladder in one breath.
+
+**7. The pictures, the chapter's own figure family.** A new widget `plan-pictures` for Act 1 and
+`route-pictures` for Acts 2–3, in the `pg-pictures` manner (one function per mode, stepped):
+(a) *the bill* — p. 29 as a schematic: cumulative reward against steps on a log axis, the three
+curves, the two braces "about 10 minutes" and "about 10 days"; not the paper's data, the paper's
+shape, and the note says so.
+(b) *the ladder, lit* — `model-use-ladder` gains a `lit` option (row and arrow keys as pp. 3–8 use
+them) so that the same figure opens the chapter with rows 1 and 4, opens Act 1 with row 2's first
+arrow, Act 2 with its second, Act 3 with row 3, and closes with everything lit. Unlike Ch 10's grid
+this figure moves at every act, which is the professor's condition for a tracker.
+(c) *the line through the cluster* — p. 16 on the heater: the true $f(x,u)$ at fixed $u$ as the
+red curve (linear in the band, bending outside), the fitted line through the green data, the plan
+walking out along the line.
+(d) *the lane* — pp. 25–26 as one stepped picture: the planned arrows veering out of the lane,
+then the car corrected by one re-plan with "replanning helps with model errors".
+(e) *the staircase* — pp. 37–38: rows of boxes, blue data boxes replaced by green predicted
+boxes one row per press, the "R.V.s | Data" bracket under the last row.
+(f) *the fan* — p. 41 on the heater: the measured trajectory, the ensemble's rollouts fanning,
+three green slices widening with horizon; computed from the fitted ensemble, not sketched.
+(g) *the backprop chain* — p. 61: $a_t=\pi_\theta(s_t)\to s_{t+1}=f(s_t,a_t)\to\dots$ with $r$
+hanging off each state, red backprop arrows on press one; press two adds p. 69's drifting
+trajectory under it.
+(h) *model bias* — p. 63: nine crosses, then three different interpolants, then the GP band;
+computed, with `gp-posterior`'s algebra.
+(i) *the three stages* — pp. 70–72: the planned dashed trajectory above the true one, the two
+reconciled, the policy's trajectory in red; one press per stage, the problem beside each.
+(j) *the three-row ladder* — p. 74 drawn with the source's colours: red objective, blue dynamics
+constraint, green policy constraint, one row per press.
+(k) *Sutton's triangle* — p. 98: value/policy, experience, model, with acting, direct RL, model
+learning and planning on the arcs; press one lights the direct-RL arc (Lecture 8), press two the
+planning arc through the model (Lecture 7's backup on an estimated model).
+(l) *the short arrows* — pp. 100–101: real trajectories with green dots, blue imagined arrows of
+length 1, then longer; a slider for the branch length.
+(m) *one number* — the one-step planner $\min_u \tfrac12(u-\theta)^2+\tfrac12u^2$ drawn: the
+parabola slides with $\theta$, $u^*$ follows at slope $\tfrac12$, the loss against the expert
+action marked.
+(n) *the two loops* — p. 125: agent against environment, then the model inside the agent's box
+with the $\approx$ mark on the environment; the picture Act 3's thesis sits on.
+
+**8. The heater through all three acts.** Lecture 9's heater, $x_{t+1}=x_t+u_t$, cost $x^2+u^2$,
+Riccati gain $0.618$, with the model now *unknown*:
+(a) `heater-model` mode `fit` — a random base policy excites the heater in a band, least squares
+fits $(\hat a,\hat b)$, the Riccati recursion gives $\hat k$ against $0.618$; with few noisy
+transitions $\hat k$ wanders and settles as data arrive. Version 1 on the heater, and the detour
+found valid.
+(b) `rollout-drift` re-parameterised to the heater — the true heater bends outside the band
+($x'=x+u+c\,g(x)$ with $g$ vanishing inside), the fitted line is exact inside; the open-loop plan
+from a start outside the band walks off, the re-planned one holds. Same three panels as now.
+(c) `heater-model` mode `backprop` — Route 1 on the heater: $J(k)$ under the fitted model over a
+horizon $T$, $dJ/dk$ by the chain rule, and its magnitude against $T$: flat while $|\hat a-\hat b k|<1$,
+exploding once the closed loop is unstable. Parameter sensitivity, watched.
+(d) `dyna-gain` — Route 3 on the heater: Lecture 10's `ddpg-gain` learner fed real transitions
+plus $K$ imagined ones per real step from the fitted model; the real steps needed to reach the gain
+within tolerance collapse as $K$ rises; then a biased $\hat b$ and the same $K$ sends the gain to
+the wrong value. The maze goes to the note.
+(e) `task-vs-prediction` re-parameterised to the heater — truth $x'=x+b(x)u$ with
+$b(x)=1+0.6x^2$, model $x'=ax+bu$, planner cost $x'^2+u^2$; the same closed forms. All five
+checked in node before the widget is written, as Ch 10's demos were.
+
+**9. Arithmetic slides become pictures, numbers to the notes.** "Plan twice" and the temperature
+thread: `heater-pictures` `feedback` with a wrong model (the plan predicts $x_1=1$ under the fitted
+line, the heater lands at $1.4$, the re-plan starts from $1.4$); the two-action variant and "Try
+it" dropped, as Ch 10 dropped them. "Dyna from two sources": item 8d. "Why rollout error grows":
+the bound in two lines, the table in the note. "What imagination teaches": gone with Dreamer's act.
+
+**10. The seams.** The opening quotes both detours and answers them with p. 29; "Yes: system
+identification" (p. 19) is the first slide of Act 1 and says "once the linear system is identified,
+Lecture 9 applies" (p. 21); Route 2's local controller is Lecture 9's $u=Kx$; Route 3's Dyna is
+Lecture 7's backup on Lecture 8's counted model; the closing keeps Lecture 10's promise (MBPO trains
+SAC; Dreamer trains an actor and a critic in imagination) and ends on Version 2's line 5 struck
+out: "every method today appended to $\mathcal D$; Lecture 12 removes that line". The reunion
+sentence stays as one line of the closing, not as a scheme.
+
+**11. Dissolve the appendix and the two extensions.** Backup 1 → Act 3's KKT lines; Backup 2,
+"GPS by alternation", "the trust region reappears", PLATO → Act 2's Route 2; Backup 3 → the ladder
+of plates and the fan; Backups 4 and 4b → the closing's limits slide (p. 111) and the note; the
+"Advanced bridge" → Act 3; "Three routes", "Route 1", "What limits direct policy optimisation",
+"Route 2", "The hazard" → Act 2; the bilevel design slide → the closing (item 12); the reading
+guide and notation → the closing.
+
+**12. The closing.** The limits (p. 111, the honest slide, three sentences); the ladder lit
+throughout; the six plates; the bilevel design return (tex only, supported by pp. 55–56 and 128:
+an upper-level design wrapping a lower-level control problem, the wind farm with its controller
+no longer held fixed), one slide; the hand-on with line 5 struck out; the standout; questions.
+
+**13. Clean-up pass.** British spelling; bullets as prose; cues and page references from `sub`
+lines to notes; `::: paper` cards for the papers that carry a step (item 14); the
+one-sentence-per-line pass; the visual walk.
+
+**14. Paper cards, eight.** Nagabandi et al. (2018) for the bill, Chua et al. (2018) for PETS,
+Deisenroth and Rasmussen (2011) for PILCO, Levine and Abbeel (2014) for GPS under unknown
+dynamics, Sutton (1990) for Dyna, Janner et al. (2019) for MBPO, Amos et al. (2018) for
+differentiable MPC, Chen, Shi and Zhang (2019) for convex control via ICNNs. Hafner et al. (2020)
+gets a card if Dreamer keeps its slide. PLATO, NAF, E2C, SOLAR, the visuomotor paper, Bünning et
+al., Bayes by Backprop and DreamerV3 are sentences or notes.
+
+## Decisions for the professor
+
+- Three acts as the chain (plan in it; learn a policy from it; fit it for the task) in place of
+  the current four (spectrum; planning; simulated experience; latent imagination). Recommended:
+  three; the spectrum is the opening's ladder and the imagination act has no source pages.
+- Dreamer: one slide in Act 3 as the policy branch of the ladder's third row (recommended), or
+  kept as an act of its own. DreamerV3 dropped either way.
+- The heater as the one system: re-parameterise `rollout-drift` and `task-vs-prediction` and
+  replace the maze with a heater Dyna (recommended), or keep the three widgets' own systems and
+  add only the fit demo.
+- Version 4, the latent-space loop (E2C, SOLAR): two slides closing Act 1 (recommended) or
+  dropped.
+- The KKT differentiation: four lines in the body after the one-number picture (recommended),
+  or the one-number picture alone with the KKT in the note.
+- GPS: the three-stage build-up, the three-row ladder, dual descent in four lines, the
+  alternation box, the local controller, PLATO (six slides, recommended), or the build-up, the
+  ladder and the box only (three).
+- The bilevel design slide, which is in the tex and not in the deck: kept in the closing
+  (recommended, it is the course's own Lecture 1 rhyme and pp. 55–56 and 128 support it) or
+  dropped.
+- Paper cards: eight (recommended) or the six whose method gets a box.
+
+## Effort
+
+Comparable to Ch 10. Core (items 1–6, 10–13): one day; Act 1 and Act 2 rewritten around the
+escalation and the routes, eight boxes, the lit ladder, the appendix dissolved; about 59 → 65
+slides. Pictures (item 7): one day; two new widgets with about seven modes each, the ladder's
+`lit` option. The heater demos (item 8): half a day each for the fit and the Dyna demo, less for
+the two re-parameterisations, closed forms checked in node first. If the lecture is close, do the
+core and 7b–7f first; Act 1's escalation with its pictures is the chapter's argument.
+
+## What was done (2026-11-28)
+
+The professor approved the plan with the recommended option on every open decision
+("권장안대로 진행"): three acts as the chain, Dreamer as one slide, the heater as the one system,
+Version 4 as two slides, the KKT lines in the body, GPS at six slides, the bilevel design slide
+kept, eight paper cards. Applied the same day. 59 → 65 markdown slides (69 built, with the act
+dividers and the two standouts); the appendix and both extension sections are gone. Walk clean (no
+overflow, no overlap, no over-wide maths, no console errors), the sentence-wrap detector at zero
+from 98 mid-line blocks and 37 orphans; the worked-examples suite and the first half of the
+assignments suite pass, and its browser half could not run here because Playwright's own Chromium
+is not installed on this machine (CI installs it).
+
+- `md/ch11_model_based_rl.md` rewritten. Opening: the two detours quoted, the bill (p. 29) with
+  Nagabandi's card, two ways to a model, the ladder with rows 1 and 4 lit, the learning route as
+  one lede of the chain. Act 1: Versions 1, 2 and 3 as one algorithm box grown line by line,
+  system identification on the heater, the cluster picture, the lane, the heater re-plan on
+  `heater-pictures` `feedback`, what the planner computes, the staircase, `rollout-drift` on the
+  heater, the bound in two lines, the mean's flaw with the σ² split in three lines, three ways to
+  σ_m, the uncertain input in three lines, the fan, PETS's card and box, Version 4 in two slides,
+  two checks. Act 2: the ladder's policy arrow, the three routes; Route 1 with the chain picture,
+  the chain rule and its box, the heater's gradient against horizon, PILCO's card on the model-bias
+  picture, what goes wrong; Route 2 with the three stages, the three rows, dual descent in four
+  lines, GPS's card and box, the local controller and the trust region, PLATO; Route 3 with the two
+  gradients, Sutton's triangle and Dyna's card, Dyna's box, the short-arrows recipe box, MBPO's
+  card, the heater Dyna demo, the hazard admitted with NAF; a check. Act 3: row 3 lit, the two
+  loops and the task loss, the ledger, one number, the KKT lines in five presses, the
+  differentiable-MPC card on `task-vs-prediction`, ICNN's card and two lines, Dreamer's card as
+  the policy branch, a check. Closing: the limits (p. 111), the ladder lit, six plates, the bilevel
+  design slide, the hand-on as Version 2's box with line 5 struck out, notation, reading guide,
+  standout, questions.
+- `deck/widgets/plan-pictures.js` (new): `bill` 760 × 260 (2 steps), `cluster` 720 × 300 (2),
+  `lane` 720 × 260 (1), `staircase` 760 × 330 (5), `fan` 760 × 300 (2, computed from eight
+  bootstrap fits on the heater, member spread 0.027 → 0.173 from rollout step 2 to 8), `loops`
+  700 × 220 (1). IE437.math has no `\hat`; the file sets a combining circumflex as a tspan.
+- `deck/widgets/route-pictures.js` (new): `chain` 760 × 330 (2), `bias` 760 × 280 (2, three GP
+  means and a GP band through nine crosses), `stages` 760 × 300 (2), `rows` 780 × 260 (2),
+  `triangle` 560 × 280 (2), `arrows` 620 × 300 (slider "branch length h"), `onenum` 760 × 290
+  (slider θ).
+- `deck/widgets/model-use-ladder.js`: option `lit` (keys `oc`, `two-fit`, `two-plan`,
+  `two-policy`, `e2e`, `mf`, `all`, combinable) and `tag`; unlit parts at opacity 0.35; the row
+  notes broken one sentence per line. The plain mount's figure is unchanged.
+- `deck/widgets/heater-model.js` (new): `fit` (slider N from 4 to 200; seed 17 gives k̂ = 0.667,
+  0.639, 0.591, 0.617 at N = 4, 12, 50, 200) and `backprop` ((â, b̂) frozen at (1.02, 0.95);
+  dJ/dk by the closed form and by the sensitivity recursion, agreeing to 1e-15; bounded in T
+  inside the stable band 0.02 < k < 2.13, growing as ρ^{2T} outside).
+- `deck/widgets/dyna-gain.js` (new): ddpg-gain's learner with K imagined updates per real step
+  from a least-squares model refitted every ten real steps; real steps to settle at 0.588 fall
+  twenty-fold from K = 0 to 20 (seeds 1–3); with b̂ biased by 0.3 the gain lands near the biased
+  model's own 0.659, further the larger K. Honest control in the header: on this linear heater the
+  same 1 + K passes with no imagined data settle equally fast, so the slide claims "more updates
+  per real step, made legitimate by a model", not "more data from the model".
+- `deck/widgets/rollout-drift.js`: the world is now the heater with a saturating bend outside the
+  band; the four buttons became two sliders (data band, horizon); open-loop against re-planned
+  error at the default band about 100× at h = 14 and 860× at h = 10. The re-planned error does not
+  stay flat, it stays at one step's worth; the caption says so.
+- `deck/widgets/task-vs-prediction.js`: truth x′ = x + (1 + 0.6x²)u, model x′ = ax + bu, cost
+  x′² + u²; closed forms re-derived and checked against quadrature to 5 dp; at the default σ the
+  prediction fit predicts 3.0× better and controls 3.6× worse.
+- `md/_SCHEMA.md`'s Ch 11 widget row updated. `deck/widgets/dyna-imagination.js` and
+  `assets/ch11/dreamer-learning-loop.svg` are no longer mounted by any chapter and were left in
+  place.
+- Engine lessons added to Ch 10's: `IE437.math` has no `\hat`, `\rho`, `\sim`, `\leftarrow` or
+  `\mathrm`; ladder plates use the characters ∼, ←, ρ and a combining circumflex. A `\red{}` in an
+  algorithm line must sit inside `$…$`; in the margin note it prints literally. KaTeX's `\cancel`
+  draws the struck line of the hand-on box.
+- Not committed; the professor commits.
+
+## The Ch 8–10 rules applied again, and the chapter brought up to date (2026-11-28, second pass)
+
+The professor asked whether Ch 11 connects to Ch 8–10 in flow, form and content, whether it
+reflects what those revisions had settled, and whether it is current; then approved all six
+proposed items ("전부 적용"). Applied the same day; 65 → 74 markdown slides (78 built). Walk clean,
+wrap detector at zero.
+
+1. *One format for the method slides.* Every paper card slide now reads card → "What breaks /
+   The change" two lines → the key equation with the changed token in red → box or picture →
+   keypoint, as Ch 10's six algorithms do. Four cards that had the picture on the same slide were
+   split (the bill, PILCO's model-bias picture, Sutton's triangle, the heater task-loss demo), as
+   Ch 10 split TD3 into a picture and its box.
+2. *One change at a time.* Way 1 is Lecture 10's deterministic gradient with the critic replaced
+   by the differentiated model; Way 2 is Way 1 with the policy moved out of the gradient into a
+   constraint; Way 3 is Lecture 8's or 10's learner with the model's transitions added. Each
+   sentence sits on the way's first slide.
+3. *Define before use, one symbol per object.* CEM, the bootstrap resample (against Lecture 8's
+   bootstrapping), particles, DAgger, the augmented Lagrangian, input remapping, MPC, the planning
+   horizon H, moment matching, the Jacobians of the chain rule, the QP's letters, sg and the TD
+   target are glossed where first used. The model's parameter is φ everywhere and θ is a
+   policy's; the bound's amplification constant is ρ, the same closed-loop factor the Way 1 heater
+   slide uses; Monte Carlo samples are M, not T; the Version boxes write f̂; the expert's model
+   in the differentiable-MPC loss is φ^exp, not a hat. The reward-index convention (Lecture 8's
+   r_{t+1}) and reward = minus cost are stated once, on the planner slide.
+4. *Quizzes.* The correct option is no longer the longest on any of the four; a distractor
+   carries a formula; the correct position varies; quiz 3 retitled.
+5. *Current content, each item carrying a step of the chain, none a tour.* "Version 4, at
+   foundation scale" (V-JEPA 2's card; Genie 3, Waymo's world model and Cosmos in the note): the
+   same latent model at internet scale, still planned by CEM with the first action executed. "The
+   current answer — the model fitted on value, not on pixels" (TD-MPC2's card; MuZero and
+   EfficientZero in the keypoint): Act 3's thesis as 2024 practises it. DreamerV3 (Nature 2025)
+   restored as the Dreamer card's evidence. Diffusion planners (Diffuser, Diffusion World Model,
+   PolyGRAD and its 2026 successor) as one sentence in the Dyna-recipe note; MOPO and MOReL as
+   the hand-on's last line, Act 1's σ_m returning as Lecture 12's penalty.
+6. *Student comprehension review* by a fresh agent reading as a student of Lectures 8–10 (38
+   findings). Applied: the heater's bend stated on the learning route (the linear heater cannot
+   be "wrong outside the band" otherwise); the re-plan slide says the model is x′ = x + u and the
+   real heater bends, and names Lecture 9's one-stage rule; "Route" renamed "Way" because Ch 10's
+   Routes were two proofs; the hazard slide names Gu et al. (2016) and qualifies the 2016
+   verdict against MBPO; Q2 ("Trust it?") asked on the Act 1 divider and the V-JEPA slide hands
+   on to Act 2; u = −Kx with the sign folded into K_t, the nominal trajectory and p̄ defined; the
+   four-row figure called the map, the plate figure the ladder; p_{π_f} glossed and the
+   expressiveness claim given its reason; the bridges on shooting, on why θ forbids a stagewise
+   sweep, on "Lecture 1's duality as an algorithm", on the composition rule; aleatoric and
+   epistemic named; the dyna-gain keypoint explains "legitimate"; the bilevel slide says why the
+   same cost appears twice. Left as they are: the symbol clashes the review listed beyond those
+   above (L for the prediction loss and the Lagrangian, N and K in two roles, z and Q on the KKT
+   slide), because the notation slide names them and renaming would cut against the source's
+   letters.
+- The walk script gained a check the earlier ones lacked: a block whose `scrollHeight` exceeds
+  its `clientHeight` inside the fill, which is how a flex-shrunk algorithm box hides its last
+  lines without overflowing the slide or overlapping a sibling. It caught three such boxes (PETS,
+  GPS, the Dyna-style recipe); each box now has a slide of its own, as Ch 10's boxes do. The
+  check is worth adding to the other chapters' walks (`docs/agent-notes/qa-visual-pass.md`).
+- The remaining test gap is unchanged: the assignments suite's browser half needs Playwright's
+  Chromium, which this machine lacks.
+- Not committed; the professor commits.

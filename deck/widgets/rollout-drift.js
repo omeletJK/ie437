@@ -7,24 +7,43 @@
    the error climbs by orders of magnitude. Re-measuring the state
    each step — which is all MPC does — holds it flat.
 
+   The system is the heater of Lectures 9–11, bent outside the band
+   the base policy explored:
+     x' = x + u − c · sign(x) · max(0, |x| − B)²,   c = 0.35
+   Inside |x| ≤ B it is exactly the heater x' = x + u, so the fitted
+   linear model x' = â x + b̂ u is exact there (â, b̂ = 1.00 ± 0.01);
+   outside, the truth folds back towards the band and the model does
+   not know. The base policy u ~ U(−0.6, 0.6) explored |x| ≤ B.
+
    Everything here is solved, not sketched: the model is a real
    least-squares fit and the rollouts are real compositions.
-   Verified in node over the whole coverage grid; at the default
-   setting the open-loop error at h = 14 is ~2.2e1 against a
-   re-planned ~2.3e-1, a factor of about 100.
+   VERIFIED IN NODE (seed 17) over the whole band grid, the same
+   fourteen actions, x₀ = 0.15:
+     band ±0.3  â 1.006 b̂ 1.001  open loop at h=14 8.2e-1  re-planned 6.7e-3  ×122
+     band ±0.5  â 1.004 b̂ 1.001  open loop at h=14 6.0e-1  re-planned 5.2e-3  ×116  (default)
+                                   at h=10 4.6e-1 against 5.3e-4, ×860
+     band ±0.8  â 1.002 b̂ 1.001  open loop at h=14 3.2e-1  re-planned 2.8e-3  ×114
+     band ±1.3  â 1.001 b̂ 1.001  open loop at h=14 2.9e-2  re-planned 1.0e-3  ×29
+     band ±2.0  â 1.001 b̂ 1.001  open loop at h=14 1.2e-2  re-planned 4.4e-4  ×27
+   The true state never exceeds |x| = 1.43, so the picture stays in
+   frame; at ±1.3 and wider the rollout never leaves the band and what
+   remains is the compounding of the fit's own 0.1 % error in â.
+   The re-planned error is the one-step error at the TRUE state, so
+   it is small whenever the truth is inside the band and rises to the
+   bend c(|x| − B)² when the truth is outside; the factor printed in
+   the number row moves with that.
    ============================================================ */
 IE437.widget('rollout-drift', function (host, opts) {
   var E = IE437.el;
   var INK = '#16181D', BLUE = '#2563EB', GREEN = '#16A34A', AMBER = '#D97706', SLATE = '#64748B';
   var seed = (opts && opts.seed) || 17;
 
-  /* --- the world: x' = 0.45x + 0.5 sin(2x) + 0.35u  (bounded, folds back) --- */
-  var A = 0.45, S = 0.50, KK = 2.0, B = 0.35, NOISE = 0.02, NDATA = 300;
-  function f(x, u) { return A * x + S * Math.sin(KK * x) + B * u; }
-  function gauss(r) { var s = 0; for (var i = 0; i < 12; i++) s += r(); return s - 6; }
-
+  /* --- the world: the heater, bent back outside the explored band --- */
+  var C = 0.35, NOISE = 0.02, NDATA = 300, USPREAD = 0.6;
   var COV = [0.3, 0.5, 0.8, 1.3, 2.0];
   var ci = 1, H = 10, HMAX = 14;
+  function f(x, u) { var ex = Math.max(0, Math.abs(x) - COV[ci]); return x + u - C * (x < 0 ? -1 : 1) * ex * ex; }
+  function gauss(r) { var s = 0; for (var i = 0; i < 12; i++) s += r(); return s - 6; }
 
   var ACTS = []; for (var h = 0; h < HMAX; h++) ACTS.push(0.5 * Math.sin(0.8 * h + 0.4));
   var X0 = 0.15;
@@ -33,7 +52,7 @@ IE437.widget('rollout-drift', function (host, opts) {
   function fit(spread) {
     var r = IE437.rng(seed), Sxx = 0, Sxu = 0, Suu = 0, Sxy = 0, Suy = 0, D = [];
     for (var i = 0; i < NDATA; i++) {
-      var x = (r() * 2 - 1) * spread, u = (r() * 2 - 1) * 0.6, y = f(x, u) + gauss(r) * NOISE;
+      var x = (r() * 2 - 1) * spread, u = (r() * 2 - 1) * USPREAD, y = f(x, u) + gauss(r) * NOISE;
       Sxx += x * x; Sxu += x * u; Suu += u * u; Sxy += x * y; Suy += u * y;
       D.push([x, u, y]);
     }
@@ -64,11 +83,7 @@ IE437.widget('rollout-drift', function (host, opts) {
   host.innerHTML =
     '<div class="wbar"><span class="wt">A learned model, iterated on its own output</span>' +
     '<span class="wspacer"></span>' +
-    '<span class="wlabel">data band</span><span class="wnum" data-cv style="min-width:44px;display:inline-block;text-align:right"></span>' +
-    '<button class="wb" data-cd>narrower</button><button class="wb" data-cu>wider</button>' +
-    '<span class="wlabel" style="margin-left:10px">horizon</span>' +
-    '<span class="wnum" data-hh style="min-width:22px;display:inline-block;text-align:right"></span>' +
-    '<button class="wb" data-hd>&minus;</button><button class="wb" data-hu>+</button></div>' +
+    '<span data-scv></span><span data-shh style="margin-left:10px"></span></div>' +
     '<div class="wbody">' +
     '<div style="display:flex;flex-direction:row;gap:22px;align-items:flex-start;justify-content:center">' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:3px">' +
@@ -100,17 +115,17 @@ IE437.widget('rollout-drift', function (host, opts) {
     var spread = COV[ci], m = fit(spread), R = roll(m);
 
     /* ---------- 1 · the one-step map ---------- */
-    var xd = [-2.4, 2.4], yd = [-1.5, 1.5];
+    var xd = [-2.4, 2.4], yd = [-2.4, 2.4];
     var truePts = [], modPts = [];
     for (var i = 0; i <= 200; i++) {
       var x = xd[0] + (xd[1] - xd[0]) * i / 200;
-      truePts.push([x, f(x, 0)]);
-      var mv = m.a * x; if (mv > yd[1] + 0.4) mv = yd[1] + 0.4; if (mv < yd[0] - 0.4) mv = yd[0] - 0.4;
+      truePts.push([x, Math.max(yd[0], Math.min(yd[1], f(x, 0)))]);
+      var mv = m.a * x; if (mv > yd[1]) mv = yd[1]; if (mv < yd[0]) mv = yd[0];
       modPts.push([x, mv]);
     }
     var p1 = IE437.plot(s1, {
       w: W, h: Hh, pad: { l: 30, r: 8, t: 10, b: 26 }, xdom: xd, ydom: yd,
-      xticks: [-2, -1, 0, 1, 2], yticks: [-1, 0, 1], xlabel: 'state x',
+      xticks: [-2, -1, 0, 1, 2], yticks: [-2, -1, 0, 1, 2], xlabel: 'state x  (u = 0)',
       series: [{ pts: truePts, color: BLUE, w: 2.2 }, { pts: modPts, color: AMBER, w: 2, dash: '5 3' }]
     });
     E('rect', { x: p1.X(-spread), y: 10, width: p1.X(spread) - p1.X(-spread), height: Hh - 36,
@@ -161,9 +176,9 @@ IE437.widget('rollout-drift', function (host, opts) {
     var eo = [], er = [];
     for (var h4 = 1; h4 <= H; h4++) { eo.push([h4, lg(R.eo[h4 - 1])]); er.push([h4, lg(R.er[h4 - 1])]); }
     IE437.plot(s3, {
-      w: W, h: Hh, pad: { l: 32, r: 8, t: 10, b: 26 }, xdom: [1, H], ydom: [-3, 1.8],
+      w: W, h: Hh, pad: { l: 32, r: 8, t: 10, b: 26 }, xdom: [1, H], ydom: [-4, 0.5],
       xticks: (function () { var t = []; for (var k = 1; k <= H; k += (H > 8 ? 3 : 2)) t.push(k); return t; })(),
-      yticks: [-3, -2, -1, 0, 1], yfmt: function (t) { return '10' + ['⁻³', '⁻²', '⁻¹', '⁰', '¹'][t + 3]; },
+      yticks: [-4, -3, -2, -1, 0], yfmt: function (t) { return '10' + ['⁻⁴', '⁻³', '⁻²', '⁻¹', '⁰'][t + 4]; },
       xlabel: 'planning step h',
       series: [{ pts: eo, color: AMBER, w: 2.2, dots: true }, { pts: er, color: GREEN, w: 2.2, dots: true }]
     });
@@ -172,10 +187,9 @@ IE437.widget('rollout-drift', function (host, opts) {
     /* ---------- readout ---------- */
     var e1 = R.eo[0], eH = R.eo[H - 1], rH = R.er[H - 1];
     var ex = function (v) { return v < 1 ? v.toFixed(3) : (v < 10 ? v.toFixed(2) : v.toFixed(1)); };
-    host.querySelector('[data-cv]').textContent = '±' + spread.toFixed(1);
-    host.querySelector('[data-hh]').textContent = H;
     host.querySelector('[data-num]').innerHTML =
       'model fitted on ' + NDATA + ' transitions from |x| &le; ' + spread.toFixed(1) +
+      ': &acirc; = ' + m.a.toFixed(3) + ', b&#x302; = ' + m.b.toFixed(3) +
       ' &nbsp;&middot;&nbsp; <b>training residual ' + m.rmse.toFixed(3) + '</b>' +
       ' &nbsp;&middot;&nbsp; one step ahead ' + e1.toFixed(3) +
       ' &nbsp;&middot;&nbsp; <b style="color:' + AMBER + '">open loop at h=' + H + ': ' + ex(eH) + '</b>' +
@@ -183,11 +197,15 @@ IE437.widget('rollout-drift', function (host, opts) {
       ' &nbsp;&middot;&nbsp; a factor of <b>' + (eH / rH).toFixed(0) + '</b>';
   }
 
-  host.querySelector('[data-cd]').onclick = function () { ci = Math.max(0, ci - 1); draw(); };
-  host.querySelector('[data-cu]').onclick = function () { ci = Math.min(COV.length - 1, ci + 1); draw(); };
-  host.querySelector('[data-hd]').onclick = function () { H = Math.max(4, H - 2); draw(); };
-  host.querySelector('[data-hu]').onclick = function () { H = Math.min(HMAX, H + 2); draw(); };
+  var dcv = IE437.slider(host.querySelector('[data-scv]'), {
+    label: 'data band', min: 0, max: COV.length - 1, step: 1, value: ci, width: 90,
+    fmt: function (i) { return '±' + COV[i].toFixed(1); }, on: function (i) { ci = i; draw(); }
+  });
+  var dhh = IE437.slider(host.querySelector('[data-shh]'), {
+    label: 'horizon', min: 4, max: HMAX, step: 2, value: H, width: 90,
+    fmt: function (v) { return String(v); }, on: function (v) { H = v; draw(); }
+  });
 
   draw();
-  return { finish: function () { ci = 1; H = 14; draw(); } };
+  return { finish: function () { ci = 1; H = 14; dcv.set(ci, false); dhh.set(H, false); draw(); } };
 });

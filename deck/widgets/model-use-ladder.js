@@ -6,31 +6,53 @@
    it one row at a time; so does this. Nothing is simulated — the
    picture *is* the argument, and the two bars on the right read
    off the trade the act is about.
+
+   Options (2026-11-28). {"lit": [...]} opens an act with the current row or
+   arrow lit, as the source walks the figure on pp. 3–8: keys "oc" (row 1
+   whole), "two-fit" (row 2, the Data → Model arrow and its two boxes),
+   "two-plan" (row 2, Model → Planning), "two-policy" (row 2, Model →
+   Policy), "e2e" (row 3 whole), "mf" (row 4 whole), "all". Everything not
+   named is drawn at 0.35 opacity, the named parts at full strength with a
+   slightly thicker stroke; the selected row follows the first lit row.
+   {"tag": "today"} prints that word in blue beside each lit row (with
+   "all", beside the selected row only). Without "lit" the widget draws
+   exactly as before.
    ============================================================ */
-IE437.widget('model-use-ladder', function (host) {
+IE437.widget('model-use-ladder', function (host, opts) {
   var E = IE437.el;
   var INK = '#16181D', BLUE = '#2563EB', GREEN = '#16A34A', RED = '#D64545', SLATE = '#64748B';
+  opts = opts || {};
+  var LIT = null, TAG = null, ROWLIT = { oc: 0, 'two-fit': 1, 'two-plan': 1, 'two-policy': 1, e2e: 2, mf: 3 };
+  if (opts.lit) { LIT = {}; [].concat(opts.lit).forEach(function (k) { LIT[k] = 1; }); TAG = opts.tag ? String(opts.tag) : null; }
+  function rowLit(i) {          /* 'all' | 'part' | 'none', or null when lit is not in use */
+    if (!LIT) return null;
+    if (LIT.all) return 'all';
+    var any = false, whole = false, k;
+    for (k in ROWLIT) if (LIT[k] && ROWLIT[k] === i) { any = true; if (k.indexOf('two-') !== 0) whole = true; }
+    return whole ? 'all' : (any ? 'part' : 'none');
+  }
 
   var ROWS = [
     { key: 'oc',  name: 'Analytical Optimal Control', sub: '',
       data: false, model: 'Analytical\ndynamic model', kind: 'given', plan: true, policy: true,
       where: 'Lecture 9', struct: 1.00, risk: 0.10,
-      note: 'The model is <b>handed to you</b>, so no data is needed at all. Riccati, HJB, Pontryagin — everything Lecture 9 solved exactly.' },
+      note: 'The model is <b>handed to you</b>, no data needed.<br>Riccati, HJB, Pontryagin, solved exactly.' },
     { key: 'two', name: '2-stage Model-Based RL', sub: 'model building + planning / control',
       data: true, model: 'Data-driven\ndynamic model', kind: 'fit', plan: true, policy: true,
       where: 'Acts 2 and 4', struct: 0.78, risk: 0.85,
-      note: 'Fit <b>f<sub>&theta;</sub></b> to transitions, then plan or derive a policy inside it. The model is trained on a <b>prediction</b> loss — task-independent, data-dependent.' },
+      note: 'Fit <b>f<sub>&theta;</sub></b> to transitions, then plan inside it.<br>The loss is <b>prediction</b>, not the task.<br>Task-independent, data-dependent.' },
     { key: 'e2e', name: 'End-to-end Model-Based RL', sub: 'dynamics as an inductive bias',
       data: true, model: 'Inductive biases\non dynamics', kind: 'bias', plan: true, policy: true,
       where: 'Act 3', struct: 0.55, risk: 0.45,
-      note: 'The dynamics constraint is <b>baked into the architecture</b> and the whole thing is trained on the <b>task</b> loss. Differentiable MPC lives here.' },
+      note: 'Dynamics are <b>baked into the architecture</b>.<br>The whole thing trains on the <b>task</b> loss.<br>Differentiable MPC lives here.' },
     { key: 'mf',  name: 'Model-Free RL', sub: '',
       data: true, model: 'dynamic model', kind: 'deleted', plan: false, policy: true,
       where: 'Lectures 8 and 10', struct: 0.06, risk: 0.05,
-      note: 'The model is <b>deleted</b>. Nothing to get wrong — and nothing to plan in, which is why the planning box is gone. The price is paid in samples.' }
+      note: 'The model is <b>deleted</b>.<br>Nothing to get wrong, nothing to plan in.<br>So the planning box is gone.<br>The price is paid in samples.' }
   ];
 
   var sel = 1;
+  if (LIT && !LIT.all) { var k0; for (k0 in ROWLIT) if (LIT[k0]) { sel = ROWLIT[k0]; break; } }
 
   host.innerHTML =
     '<div class="wbar"><span class="wt">How much of the world do you make explicit</span>' +
@@ -54,9 +76,9 @@ IE437.widget('model-use-ladder', function (host) {
   var RH = 60, GAP = 7, TOP = 26;
   var LX = 2, LW = 156, DX = 172, DW = 62, MX = 252, MW = 116, PX = 392, PW = 96;
 
-  function box(g, x, y, w, h, txt, fill, stroke, on, small) {
+  function box(g, x, y, w, h, txt, fill, stroke, on, small, lw) {
     E('rect', { x: x, y: y, width: w, height: h, rx: 2, fill: fill,
-      'fill-opacity': on ? 1 : 0.32, stroke: stroke, 'stroke-width': on ? 1.5 : 1,
+      'fill-opacity': on ? 1 : 0.32, stroke: stroke, 'stroke-width': (on ? 1.5 : 1) + (lw || 0),
       'stroke-opacity': on ? 1 : 0.3 }, g);
     var lines = String(txt).split('\n');
     lines.forEach(function (L, i) {
@@ -65,9 +87,9 @@ IE437.widget('model-use-ladder', function (host) {
         fill: on ? INK : SLATE, 'fill-opacity': on ? 0.92 : 0.5, text: L }, g);
     });
   }
-  function arrow(g, x1, y, x2, on, col) {
+  function arrow(g, x1, y, x2, on, col, lw) {
     E('line', { x1: x1, y1: y, x2: x2 - 5, y2: y, stroke: on ? col : SLATE,
-      'stroke-opacity': on ? 0.95 : 0.28, 'stroke-width': on ? 2 : 1.2 }, g);
+      'stroke-opacity': on ? 0.95 : 0.28, 'stroke-width': (on ? 2 : 1.2) + (lw || 0) }, g);
     E('path', { d: 'M' + (x2 - 5.5) + ' ' + (y - 3.4) + 'L' + x2 + ' ' + y + 'L' + (x2 - 5.5) + ' ' + (y + 3.4) + 'Z',
       fill: on ? col : SLATE, 'fill-opacity': on ? 0.95 : 0.28 }, g);
   }
@@ -83,57 +105,75 @@ IE437.widget('model-use-ladder', function (host) {
 
     ROWS.forEach(function (r, i) {
       var y = TOP + i * (RH + GAP), on = (i === sel), cy = y + RH / 2;
-      var g = E('g', {}, sv);
+      var st = rowLit(i), onL = on || st === 'all' || st === 'part';
+      var g = E('g', st === 'none' ? { opacity: .35 } : {}, sv);
+      /* which parts of this row are lit: a whole row, or on row 2 one arrow with its two boxes */
+      function lit(part) {
+        if (!LIT) return false;
+        if (st === 'all') return true;
+        if (st !== 'part') return false;
+        return !!((LIT['two-fit'] && /^(data|fit|model)$/.test(part)) ||
+          (LIT['two-plan'] && /^(model|plan|planning)$/.test(part)) ||
+          (LIT['two-policy'] && /^(model|policy|pol)$/.test(part)));
+      }
+      function sub(part) { if (!LIT || st !== 'part' || lit(part)) return g; return E('g', { opacity: .35 }, g); }
+      function lw(part) { return lit(part) ? 0.6 : 0; }
+      function onp(part) { return on || lit(part); }
+      var tagHere = !!(TAG && (st === 'part' || (st === 'all' && (!LIT.all || on))));
       if (on) E('rect', { x: LX - 2, y: y - 4, width: CW - LX, height: RH + 8, rx: 3,
         fill: INK, 'fill-opacity': .045 }, g);
       /* the row label */
       E('text', { x: LX + 6, y: cy - (r.sub ? 4 : -3.5), 'font-size': 10,
-        'font-weight': on ? 700 : 500, fill: on ? INK : SLATE, 'fill-opacity': on ? 1 : .6,
+        'font-weight': onL ? 700 : 500, fill: onL ? INK : SLATE, 'fill-opacity': onL ? 1 : .6,
         text: r.name }, g);
       if (r.sub) E('text', { x: LX + 6, y: cy + 9, 'font-size': 8.5, 'font-style': 'italic',
-        fill: on ? INK : SLATE, 'fill-opacity': on ? .55 : .45, text: r.sub }, g);
+        fill: onL ? INK : SLATE, 'fill-opacity': onL ? .55 : .45, text: r.sub }, g);
 
       /* data */
-      box(g, DX, cy - 15, DW, 30, 'data', r.data ? GREEN : '#ffffff',
-        r.data ? GREEN : SLATE, on && r.data, true);
+      box(sub('data'), DX, cy - 15, DW, 30, 'data', r.data ? GREEN : '#ffffff',
+        r.data ? GREEN : SLATE, onp('data') && r.data, true, lw('data'));
       if (!r.data) E('line', { x1: DX + 8, y1: cy + 11, x2: DX + DW - 8, y2: cy + 11,
         stroke: SLATE, 'stroke-opacity': .35, 'stroke-dasharray': '2 2' }, g);
-      arrow(g, DX + DW + 3, cy, MX - 2, on && r.data, r.kind === 'fit' ? BLUE : RED);
+      arrow(sub('fit'), DX + DW + 3, cy, MX - 2, onp('fit') && r.data, r.kind === 'fit' ? BLUE : RED, lw('fit'));
 
       /* the model box */
+      var gm = sub('model'), onM = onp('model');
       if (r.kind === 'deleted') {
         E('rect', { x: MX, y: cy - 15, width: MW, height: 30, rx: 2, fill: INK,
-          'fill-opacity': on ? .9 : .3 }, g);
+          'fill-opacity': onM ? .9 : .3 }, gm);
         E('text', { x: MX + MW / 2, y: cy + 3.5, 'text-anchor': 'middle', 'font-size': 9,
-          fill: '#fff', 'fill-opacity': on ? .95 : .6, text: 'dynamic model' }, g);
+          fill: '#fff', 'fill-opacity': onM ? .95 : .6, text: 'dynamic model' }, gm);
         E('line', { x1: MX + 8, y1: cy, x2: MX + MW - 8, y2: cy, stroke: '#fff',
-          'stroke-opacity': on ? .8 : .4, 'stroke-width': 1.4 }, g);
+          'stroke-opacity': onM ? .8 : .4, 'stroke-width': 1.4 }, gm);
       } else {
-        box(g, MX, cy - 19, MW, 38, r.model,
+        box(gm, MX, cy - 19, MW, 38, r.model,
           r.kind === 'given' ? BLUE : (r.kind === 'fit' ? BLUE : '#ffffff'),
-          BLUE, on, true);
+          BLUE, onM, true, lw('model'));
         if (r.kind !== 'deleted') E('rect', { x: MX, y: cy - 19, width: MW, height: 38, rx: 2,
-          fill: 'none', stroke: BLUE, 'stroke-opacity': on ? 1 : .3,
-          'stroke-width': on ? 1.5 : 1, 'stroke-dasharray': r.kind === 'bias' ? '4 2.5' : '' }, g);
+          fill: 'none', stroke: BLUE, 'stroke-opacity': onM ? 1 : .3,
+          'stroke-width': (onM ? 1.5 : 1) + lw('model'), 'stroke-dasharray': r.kind === 'bias' ? '4 2.5' : '' }, gm);
       }
 
       /* planning / policy */
-      arrow(g, MX + MW + 3, r.plan ? cy - 11 : cy, PX - 2, on, RED);
+      var p1 = r.plan ? 'plan' : 'policy';
+      arrow(sub(p1), MX + MW + 3, r.plan ? cy - 11 : cy, PX - 2, onp(p1), RED, lw(p1));
       if (r.plan) {
-        box(g, PX, cy - 24, PW, 21, 'planning', RED, RED, on, true);
-        box(g, PX, cy + 3, PW, 21, 'policy', RED, RED, on, true);
-        arrow(g, MX + MW + 3, cy + 13, PX - 2, on, RED);
+        box(sub('planning'), PX, cy - 24, PW, 21, 'planning', RED, RED, onp('planning'), true, lw('planning'));
+        box(sub('pol'), PX, cy + 3, PW, 21, 'policy', RED, RED, onp('pol'), true, lw('pol'));
+        arrow(sub('policy'), MX + MW + 3, cy + 13, PX - 2, onp('policy'), RED, lw('policy'));
       } else {
-        box(g, PX, cy - 11, PW, 22, 'policy', RED, RED, on, true);
+        box(sub('pol'), PX, cy - 11, PW, 22, 'policy', RED, RED, onp('pol'), true, lw('pol'));
       }
       /* the greyed-out planning slot on the model-free row */
       if (!r.plan) E('text', { x: PX + PW / 2, y: cy - 17, 'text-anchor': 'middle',
         'font-size': 8, 'font-style': 'italic', fill: SLATE, 'fill-opacity': on ? .65 : .3,
         text: 'nothing to plan in' }, g);
 
-      E('text', { x: CW - 4, y: cy + 3.5, 'text-anchor': 'end', 'font-size': 8.5,
+      E('text', { x: CW - 4, y: cy + (tagHere ? 12 : 3.5), 'text-anchor': 'end', 'font-size': 8.5,
         'font-family': 'IBM Plex Mono, monospace', fill: INK,
-        'fill-opacity': on ? .55 : .22, text: r.where }, g);
+        'fill-opacity': onL ? .55 : .22, text: r.where }, g);
+      if (tagHere) E('text', { x: CW - 4, y: cy - 3, 'text-anchor': 'end', 'font-size': 10,
+        'font-weight': 700, fill: BLUE, text: TAG }, g);
     });
 
     /* ---- the two bars, read off the selected row ---- */

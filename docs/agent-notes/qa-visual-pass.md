@@ -23,3 +23,8 @@ clearance, (2) `fill.scrollHeight > fill.clientHeight`, and (3) overlap between 
 blocks, and screenshot the slides you changed. Keep the script outside the repository or as
 `_*.mjs` at the root, which is ignored. Related:
 [html-lecture-notes-plan](html-lecture-notes-plan.md).
+
+**Added 2026-11-28 (Ch 11):** a fourth check. A flex child whose content is taller than the box it was
+shrunk to shows neither as overflow of the fill nor as an overlap: its own last lines are simply
+clipped. Check every block-level descendant of the fill for `e.scrollHeight > e.clientHeight + 3`
+(skip widget hosts, which scroll on purpose). Three algorithm boxes in Ch 11 failed only this check.
