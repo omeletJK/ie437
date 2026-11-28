@@ -528,6 +528,19 @@ then uses that action, so the overestimate is learned again. Fitting: the widget
 the caption one line, because card + picture + two caption lines + keypoint ran 14 px over.
 80 → 81 slides.
 
+## SAC explained against DDPG (2026-11-25)
+
+The professor found the SAC slides formula-first and asked how a stochastic policy can be
+off-policy; his own summary, "it is DDPG with the deterministic policy made stochastic", is the
+right spine, with one addition: the spread collapses back to a point unless the objective pays for
+it. SAC is now three slides and its box. (1) "SAC — DDPG with the point turned into a spread": the
+`pg-pictures` mode `spread`, four states of one picture on the critic Q(s,·): DDPG's point, the
+spread, the spread collapsing under reward alone, the spread kept by entropy. (2) The paper card
+with the objective; "What breaks" is the collapse, the keypoint reads the temperature as the width.
+(3) "DDPG and SAC, side by side": six rows, among them what is read from the buffer (a fact about
+the world) and what is asked of today's actor (the next action), which is why no importance ratio
+is needed. The algorithm box is unchanged. 80 → 83 slides with the parallel session's TD3 slide.
+
 ## Two Act 3–4 slides reworked for comprehension (2026-11-25)
 
 - *The deterministic policy gradient.* The professor read lines 1–2 (r) against line 3 (Q) and
@@ -545,3 +558,20 @@ the caption one line, because card + picture + two caption lines + keypoint ran 
   Act 2's direction, only the ruler for the step is new). The note carries the lineage, Kakade's
   natural gradient and Kakade–Langford's conservative policy iteration, and what TRPO does not
   repair, the once-and-thrown-away batch of every on-policy method.
+
+## The five-sentence flow of Acts 3 and 4 (2026-11-25)
+
+The professor's own summary of the second half, checked and adopted. DDPG: the expectation over
+the policy's own sampled actions is what makes REINFORCE's family noisy and what ties each batch
+to the policy that collected it; a deterministic actor removes it, and that one change gives less
+variance and off-policy learning together (variance named first, as Act 2's subject continued).
+TD3: three guards against an actor that climbs the critic's mistakes, the worry Lecture 12
+inherits. SAC: DDPG's point explores nothing, so the actor becomes a spread and stores the soft
+argmax where DDPG stored the argmax; replay is kept. TRPO: not the estimate but the update, bounded
+in behaviour space because the policy collects its own next batch. PPO: the clip in place of the
+constraint, similar intent, no hard bound. In the deck: Act 3 is "the policy's own randomness costs
+twice", its first slide "One expectation, two costs — noise, and data used once"; the deterministic
+slide's keypoint reads "one change, two gains"; the SAC comparison table gained the row "what it
+stores"; the SAC box hands over with "Acts 2 and 3 repaired the estimate … nothing yet bounds the
+update itself", and Q4 opens on the same sentence. The TD3, TRPO and PPO slides of the parallel
+session already said their sentence and were not touched.

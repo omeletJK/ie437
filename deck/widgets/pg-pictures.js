@@ -28,6 +28,10 @@
                     Step 1 takes one large step out of it; step 2 draws
                     the KL ball around π_old, Lecture 1's trust region in
                     behaviour space. Stepped (2).  760 × 300.
+   mode "spread"    SAC as DDPG with one change — the critic Q(s,·) and the
+                    actor on it: one point (DDPG); a spread; the spread
+                    collapsing back under reward alone; the spread kept by
+                    the entropy term. Stepped (3).  720 × 290.
    mode "spike"     TD3 — the critic Q_w(s′, a) over the actions against
                     the true value, with one narrow upward mistake; the
                     actor sits on it. Step 1 draws a second critic, the
@@ -309,8 +313,56 @@ IE437.widget('pg-pictures', function (host, opts) {
     }
   }
 
-  var DRAW = { families: drawFamilies, scores: drawScores, noise: drawNoise, loop: drawLoop, spike: drawSpike };
-  var STEPS = { families: 2, scores: 1, noise: 1, loop: 2, spike: 2 };
+  /* ============================================================ spread ============================================================ */
+  /* SAC as DDPG with one thing changed: the critic Q(s,·) over the actions, and what the actor is.
+     step 0  DDPG: one point on the curve.
+     step 1  the one change: a spread of actions around it.
+     step 2  reward alone: the spread shrinks back onto the peak, DDPG again.
+     step 3  reward + entropy: the spread stays, more where Q is high, some on the other hill. */
+  function drawSpread(k) {
+    var W = 720, H = 290, s = svg(W, H), g = layer(s);
+    var xl = 70, xr = 650, yb = 232, qs = 130;
+    function Q(a) { return Math.exp(-Math.pow((a - 0.42) / 0.20, 2)) + 0.78 * Math.exp(-Math.pow((a + 0.52) / 0.26, 2)) + 0.18 * Math.exp(-Math.pow((a - 0.92) / 0.16, 2)) - 0.22 * a * a; }
+    function X(a) { return xl + (a + 1) / 2 * (xr - xl); }
+    function Y(q) { return yb - 28 - q * qs; }
+    var AP = 0.416, a, d;
+    /* the spread, drawn first so the curve sits on top */
+    function dens(a) {
+      if (k === 1) return Math.exp(-Math.pow((a - AP) / 0.20, 2) / 2);
+      if (k === 2) return Math.exp(-Math.pow((a - AP) / 0.035, 2) / 2);
+      return Math.exp((Q(a) - Q(AP)) / 0.25);
+    }
+    if (k >= 1) {
+      d = 'M' + X(-1) + ' ' + yb;
+      for (a = -1; a <= 1.0001; a += 0.01) d += 'L' + X(a).toFixed(1) + ' ' + (yb - dens(a) * 150).toFixed(1);
+      d += 'L' + X(1) + ' ' + yb + 'Z';
+      E('path', { d: d, fill: BLUE, 'fill-opacity': .22, stroke: BLUE, 'stroke-width': 1.4, 'stroke-opacity': .7 }, g);
+    }
+    /* axis and the critic */
+    E('line', { x1: xl, x2: xr, y1: yb, y2: yb, stroke: INK, 'stroke-opacity': .35 }, g);
+    tx(g, xr + 6, yb + 4, 'action a', { fill: SLATE, 'font-size': 10.5 });
+    d = '';
+    for (a = -1; a <= 1.0001; a += 0.01) d += (a === -1 ? 'M' : 'L') + X(a).toFixed(1) + ' ' + Y(Q(a)).toFixed(1);
+    E('path', { d: d, fill: 'none', stroke: INK, 'stroke-width': 1.8 }, g);
+    tx(g, X(-0.52), Y(Q(-0.52)) - 10, '\\text{the critic } Q(s,·)', { fill: INK, 'font-size': 10.5, 'text-anchor': 'middle' });
+    /* the actor */
+    if (k === 0 || k === 2) {
+      E('line', { x1: X(AP), x2: X(AP), y1: yb, y2: Y(Q(AP)), stroke: BLUE, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, g);
+      E('circle', { cx: X(AP), cy: Y(Q(AP)), r: 6, fill: BLUE }, g);
+    }
+    var title = ['DDPG: the actor is one point', 'the one change: the actor is a spread of actions',
+                 'reward alone: the spread shrinks back onto the peak', 'reward and entropy: the spread stays'][k];
+    var sub = ['it sits on a peak of the critic and tries nothing else', 'it tries nearby actions by itself: exploration without added noise',
+               'the best policy for reward alone is a single action: DDPG again', 'more weight where Q is high, some on the other hill too'][k];
+    tx(g, xl, 22, title, { fill: k === 2 ? RED : BLUE, 'font-size': 12.5, 'font-weight': 600 });
+    tx(g, xl, 40, sub, { fill: SLATE, 'font-size': 10.5 });
+    if (k >= 1) tx(g, X(AP) + (k === 2 ? 24 : 70), yb - (k === 2 ? 40 : 60), k === 2 ? 'collapsed' : '\\text{the actor } π_θ(·|s)', { fill: BLUE, 'font-size': 10.5 });
+    if (k === 3) tx(g, X(-0.52), yb + 15, 'kept alive by the entropy term', { fill: BLUE, 'font-size': 10, 'text-anchor': 'middle' });
+    tx(g, W / 2, H - 8, ['one point', 'one point → a spread', 'a spread, left alone, becomes a point again', 'so the objective must pay for staying spread: entropy'][k], { fill: k === 3 ? INK : SLATE, 'font-size': 11, 'text-anchor': 'middle' });
+  }
+
+  var DRAW = { families: drawFamilies, scores: drawScores, noise: drawNoise, loop: drawLoop, spike: drawSpike, spread: drawSpread };
+  var STEPS = { families: 2, scores: 1, noise: 1, loop: 2, spike: 2, spread: 3 };
   var draw = DRAW[MODE] || drawFamilies, n = STEPS[MODE] == null ? 1 : STEPS[MODE];
   function render(i) { mount.innerHTML = ''; draw(Math.max(0, Math.min(n, i | 0))); }
   render(0);

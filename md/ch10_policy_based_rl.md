@@ -142,7 +142,7 @@ Every demo learns the gain $k$ and is read against the Riccati gain.
 :::
 
 ::: note
-The acts fall where the problem changes, and none is announced in advance: the dynamics inside the expectation (Act 1, the theorem twice and REINFORCE), an estimate too noisy to settle (Act 2, the ladder of weights up to GAE), data thrown away after one update (Act 3, a critic from replay: DPG, DDPG, TD3, SAC), a policy that collects its own next batch (Act 4, TRPO and PPO). Each act's last slide names the problem it leaves. Derivations are in the body, one line per press, right after the idea they support.
+The acts fall where the problem changes, and none is announced in advance: the dynamics inside the expectation (Act 1, the theorem twice and REINFORCE), an estimate too noisy to settle (Act 2, the ladder of weights up to GAE), the expectation over the policy's own actions, which costs noise and data used once (Act 3: DDPG removes it, TD3 guards the critic the actor now climbs, SAC gives the exploration back), a policy that collects its own next batch (Act 4, TRPO and PPO). Each act's last slide names the problem it leaves. Derivations are in the body, one line per press, right after the idea they support.
 :::
 
 ### One honest detour — why not identify the system?
@@ -953,7 +953,7 @@ Source pp. 44–47 for A3C: "parallelism decorrelates the agents' data into a mo
 ### The ladder so far — one gradient, the weight changed
 ::: widget mdp-pictures {"mode":"ladder","start":0,"upto":5,"plates":[{"title":"REINFORCE","line":"for each step t of a finished episode:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{R(τ)} ]","note":"the whole return weights every score","loop":"one episode per update"},{"title":"Reward to go","line":"for each step t:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{\\sum_{t′ ≥ t} r_{t′+1}} ]","note":"only what the action could still cause","loop":"one episode per update"},{"title":"Baseline","line":"for each step t:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, ( \\sum_{t′ ≥ t} r_{t′+1} \\red{− b(s_t)} ) ]","note":"anything action-independent is free","loop":"refit b each update"},{"title":"Advantage","line":"for each step t:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{A^π(s_t,a_t)} ]","note":"Q − V: better than this state's average","loop":"needs a learned V"},{"title":"Actor–critic","line":"for each transition (s, a, r, s′):","formula":"∇_θ J ≈ \\text{E}[ ∇_θ \\log π_θ(a|s) \\, \\red{δ} ],\\quad δ = r + γ V_w(s′) − V_w(s)","note":"the TD error: one step sampled, the rest bootstrapped","loop":"one transition per update"},{"title":"GAE","line":"for each step t, with λ ∈ [0,1]:","formula":"∇_θ J ≈ \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{\\sum_l (γλ)^l δ_{t+l}} ]","note":"TD(λ) for the advantage","loop":"λ dials MC against TD"}]}
 Six rungs, one formula: ==the score never changes, the weight on it does==, in red.
-==Every rung still needs episodes from the current policy, used once and thrown away: that is the next problem.==
+==Every rung still averages over the policy's own sampled actions, noisy and used once: that is the next problem.==
 :::
 
 ::: note
@@ -971,38 +971,38 @@ Read it with Lecture 8's ladder in mind: there MC → TD → SARSA → Q-learnin
 The expected score is zero, so E[∇ log π · b(s)] = 0 for any b that does not depend on the action: subtracting it is free. Choosing b(s) = V(s) turns the return into the advantage, was this action better than average here, which is the signal wanted all along, and the least-squares argument says it is also the variance-minimising choice under mild approximations. A bootstrapped critic is a different operation: it replaces the return and does introduce bias.
 :::
 
-## Act 3 — every update throws its data away
+## Act 3 — the policy's own randomness costs twice
 {short: ACT 3, num: Act 3}
 
-**Q3.** Every weight so far needs episodes from the current policy, used once and thrown away.\
-Can the critic learn from any data, and can the actor move without a score?
+**Q3.** The expectation over the policy's own actions makes every estimate noisy, and ties every batch to the policy that collected it.\
+What if the actor chose one action, and that expectation were gone?
 
-### One batch, one update — the on-policy constraint
+### One expectation, two costs — noise, and data used once
 {q: 3}
 
 ::: qstrip
 :::
 
-**Where every expectation so far stood** — over the trajectories of the very policy being improved:
+**Where every expectation so far stood** — over the actions the policy itself samples, along its own trajectories:
 
 $$\nabla_\theta J=\E_{\tau\sim\pi_\theta}\Big[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,\Psi_t\Big]\qquad\red{\scriptstyle\text{every rung of Act 2: } \tau \text{ from the current } \pi_\theta}$$
 
 ::: reveal
 ::: small
-The data must come from $\pi_\theta$ itself; after one step $\theta$ has moved, and the batch was evidence about the old policy, so it is thrown away.
-Lecture 8's replay buffer, and a behaviour policy that explores on purpose, are both off limits.
+**Noise** — each sampled action is one draw from $\pi_\theta$, and Act 2 could only shrink what that draw costs.
+**Data used once** — the batch must come from $\pi_\theta$ itself, so after one step it is thrown away; Lecture 8's replay buffer is off limits.
 :::
 :::
 
 ::: reveal
 ::: keypoint
-Act 2's importance ratio is half an answer: it corrects the action distribution at a state, not which states were visited.
-==The other half removes the expectation over the policy's own actions altogether.==
+Both costs come from the same place, the expectation over the policy's own actions.
+==Remove that expectation, and both go at once.==
 :::
 :::
 
 ::: note
-Source p. 39: REINFORCE and the vanilla actor–critic are on-policy, "training samples are collected according to the target policy, the very same policy that we try to optimize for"; off-policy learning would buy two things, no need for full trajectories and the reuse of any past episode through experience replay, and a behaviour policy different from the target for better exploration. The ratio of pp. 39–40 is the Act 2 slide's. The next slide is the source's p. 54, the deterministic actor, which is where the second half comes from.
+Source p. 39: REINFORCE and the vanilla actor–critic are on-policy, "training samples are collected according to the target policy, the very same policy that we try to optimize for"; off-policy learning would buy two things, no need for full trajectories and the reuse of any past episode through experience replay, and a behaviour policy different from the target for better exploration. The ratio of pp. 39–40, Act 2's slide, is half an answer to the second cost: it corrects the action distribution at a state, not which states were visited. The next slide is the source's p. 54, the deterministic actor: one change that removes the inner expectation, and with it both the noise of sampling an action and the tie between the data and the policy. The lecture's order of motives: variance first, because it is Act 2's subject continued, and off-policy learning as the second gain of the same move.
 :::
 
 ### Why deterministic — the inner expectation disappears
@@ -1013,8 +1013,8 @@ Make the policy deterministic, $a=\mu(s)$, and ==the fan collapses to one edge: 
 
 ::: reveal
 ::: keypoint
-The target $r+\gamma Q(s',\mu(s'))$ needs no next action from the data, as Q-learning's max did not in Lecture 8; $\mu(s')$ replaces the max.
-So the critic can be trained ==off-policy==, from any transitions with coverage, and there is no inner integral to sample.
+One change, two gains: ==no inner integral to sample, so less variance==, and a target $r+\gamma Q(s',\mu(s'))$ that needs no next action from the data.
+So the critic can be trained ==off-policy==, from any transitions with coverage, as Q-learning's max allowed in Lecture 8; $\mu(s')$ replaces the max.
 :::
 :::
 
@@ -1241,7 +1241,24 @@ Critics can share errors, which is where Lecture 12 begins.
 As Lecture 8 set SARSA against Q-learning by the one line that differs, this box lists only TD3's three changed lines; the rest is DDPG's. Read each line with the previous slide's words: the first is "too narrow", the second "too high", the lit line "too fast". The two clips: the inner one keeps the noise within ±c, the outer one keeps the action inside the allowed range. Numbers for the board, if asked: r = 1, γ = 0.9, target action 0.6 after smoothing, critics 8 and 6 at that action: y = 1 + 0.9 × 6 = 6.4 against 8.2 from the first critic alone; a terminal transition gives y = 1. The two critics each regress to this target, and on delayed steps the actor climbs the first critic.
 :::
 
-### SAC — a stochastic actor, trained from replay, rewarded for entropy
+### SAC — DDPG with the point turned into a spread
+::: widget pg-pictures {"mode":"spread"}
+DDPG's one point explores nothing by itself; make the actor a spread of actions and exploration is its own.
+Left alone the spread shrinks back onto the peak, so ==the objective must pay for staying spread.==
+:::
+
+::: reveal
+::: keypoint
+SAC changes one thing in DDPG, the actor from a point to a distribution.
+Everything else in SAC is what that one change forces.
+:::
+:::
+
+::: note
+Four states of one picture. One: DDPG's point on a peak of Q(s,·). Two: the one change, a distribution of actions around it; exploration is now the actor's own spread, not noise bolted on. Three: maximise reward alone and the distribution narrows onto the best action, because the optimal policy for reward alone is deterministic: DDPG again. Four: add the entropy of the actions to the objective and the spread survives, with more weight where Q is high and some on the other hill, the shape exp(Q/α_H) drawn here. A spread also stakes less on one narrow peak of a critic that may be wrong there, which is TD3's worry met from the actor's side.
+:::
+
+### SAC — the objective that keeps the spread
 {sub: Haarnoja, Zhou, Abbeel and Levine, "Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor" · ICML 2018}
 
 ::: paper
@@ -1251,8 +1268,8 @@ As Lecture 8 set SARSA against Q-learning by the one line that differs, this box
 :::
 
 ::: small
-**What breaks** — a deterministic actor explores nothing, and the noise bolted on to it is not part of what is optimised.
-**The change** — a stochastic actor, still trained from replay, with the entropy of its actions added to the objective.
+**What breaks** — a spread of actions, trained for reward alone, collapses back to DDPG's point.
+**The change** — pay the policy for staying spread: the entropy of its actions joins the reward.
 :::
 
 **The objective** — the return, with the entropy $\mathcal H$ of the action distribution added at every step, $\alpha_H>0$ the temperature:
@@ -1261,13 +1278,37 @@ $$J(\pi)=\E_\pi\Big[\sum_t\gamma^t\big(r_{t+1}\;\red{+\;\alpha_H\,\mathcal H(\pi
 
 ::: reveal
 ::: keypoint
-Once entropy earns a bonus, spreading over near-equal actions can beat the single best one.
-==The objective values entropy as well as reward.==
+The temperature $\alpha_H$ is the width of the spread: large and the actor tries everything, zero and it is DDPG.
+==Entropy is part of what is optimised==, so a state that leaves many good actions open is itself worth more.
 :::
 :::
 
 ::: note
-Numbers for the board, if asked: two actions with rewards 2 and 1.8 at α_H = 0.5; always the first scores 2, each with probability one half scores 1.9 + 0.5 log 2 = 2.247, so the mixture wins between these two candidates. Continuous SAC uses a density and differential entropy. The learning loop, a soft target for twin critics and an actor that trades critic value against lost entropy, is the next slide's box. Neither replay nor entropy fixes missing coverage in a fixed offline log, which is Lecture 12. α_H is the temperature, not a step size. The actor samples through the reparameterisation of Lecture 6; PPO's entropy bonus is the seed, SAC's objective the plant.
+Numbers for the board, if asked: two actions with rewards 2 and 1.8 at α_H = 0.5; always the first scores 2, each with probability one half scores 1.9 + 0.5 log 2 = 2.247, so the mixture wins between these two candidates. Continuous SAC uses a density and differential entropy. Against an exploration bonus: ε-greedy or added noise change how data are collected and are thrown away at the end; here the entropy is in the objective, it propagates through the Bellman equation, and the optimal policy is itself stochastic. α_H is the temperature, not a step size; the 2019 version tunes it automatically. PPO's entropy bonus is the seed, SAC's objective the plant.
+:::
+
+### DDPG and SAC, side by side — one change and what it forces
+::: table center
+| | DDPG | SAC |
+|---|---|---|
+| the actor | one point, $\mu_\theta(s)$ | a distribution, $\pi_\theta(\cdot\mid s)$ |
+| what it stores | the critic's argmax | the soft argmax: more where $Q$ is high |
+| the objective | reward | reward plus entropy, so the distribution does not collapse |
+| read from the buffer | $(s,a,r,s')$: a fact about the world | the same |
+| asked of today's actor | the next action, $\mu_\theta(s')$ | the next action, one fresh sample from $\pi_\theta(\cdot\mid s')$ |
+| how the actor moves | up the critic's slope | the same, through the sample |
+| exploration | noise added from outside | the actor's own spread |
+:::
+
+::: reveal
+::: keypoint
+A stochastic actor can learn from replay for the same reason DDPG's can.
+==The buffer supplies facts about the world; the policy's own choice is never read from it, it is asked again today.==
+:::
+:::
+
+::: note
+The question this slide answers: how can a stochastic policy be off-policy when REINFORCE could not? REINFORCE needs whole episodes, the actions and the returns that followed them, all produced by the current policy. DDPG and SAC need one transition, which is true whoever acted, and take the next action from the current actor: a point for DDPG, a fresh sample for SAC. No importance ratio is needed because the old policy's choice of next action is never used. "Through the sample" is Lecture 6's reparameterisation, action = mean + spread × noise, so the critic's slope reaches θ. Among discrete actions the same idea is Q-learning with its max softened; in continuous actions the actor is what makes it computable, as DDPG's actor stored the max. SAC also borrows TD3's twin critics, a part, not its idea.
 :::
 
 ### Algorithm — SAC, the lines that differ from TD3
@@ -1283,8 +1324,8 @@ everything else is TD3's box: replay, twin critics, soft target copies; the acto
 
 ::: reveal
 ::: keypoint
-All of Act 3 learns from replay, and the actor never needed a score.
-==The on-policy methods of Acts 1 and 2 never asked how far one step may go.==
+Acts 2 and 3 repaired the estimate: its weight, then the expectation inside it.
+==Nothing yet bounds the update itself: how far may one step move the policy?==
 :::
 :::
 
@@ -1306,8 +1347,8 @@ The critic is a differentiable surrogate for how good this action is here, so th
 ## Act 4 — the policy collects its own next batch
 {short: ACT 4, num: Act 4}
 
-**Q4.** We have a gradient and have tamed its variance.\
-How far along it dare we step?
+**Q4.** The estimate has been repaired; the update has not been looked at.\
+The policy collects its own next batch, so how far dare one step move it?
 
 ### The policy makes its own next batch
 {q: 4}
@@ -1550,7 +1591,7 @@ The same figure as the opening with both model-free cells lit and both arrows em
 
 ### The ladder, complete — one gradient, then two tokens changed
 ::: widget mdp-pictures {"mode":"ladder","start":0,"upto":5,"plates":[{"title":"REINFORCE","line":"for each step t of a finished episode:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{R(τ)} ]","note":"the whole return weights every score","loop":"one episode per update"},{"title":"Advantage","line":"for each step t, with a learned baseline:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{(\\sum_{t′≥t} r_{t′+1} − b(s_t))} ]","note":"reward to go, minus what the state usually gives","loop":"refit b each update"},{"title":"Actor–critic, GAE","line":"for each step t, with a critic V_w:","formula":"∇_θ J ≈ \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{\\sum_l (γλ)^l δ_{t+l}} ]","note":"TD errors in place of returns: bias for variance","loop":"one transition per update"},{"title":"DPG, DDPG, TD3, SAC","line":"for each replayed state s, an actor that climbs the critic:","formula":"∇_θ J = \\text{E}_{s∼ρ}[ \\red{∇_θ μ_θ(s) \\, ∇_a Q_w(s,a)|_{a=μ_θ(s)}} ]","note":"the score is gone; SAC samples the action and adds an entropy bonus","loop":"off-policy, from a buffer"},{"title":"TRPO","line":"for a batch under π_old, inside a KL ball:","formula":"\\max_θ \\text{E}[ \\red{π_θ(a|s)/π_{old}(a|s)} \\, Â ] \\quad \\text{s.t.}\\quad \\text{KL}(π_{old} ‖ π_θ) ≤ δ","note":"the ratio measures the step; the ball bounds it","loop":"one constrained step per batch"},{"title":"PPO","line":"for K epochs on the same batch:","formula":"\\max_θ \\text{E}[ \\min( r Â, \\red{\\text{clip}(r, 1−ε, 1+ε)} Â ) ]","note":"the constraint becomes a flat objective","loop":"K epochs per batch"}]}
-Each plate fixes what the one above it broke: ==the noisy weight, the data thrown away, the unbounded step.==
+Each plate fixes what the one above it broke: ==the noisy weight, the policy's own randomness, the unbounded step.==
 Six plates, and every method of the lecture is one of them with one token changed.
 :::
 
