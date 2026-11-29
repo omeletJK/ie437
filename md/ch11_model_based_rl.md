@@ -128,10 +128,16 @@ Today lives on rows 2 and 3: a model fitted to data, then planned in or turned i
 Source p. 2, the organising figure of the whole deck, walked one highlight at a time on pp. 3–8: row 1 lit "Linear dynamic systems and control" (Lecture 9), row 4 "Model-free RL" (Lectures 8 and 10), then row 2's three arrows in turn (learn the model; model to planning; model to policy), then row 3 ("end-to-end"). This figure opens each act with the current arrow lit and closes the lecture with everything lit; it is the tracker, and it moves.
 :::
 
-### Learning route — one loop, and what goes wrong with it at every step
+### Learning route — four questions, three acts
+{q: 0}
+
+::: qstrip
+:::
+
 ::: lede
 Fit a model and plan in it; collect where the plan goes; re-plan every step; carry the model's uncertainty.
 Then teach a policy from the model three ways, and finally fit the model for the task.
+Four questions, three acts: the first act asks two, and each act opens on the failure the one before it leaves.
 :::
 
 ::: reveal
@@ -152,16 +158,14 @@ The acts fall where the problem changes and none is announced in advance: the pl
 ## Act 1 — plan in the learned model
 {short: ACT 1, num: Act 1}
 
+::: qstrip 1
+:::
+
 **Q1.** Fit a model to transitions and plan in it.\
 What goes wrong, and what does each repair cost?\
 **Q2.** And when the plan is only as good as the model's guess, how far should it trust it?
 
 ### Version 1 — fit the model, then plan
-{q: 1}
-
-::: qstrip
-:::
-
 ::: algorithm Version 1, model building and open-loop planning | input a base policy $\pi_0$; output a plan
 [run] the base policy $\pi_0(a_t\mid s_t)$, random say, and collect $\mathcal D=\{(s,a,s')_i\}$ // experiencing
 [fit] $\hat f(s,a)$ to minimise $\sum_i\lVert\hat f(s_i,a_i)-s'_i\rVert^2$ // model fitting
@@ -336,6 +340,11 @@ For ε = 0.1: ρ = 1 gives 0.1, 0.3, 0.5 after 1, 3, 5 steps; ρ = 2 gives 0.1, 
 :::
 
 ### The flaw that is left — the plan acts on the model's mean
+{q: 2}
+
+::: qstrip
+:::
+
 ::: lede
 Version 3 trusts the model's one answer, and has no reason to doubt it where the model has never seen data.
 :::
@@ -454,7 +463,6 @@ The act's summary in the Ch 7 form: one loop, the changed line red, the loop lab
 :::
 
 ### Check — what re-planning buys
-{q: 1}
 
 ::: quiz Version 3 executes only the first action of each plan and re-plans from the measured state.<br>Which error does this correct, and which does it leave?
 - The model's parameters $(\hat a,\hat b)$ at each step; it leaves the plan's starting state as predicted
@@ -465,7 +473,6 @@ MPC reads the true state at every step, so the next plan begins from where the s
 :::
 
 ### Check — why imagined rollouts stay short
-{q: 2}
 
 ::: quiz Why can a long rollout of a learned model become unreliable?
 - =One-step error compounds, and the rollout leaves the data
@@ -478,15 +485,13 @@ A model accurate to within ε per step is not accurate to within ε over fifty s
 ## Act 2 — learn a policy from the model
 {short: ACT 2, num: Act 2}
 
+::: qstrip 3
+:::
+
 **Q3.** A plan at every step is a search at every step, forever.\
 Can the model teach a policy instead, and what does each way of teaching break?
 
 ### The second consumer — model to policy
-{q: 3}
-
-::: qstrip
-:::
-
 ::: widget model-use-ladder {"lit":["two-policy"],"tag":"Act 2"}
 Row 2's other arrow: the fitted model handed to a policy learner rather than to a planner.
 :::
@@ -959,7 +964,6 @@ The widget's header records, for seeds 1 to 3, the real steps to reach the disco
 :::
 
 ### Check — the same prediction score, different policies
-{q: 3}
 
 ::: quiz Two learned models have the same average one-step prediction error on the data.<br>Why can the policies learned from them perform differently?
 - Because equal average error on the data guarantees equal control, so the difference is noise in training
@@ -972,15 +976,13 @@ An aggregate prediction score hides where the errors are. Way 1 multiplies the m
 ## Act 3 — fit the model for its use
 {short: ACT 3, num: Act 3}
 
+::: qstrip 4
+:::
+
 **Q4.** Every version and every way fitted the model to predict, whatever the task.\
 What if the model were fitted for the decision it has to support?
 
 ### Row 3 of the map — the model inside the learner
-{q: 4}
-
-::: qstrip
-:::
-
 ::: widget model-use-ladder {"lit":["e2e"],"tag":"Act 3"}
 Row 3: the model is fitted while the decision is learned, ==or given by construction the structure the planner needs, an inductive bias.==
 :::
@@ -1277,7 +1279,6 @@ Source p. 118 names Dreamer as the horizon of "MBRL Lecture 5, end-to-end policy
 :::
 
 ### Check — the loss and the planner
-{q: 4}
 
 ::: quiz The differentiable-MPC paper fits a model class that cannot represent the expert's dynamics, once by system identification and once by the task loss.<br>What happened, and why?
 - The task-fitted model predicted better and controlled better, because the task loss contains the prediction loss

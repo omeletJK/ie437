@@ -529,7 +529,8 @@ function build(file) {
       return '<section class="slide dark" data-layout="section" data-i="' + i + '">\n' +
         '  <div class="snum">' + esc(s.attrs.num || s.attrs.short || '') + '</div>\n' +
         '  <h1 class="head rise">' + mdInline(stripLead(s.title)) + '</h1>\n' +
-        (bodyHtml.trim() ? '  <div class="sq rise" style="--d:1">' + bodyHtml.replace(/^<p>|<\/p>\s*$/g, '') + '</div>\n' : '') +
+        (stripHtml ? '  <div class="rise" style="--d:1">' + stripHtml + '</div>\n' : '') +
+        (bodyHtml.trim() ? '  <div class="sq rise" style="--d:' + (stripHtml ? 2 : 1) + '">' + bodyHtml.replace(/^<p>|<\/p>\s*$/g, '') + '</div>\n' : '') +
         '</section>';
     }
     if (layout === 'standout') {

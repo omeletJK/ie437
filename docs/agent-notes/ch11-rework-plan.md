@@ -818,3 +818,18 @@ bowl ("The planner's search on a non-convex and on a convex landscape"), the map
 every row covered"), what we hand on ("What Lecture 12 inherits — the loop without new
 transitions"). All ten titles fit one line; wrap 0/0. Rule recorded in `direct-titles.md`.
 `tests/paper-selection.mjs` names old headings but is not run by CI and was already stale.
+
+## The question strip: an overview slide, then the dividers, off the first content slide (2026-11-30)
+
+The professor read the Q1–Q4 strip on the Version 1 slide as a tracker of four acts, stacked
+on the first algorithm box of Act 1: "two systems on one slide". The strip tracks the four
+questions of the front matter, not the three acts; Q1 and Q2 both live in Act 1. It was mounted
+only on the first content slide of each act, one slide after the dark divider that already stated
+the same question in words, and `{q: n}` sat on the four Check slides with nothing to draw.
+Re-cut: the "Learning route" slide is the overview, its picture the strip with nothing lit and
+a third lede line "four questions, three acts"; each act divider carries the strip lit at its
+question (`::: qstrip N` as the first block of the `##` body; `build.mjs` now inserts the hoisted
+strip into the section layout, which had been dropping it although the dark-theme CSS existed);
+Q2 lights on "The flaw that is left", where the problem changes inside Act 1; the Version 1,
+second-consumer and row-3 slides lost the strip, and the Check slides their dead attribute.
+The strip now moves five times. Ch 10 mounts its strip the same old way and was not touched.
