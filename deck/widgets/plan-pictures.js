@@ -91,6 +91,13 @@
                      the crosses become green question marks and the detour
                      lights green, "today: what is the detour worth?".
                      Stepped (2).  720 × 250.
+   mode "twoloss"    where the model is graded (Act 3's opening): row A, data
+                     into the model, its guess x̂′ held against the measured
+                     x′, the prediction loss, and a short dashed arrow back to
+                     φ; step 1 row B, the model into the planner, the plan held
+                     against what the task wanted, the task loss, and a dashed
+                     red arrow back to φ that passes through the planner's
+                     arg min. Stepped (1).  720 × 242.
    opts.scale        draws any mode's figure that many times larger on the
                      slide (the viewBox scales the text with it); 1.3 on the
                      cluster slide at first; its labels were then enlarged inside the canvas instead (t2) to leave the slide room for the definitions.
@@ -510,8 +517,48 @@ IE437.widget('plan-pictures', function (host, opts) {
     tx(g, 360, k >= 2 ? 112 : 112, k >= 2 ? 'today: what is the detour worth?' : 'set aside, twice', { 'text-anchor': 'middle', 'font-size': 12, fill: k >= 2 ? GREEN : RED, 'font-weight': 600 });
   }
 
-  var DRAW = { bill: drawBill, cluster: drawCluster, lane: drawLane, staircase: drawStair, fan: drawFan, loops: drawLoops, detours: drawDetours };
-  var STEPS = { bill: 2, cluster: 2, lane: 1, staircase: 5, fan: 2, loops: 1, detours: 2 };
+  /* ============================================================ twoloss ============================================================ */
+  function drawTwoLoss(k) {
+    var W = 720, H = 242, s = svg(W, H), g = layer(s);
+    function box(gp, x, y, w, h, name, sub, c) {
+      E('rect', { x: x, y: y, width: w, height: h, rx: 6, fill: '#fff', stroke: c || INK, 'stroke-width': 1.4 }, gp);
+      tx(gp, x + w / 2, y + (sub ? h / 2 - 1 : h / 2 + 4.5), name, { 'text-anchor': 'middle', 'font-size': 12.5, fill: c || INK, 'font-weight': 600 });
+      if (sub) tx(gp, x + w / 2, y + h / 2 + 13, sub, { 'text-anchor': 'middle', 'font-size': 10, fill: SLATE });
+    }
+    /* the grade: two values held against each other, the loss named beside them */
+    function grade(gp, x, y, a, b, name, c) {
+      E('rect', { x: x, y: y, width: 200, height: 44, rx: 6, fill: PANEL, stroke: c, 'stroke-width': 1.4 }, gp);
+      tx(gp, x + 100, y + 18, a + ' against ' + b, { 'text-anchor': 'middle', 'font-size': 11, fill: INK });
+      tx(gp, x + 100, y + 35, name, { 'text-anchor': 'middle', 'font-size': 11, fill: c, 'font-weight': 600 });
+    }
+    function row(gp, y, tag, c) { tx(gp, 20, y, tag, { 'font-size': 10.5, fill: c, 'letter-spacing': '.08em', 'font-weight': 600 }); }
+    var BH = 40;
+    /* row A: fit to predict */
+    row(g, 22, 'FIT TO PREDICT, ACTS 1 AND 2', BLUE);
+    box(g, 20, 44, 120, BH, 'data', 'state, action, next state');
+    arrow(g, 140, 64, 196, 64, INK);
+    box(g, 200, 44, 120, BH, 'model', 'f_φ');
+    arrow(g, 320, 64, 376, 64, INK);
+    grade(g, 380, 42, 'its guess', 'the measured next state', 'prediction loss', BLUE);
+    E('path', { d: 'M480 86 C 480 110, 260 110, 260 88', fill: 'none', stroke: BLUE, 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'marker-end': mk(BLUE) }, g);
+    tx(g, 360, 118, 'the gradient to φ: direct', { 'text-anchor': 'middle', 'font-size': 10.5, fill: BLUE });
+    if (k >= 1) {
+      var g1 = layer(s);
+      row(g1, 152, 'FIT FOR THE TASK, ACT 3', RED);
+      box(g1, 20, 174, 120, BH, 'model', 'f_φ');
+      arrow(g1, 140, 194, 196, 194, INK);
+      box(g1, 200, 174, 120, BH, 'planner', 'an arg min on the model');
+      arrow(g1, 320, 194, 376, 194, INK);
+      grade(g1, 380, 172, 'its plan', 'what the task wanted', 'task loss', RED);
+      E('path', { d: 'M480 216 C 480 226, 80 226, 80 216', fill: 'none', stroke: RED, 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'marker-end': mk(RED) }, g1);
+      tx(g1, 268, 239, 'the gradient to φ: through the planner, an arg min', { 'text-anchor': 'middle', 'font-size': 10.5, fill: RED });
+    }
+    tx(g, 700, 64, 'where the data is', { 'text-anchor': 'end', 'font-size': 10.5, fill: SLATE });
+    if (k >= 1) tx(g, 700, 194, 'where the use is', { 'text-anchor': 'end', 'font-size': 10.5, fill: SLATE });
+  }
+
+  var DRAW = { bill: drawBill, cluster: drawCluster, lane: drawLane, staircase: drawStair, fan: drawFan, loops: drawLoops, detours: drawDetours, twoloss: drawTwoLoss };
+  var STEPS = { bill: 2, cluster: 2, lane: 1, staircase: 5, fan: 2, loops: 1, detours: 2, twoloss: 1 };
   var draw = DRAW[MODE] || drawBill, n = STEPS[MODE] == null ? 1 : STEPS[MODE];
   function render(i) { mount.innerHTML = ''; draw(Math.max(0, Math.min(n, i | 0))); }
   render(0);

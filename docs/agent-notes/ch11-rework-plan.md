@@ -715,3 +715,75 @@ other slides. Three things were tried and dropped: a 1.3× canvas with an underb
 (overflowed), the definitions as a reveal (the deck shows every fragment before the widget's steps, so
 they would have come before the walk), and a one-row definition line (clipped at the slide's width).
 Checked at every press, no overflow, the KaTeX block within the slide, no console errors, wrap 0/0.
+
+## Version 4 moved to Act 3, and the Version 3 to PETS stretch re-cut (2026-11-29, eighth pass)
+
+The professor's complaint: after Versions 1, 2 and 3 there were too many slides before Version 4, and
+Version 4's point could not be grasped. "Do not only match my slides; carry the content in its flow."
+Diagnosis, from counting slides between the version boxes: V1→V2 three, V2→V3 two, V3→PETS eleven,
+PETS→V4 three. And Version 4 was never a rung: Versions 1 to 3+ each repair the failure of the last,
+Version 4 changes the input from the state to an image and repairs nothing; the Closing's ladder already
+said so ("shares Version 3's plate"). Its slide had no algorithm box, no heater, and two paper cards
+after it (E2C, V-JEPA 2), so it read as a three-slide paper tour. The professor chose "move it to Act 3".
+
+- **Act 1, Version 3 to PETS, twelve slides to nine.** The plan-twice heater numbers went into the
+  Version 3 note (the lane picture before the box already shows the contrast; the rollout-drift demo
+  is the heater's version), and the box footer now says which loop corrects what. "What plan through
+  the model computes" and the staircase are one slide, the $\hat J$ rollout formula above the figure at
+  `scale` 0.75 and the search table in the note. The drift slide is retitled "Why Version 3 can plan
+  short", so that the compounding block is read as Version 3's justification rather than a failure
+  between Version 3 and PETS. "Three ways to get σ_m" is cut to the ensemble PETS uses, the GP and
+  the BNN in one `small` line and the note (PILCO's slide defines the GP where it is used). The
+  uncertain-input derivation is the fan slide's formula, at `scale` 0.9.
+- **"Four versions, one line changed each"** before the Act 1 checks: the Closing's `mdp-pictures`
+  ladder with its first four plates (`upto: 3`), the hand-off in the caption. The note says why the
+  compounding rollout is not a seam and why Version 4 is not a fifth plate.
+- **Act 3.** Three slides inserted between the convex network and TD-MPC2: Version 4 (lede: Versions
+  1 to 3+ assumed $s$ measured; nothing in Act 2 needed images; the loss it is fitted on is this act's
+  question; the reconstruction term red), its algorithm box (source p. 47, the two red lines; keypoint
+  "two answers follow: shape the latent for the planner, or fit it on what the planner scores"), then
+  E2C as the first answer, TD-MPC2 as the second, Dreamer as before. V-JEPA 2's slide is gone; its
+  card's content is in the Closing's "What is new" note, and the Closing table row reads "Act 1,
+  Version 3; Act 3, Version 4".
+- Counts: 75 markdown slides, 79 built; Act 1 twenty-two to seventeen. Walk clean at every press
+  (0 over, 0 overlap, 0 wide, 0 clipped, no console errors), wrap detector 0 mid-line, 3 orphans that
+  predate this pass. A parallel session was rewriting eight Act 3 slides (bodies only) at the same
+  time; it was told where the new slides sit and to re-walk when done. Not committed.
+
+## Act 3 made intuitive (ninth pass, 2026-11-29)
+
+The professor, on the deployed deck: pages 59 to 66 (the loss moves from prediction to task, through
+TD-MPC2) "too complex and hard; from the formula on 59 I cannot tell what is being explained". The
+formula was the source's MPC arg min with its constraint, shown before anyone had said what the slide
+was about. The pass, slide by slide (numbers of the current deck):
+
+- 54 *The loss moves from prediction to task*: a new `plan-pictures` mode `twoloss`, two rows: data
+  into the model, its guess held against the measured next state (the prediction loss, a short dashed
+  gradient arrow back to φ); press 1 the model into the planner, its plan held against what the task
+  wanted (the task loss, a red dashed gradient arrow back through the planner's arg min). The arg min
+  formula is gone; the planner is a function, state and model in, plan out, and the two losses are
+  written on its two sides. The source's problem is in the note.
+- 56 *one number*: caption one line; the keypoint ends "every planner's answer satisfies a condition,
+  so every planner differentiates the same way", which is the bridge the next slide needs.
+- 57 *Is the arg min differentiable*: the full KKT differential (five lines, the four parameter
+  gradients) replaced by the implicit-function step in three lines: F(z*, φ) = 0, differentiate it
+  and solve, and for the LQR ∂_z F is the KKT matrix the forward solve already factored. The dropped
+  gradients are in the note. Title now "Yes, through the condition it satisfies".
+- 58 *differentiable MPC*: the imitation loss written as plan against plan.
+- 59 *heater*: the caption says what the two fits are before saying what to watch.
+- 60 *The planner's search — on a wave and on a bowl*: new slide, Lecture 1's `convex-watershed`
+  reused, no caption (the widget's own status line is one), keypoint: build the model so the
+  planner's landscape is a bowl. The convex-network paper follows on 61 with its card and a one-line
+  recipe (the layer formula moved to the note).
+- 62 *Version 4* (placed here by the parallel session): lede one line, the three log-likelihoods
+  named under the formula with underbraces (predict the next state, reconstruct the image, predict
+  the reward) in place of the indexed sum; 63's keypoint reworded to clear an orphan.
+- 65 *TD-MPC2*: the three loss terms named with underbraces, card cells two lines each, the
+  stop-gradient to the note.
+
+Density after the pass: 37 to 172 visible words on the nine slides, the derivation slide the
+densest. Wrap detector 0/0. A few slides measured 4 to 8 px of `.fill` overflow at the last press
+in the pane while their content ended a hundred pixels above the footer; the QA walk's verdict is
+recorded in the memory note. Done in the same working tree as the Version 4 session, by
+heading-delimited body replacement with the notes kept; it had finished and handed the file over
+before the last edits. Not committed.
