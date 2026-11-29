@@ -23,22 +23,32 @@
                      1.91 at x ≈ 2.6); 25 seeded green points inside the band
                      (noise sd 0.08); the fitted straight line in blue (slope
                      and intercept by least squares), continued beyond the
-                     band. Step 1 a plan of four green arrows walking along
+                     band. Step 1 a plan of four blue arrows walking along
                      the blue line out of the band to the right, "the plan
                      goes where the data is not"; step 2 the red gap at
                      x = 2.8 named p_{π_f}(s) ≠ p_{π_0}(s), with p_{π_0}(s)
-                     written under the band and p_{π_f}(s) under the arrows,
-                     so the notation is read off the picture. Checked in node
+                     written under the band in green and p_{π_f}(s) under
+                     the arrows in blue, only the ≠ red, so the notation is
+                     read off the picture. The colour code of the chapter's
+                     heater pictures (2026-11-30): green is the data and the
+                     policy that collected it (the band, the points, p_{π_0});
+                     blue is the model and what it produces (the fitted line,
+                     the plan's arrows, p_{π_f}); red is the truth and the gap
+                     between model and truth. The plan is blue, not green,
+                     because it is born in the model and only walks where
+                     the model says; when Version 2 executes it, the points
+                     it brings back are green. Checked in node
                      (2026-11-29, seed 8): fit 0.993 x − 0.021; at x = 2.8
                      the line says 2.76, the truth 1.90, a gap of 0.86.
                      Stepped (2).  720 × 300.
    mode "lane"       source pp. 25–26 — a road with two solid edges and a
                      dashed centre line, a car on the centre at the left.
-                     Step 0 five green plan arrows ahead of the car that veer
+                     Step 0 five blue plan arrows ahead of the car that veer
                      up and leave the lane through the top edge, "open loop:
                      the plan is executed to the end"; step 1 the plan faded,
                      a second car a little ahead tilted back toward the
-                     centre, one short green correction arrow, and the
+                     centre, one short blue correction arrow (the plan's
+                     colour, as on the cluster slide), and the
                      source's own caption along the road in red capitals,
                      REPLANNING HELPS WITH MODEL ERRORS. Stepped (1).
                      720 × 260.
@@ -218,6 +228,7 @@ IE437.widget('plan-pictures', function (host, opts) {
   }
 
   /* ============================================================ cluster ============================================================ */
+  var INTRO = !!opts.intro;                       /* cluster with intro: the heater alone, band and bend named, no fit, no steps (2026-11-30) */
   function drawCluster(k) {
     var W = 720, H = 300, s = svg(W, H), g = layer(s);
     var px = 70, pw = 560, py = 20, ph = 236;
@@ -235,7 +246,7 @@ IE437.widget('plan-pictures', function (host, opts) {
     function fit(x) { return a * x + b; }
     E('rect', { x: px, y: py, width: pw, height: ph, fill: PANEL, stroke: PANEL2 }, g);
     E('rect', { x: X(-BND), y: py, width: X(BND) - X(-BND), height: ph, fill: GREEN, 'fill-opacity': .08 }, g);
-    t2(g, X(0), py + ph - 8, 'the band the data covers', { 'text-anchor': 'middle', 'font-size': 10, fill: GREEN });
+    t2(g, X(0), py + ph - 8, INTRO ? 'the band: where the base policy drives, and where the heater is still Lecture 9’s' : 'the band the data covers', { 'text-anchor': 'middle', 'font-size': 10, fill: GREEN });
     if (k >= 2) t2(g, X(0), py + ph - 24, 'p_{π_0}(s)', { 'text-anchor': 'middle', 'font-size': 11.5, fill: GREEN });   /* the symbol over its words: where the base policy drove */
     E('line', { x1: px, x2: px + pw, y1: Y(0), y2: Y(0), stroke: INK, 'stroke-opacity': .15 }, g);
     E('line', { x1: X(0), x2: X(0), y1: py, y2: py + ph, stroke: INK, 'stroke-opacity': .15 }, g);
@@ -246,28 +257,36 @@ IE437.widget('plan-pictures', function (host, opts) {
     var tp = [], fp = [], xx;
     for (xx = -3; xx <= 3.0001; xx += 0.05) tp.push([X(xx), Y(truth(xx))]);
     path(g, tp, { stroke: RED, 'stroke-width': 2.2 });
-    for (xx = -3; xx <= 3.0001; xx += 0.5) fp.push([X(xx), Y(Math.max(-3, Math.min(3, fit(xx))))]);
-    path(g, fp, { stroke: BLUE, 'stroke-width': 2.2 });
+    if (!INTRO) {
+      for (xx = -3; xx <= 3.0001; xx += 0.5) fp.push([X(xx), Y(Math.max(-3, Math.min(3, fit(xx))))]);
+      path(g, fp, { stroke: BLUE, 'stroke-width': 2.2 });
+    }
     pts.forEach(function (p) { E('circle', { cx: X(p[0]), cy: Y(p[1]), r: 3, fill: GREEN, stroke: '#fff', 'stroke-width': .8 }, g); });
-    t2(g, X(-2.9) + 4, Y(truth(-2.9)) - 10, 'the true next state', { 'font-size': 10.5, fill: RED });
+    t2(g, X(-2.9) + 4, INTRO ? Y(truth(-2.9)) + 18 : Y(truth(-2.9)) - 10, INTRO ? 'the true next state, at zero input' : 'the true next state', { 'font-size': 10.5, fill: RED });
+    if (INTRO) {
+      t2(g, X(2.95), Y(-0.7), 'the bend: past the band the heater pulls back,', { 'text-anchor': 'end', 'font-size': 10.5, fill: RED });
+      t2(g, X(2.95), Y(-1.05), 'and nothing in the band’s data says so', { 'text-anchor': 'end', 'font-size': 10.5, fill: RED });
+      t2(g, X(-2.9) + 4, Y(0.9), 'the data: transitions the base policy collected', { 'font-size': 10.5, fill: GREEN });
+      return;
+    }
     t2(g, X(2.45) - 8, Y(fit(2.45)) - 10, 'the fitted model', { 'text-anchor': 'end', 'font-size': 10.5, fill: BLUE });
     if (k >= 1) {
       var g1 = layer(s), walk = [1.2, 1.6, 2.0, 2.4, 2.8], j;
       for (j = 0; j < walk.length - 1; j++) {
         var x1 = X(walk[j]), y1 = Y(fit(walk[j])), x2 = X(walk[j + 1]), y2 = Y(fit(walk[j + 1]));
         var dx = x2 - x1, dy = y2 - y1, d = Math.sqrt(dx * dx + dy * dy), ux = dx / d, uy = dy / d;
-        arrow(g1, x1 + 5 * ux, y1 + 5 * uy, x2 - 3 * ux, y2 - 3 * uy, GREEN, { 'stroke-width': 2.6 });
+        arrow(g1, x1 + 5 * ux, y1 + 5 * uy, x2 - 3 * ux, y2 - 3 * uy, BLUE, { 'stroke-width': 2.6 });   /* the plan is the model's product: it walks the blue line in the model's colour */
       }
-      walk.forEach(function (w) { E('circle', { cx: X(w), cy: Y(fit(w)), r: 3.6, fill: '#fff', stroke: GREEN, 'stroke-width': 1.8 }, g1); });
-      t2(g1, X(2.95), Y(0.1), 'the plan goes where the data is not', { 'text-anchor': 'end', 'font-size': 11, fill: GREEN, 'font-weight': 600 });
+      walk.forEach(function (w) { E('circle', { cx: X(w), cy: Y(fit(w)), r: 3.6, fill: '#fff', stroke: BLUE, 'stroke-width': 1.8 }, g1); });
+      t2(g1, X(2.95), Y(0.1), 'the plan goes where the data is not', { 'text-anchor': 'end', 'font-size': 11, fill: BLUE, 'font-weight': 600 });
     }
     if (k >= 2) {
       var g2 = layer(s), gx = X(2.8), ya = Y(fit(2.8)), yb = Y(truth(2.8));
       E('line', { x1: gx, x2: gx, y1: ya + 5, y2: yb - 3, stroke: RED, 'stroke-width': 1.6, 'stroke-dasharray': '3 3' }, g2);
       E('line', { x1: gx - 5, x2: gx + 5, y1: yb - 3, y2: yb - 3, stroke: RED, 'stroke-width': 1.6 }, g2);
       E('circle', { cx: gx, cy: yb, r: 3.2, fill: RED }, g2);
-      t2(g2, X(2.95), Y(-0.35), 'p_{π_f}(s)', { 'text-anchor': 'end', 'font-size': 11.5, fill: GREEN });   /* the symbol under its words: where the plan goes */
-      t2(g2, X(2.95), Y(-0.85), 'p_{π_f}(s) ≠ p_{π_0}(s)', { 'text-anchor': 'end', 'font-size': 11.5, fill: RED });
+      t2(g2, X(2.95), Y(-0.35), 'p_{π_f}(s)', { 'text-anchor': 'end', 'font-size': 11.5, fill: BLUE });   /* the symbol under its words: where the plan goes, in the plan's colour */
+      t2(g2, X(2.95), Y(-0.85), '\\blue{p_{π_f}(s)} ≠ \\green{p_{π_0}(s)}', { 'text-anchor': 'end', 'font-size': 11.5, fill: RED });   /* each symbol keeps its colour; only the ≠ is red, the gap */
       t2(g2, X(2.95), Y(-1.35), 'the plan is scored where the model was never checked', { 'text-anchor': 'end', 'font-size': 10, fill: RED });
     }
   }
@@ -292,17 +311,17 @@ IE437.widget('plan-pictures', function (host, opts) {
     var gp = layer(s, k >= 1 ? .28 : 1), j;
     for (j = 0; j < plan.length - 1; j++) {
       var p = plan[j], q = plan[j + 1], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.sqrt(dx * dx + dy * dy);
-      arrow(gp, p[0] + 3 * dx / d, p[1] + 3 * dy / d, q[0] - 3 * dx / d, q[1] - 3 * dy / d, GREEN, { 'stroke-width': 2.6 });
+      arrow(gp, p[0] + 3 * dx / d, p[1] + 3 * dy / d, q[0] - 3 * dx / d, q[1] - 3 * dy / d, BLUE, { 'stroke-width': 2.6 });   /* the plan in the model's colour, as on the cluster slide */
     }
     if (k === 0) {
       car(g, 95, MID, 0);
-      tx(g, 360, 238, 'open loop: the plan is executed to the end', { 'text-anchor': 'middle', 'font-size': 11.5, fill: GREEN, 'font-weight': 600 });
-      tx(g, 392, 38, 'the model said the road went this way', { 'font-size': 10.5, fill: GREEN });
+      tx(g, 360, 238, 'open loop: the plan is executed to the end', { 'text-anchor': 'middle', 'font-size': 11.5, fill: BLUE, 'font-weight': 600 });
+      tx(g, 392, 38, 'the model said the road went this way', { 'font-size': 10.5, fill: BLUE });
     } else {
       car(g, 95, MID, 0, .35);
       car(g, 215, 118, 7);
-      arrow(g, 262, 126, 304, 133, GREEN, { 'stroke-width': 2.8 });
-      tx(g, 286, 152, 'the first action only, then look again', { 'font-size': 10.5, fill: GREEN });
+      arrow(g, 262, 126, 304, 133, BLUE, { 'stroke-width': 2.8 });
+      tx(g, 286, 152, 'the first action only, then look again', { 'font-size': 10.5, fill: BLUE });
       tx(g, 672, 160, 'REPLANNING HELPS WITH MODEL ERRORS', { 'text-anchor': 'end', 'font-size': 13, fill: RED, 'font-weight': 700, 'letter-spacing': '.04em', transform: 'rotate(-7 672 160)' });
       tx(g, 360, 238, 'closed loop: execute the first action, observe, replan', { 'text-anchor': 'middle', 'font-size': 11.5, fill: INK, 'font-weight': 600 });
     }
@@ -415,8 +434,8 @@ IE437.widget('plan-pictures', function (host, opts) {
       var g1 = layer(s);
       sim.roll.forEach(function (r) { path(g1, r.map(function (v, t) { return [X(6 + t), Y(v)]; }), { stroke: BLUE, 'stroke-width': 1.1, 'stroke-dasharray': '4 3', opacity: .85 }); });
       path(g1, sim.truth.map(function (v, t) { return [X(6 + t), Y(v)]; }), { stroke: RED, 'stroke-width': 1.6 });
-      tx(g1, X(14) - 6, Y(sim.truth[8]) + 16, 'the heater saturates:', { 'text-anchor': 'end', 'font-size': 10.5, fill: RED });
-      tx(g1, X(14) - 6, Y(sim.truth[8]) + 29, 'the truth bends away', { 'text-anchor': 'end', 'font-size': 10.5, fill: RED });
+      tx(g1, X(14) - 6, Y(sim.truth[8]) + 16, 'the truth bends away and leaves the fan:', { 'text-anchor': 'end', 'font-size': 10.5, fill: RED });
+      tx(g1, X(14) - 6, Y(sim.truth[8]) + 29, 'straight lines have no doubt about a bend', { 'text-anchor': 'end', 'font-size': 10.5, fill: RED });
       tx(g1, X(6.3), py + 18, 'eight straight-line models, trained on the band,', { 'font-size': 10.5, fill: BLUE });
       tx(g1, X(6.3), py + 31, 'rolled out of it', { 'font-size': 10.5, fill: BLUE });
     }
@@ -560,6 +579,7 @@ IE437.widget('plan-pictures', function (host, opts) {
   var DRAW = { bill: drawBill, cluster: drawCluster, lane: drawLane, staircase: drawStair, fan: drawFan, loops: drawLoops, detours: drawDetours, twoloss: drawTwoLoss };
   var STEPS = { bill: 2, cluster: 2, lane: 1, staircase: 5, fan: 2, loops: 1, detours: 2, twoloss: 1 };
   var draw = DRAW[MODE] || drawBill, n = STEPS[MODE] == null ? 1 : STEPS[MODE];
+  if (MODE === 'cluster' && INTRO) n = 0;
   function render(i) { mount.innerHTML = ''; draw(Math.max(0, Math.min(n, i | 0))); }
   render(0);
   return { steps: n, step: function (i) { render(i); }, reset: function () { render(0); }, finish: function () { render(n); } };

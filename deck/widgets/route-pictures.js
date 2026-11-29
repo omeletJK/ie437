@@ -41,11 +41,12 @@
                     leaving the curve at a slight angle. Slider "branch
                     length h", 1…5, default 1. Not stepped.  620 × 300.
    mode "onenum"    the one-number planner u*(φ) = arg min ½(u − φ)² + ½u²,
-                    whose answer is φ/2. Left: the cost in u for the current
-                    φ with its minimum marked. Right: u* against φ, slope ½,
-                    the expert action 1 dashed, the loss ℓ = ½(u* − 1)² and
-                    the two derivatives printed with their values. Slider
-                    "φ", −2…3, default 0. Not stepped.  760 × 290.
+                    whose answer is φ/2. One panel (2026-11-30; the cost
+                    parabola on the left went, the slide's formula says what
+                    the planner minimises): u* against φ, slope ½, the expert
+                    action 1 dashed, the red gap the loss measures, and under
+                    it the two derivatives with their values. Slider "φ",
+                    −2…3, default 0. Not stepped.  760 × 260.
    ============================================================ */
 IE437.widget('route-pictures', function (host, opts) {
   var E = IE437.el;
@@ -388,28 +389,11 @@ IE437.widget('route-pictures', function (host, opts) {
   /* ============================================================ onenum ============================================================ */
   var theta = opts.theta == null ? 0 : +opts.theta;
   function drawOnenum() {
-    var W = 760, H = 290, s = svg(W, H), g = layer(s);
+    var W = 760, H = 260, s = svg(W, H), g = layer(s);
     var us = theta / 2, loss = 0.5 * (us - 1) * (us - 1), dl = (us - 1) * 0.5;
     function f3(v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
-    /* left: the cost in u for this φ */
-    var lx = 46, lw = 300, ly = 38, lh = 160;
-    function X(u) { return lx + (u + 3) / 7 * lw; }
-    function Y(J) { return ly + lh - J / 12 * lh; }
-    mt(g, lx, 24, '\\text{the planner’s cost } ½(u − \\phi)^2 + ½u^2 \\text{ for this } \\phi', { 'font-size': 10.5 });
-    E('rect', { x: lx, y: ly, width: lw, height: lh, fill: PANEL, stroke: PANEL2 }, g);
-    E('line', { x1: X(0), x2: X(0), y1: ly, y2: ly + lh, stroke: INK, 'stroke-opacity': .18 }, g);
-    [-3, -2, -1, 0, 1, 2, 3, 4].forEach(function (t) { tx(g, X(t), ly + lh + 13, String(t).replace('-', '−'), { 'text-anchor': 'middle', 'font-size': 9.5, fill: SLATE }); });
-    [0, 4, 8, 12].forEach(function (t) { tx(g, lx - 5, Y(t) + 3.5, String(t), { 'text-anchor': 'end', 'font-size': 9.5, fill: SLATE }); });
-    mt(g, lx + lw + 10, ly + lh + 13, 'u', { 'font-size': 11 });
-    var d = '', first = true, u;
-    for (u = -3; u <= 4.0001; u += 0.02) { var J = 0.5 * (u - theta) * (u - theta) + 0.5 * u * u; if (J > 12.2) { first = true; continue; } d += (first ? 'M' : 'L') + X(u).toFixed(1) + ' ' + Y(J).toFixed(1); first = false; }
-    path(g, d, INK, 1.8);
-    var Jm = 0.5 * (us - theta) * (us - theta) + 0.5 * us * us;
-    E('line', { x1: X(us), x2: X(us), y1: Y(Jm), y2: ly + lh, stroke: BLUE, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, g);
-    E('circle', { cx: X(us), cy: Y(Jm), r: 5.5, fill: BLUE }, g);
-    mt(g, X(us) + 9, Y(Jm) - 8, 'u^* = \\phi/2', { fill: BLUE, 'font-size': 11 });
-    /* right: u* against φ */
-    var rx = 420, rw = 300, ry = 38, rh = 160;
+    /* u* against φ, the one panel */
+    var rx = 230, rw = 300, ry = 38, rh = 150, lx = 60;
     function TX(t) { return rx + (t + 2) / 5 * rw; }
     function TY(v) { return ry + rh - (v + 1.5) / 3.5 * rh; }
     mt(g, rx, 24, '\\text{the planner’s answer } u^*(\\phi) = \\phi/2 \\text{ against } \\phi', { 'font-size': 10.5 });
@@ -427,11 +411,9 @@ IE437.widget('route-pictures', function (host, opts) {
     var left = theta >= 2;
     mt(g, TX(theta) + (left ? -9 : 9), TY(us) - 7, 'u^*', { fill: BLUE, 'font-size': 11, 'text-anchor': left ? 'end' : 'start' });
     mt(g, rx + 6, ry + rh - 6, '\\text{red: the gap } u^* − 1 \\text{ the loss measures}', { fill: RED, 'font-size': 9.5 });
-    /* the four numbers, left column for the planner, right column for the loss */
-    mt(g, lx, 232, '\\phi = \\text{' + f3(theta) + '}, \\quad u^* = \\phi/2 = \\text{' + f3(us) + '}', { 'font-size': 11.5 });
-    mt(g, lx, 254, 'du^*/d\\phi = ½', { 'font-size': 11.5, fill: BLUE });
-    mt(g, rx, 232, 'ℓ = ½(u^* − 1)^2 = \\text{' + loss.toFixed(3) + '}', { 'font-size': 11.5, fill: RED });
-    mt(g, rx, 254, 'dℓ/d\\phi = (u^* − 1)·½ = \\text{' + f3(dl) + '}', { 'font-size': 11.5, fill: RED });
+    /* the two derivatives, the planner's on the left and the loss's on the right */
+    mt(g, lx, 222, '\\phi = \\text{' + f3(theta) + '}, \\quad u^* = \\phi/2 = \\text{' + f3(us) + '}, \\quad du^*/d\\phi = ½', { 'font-size': 11.5, fill: BLUE });
+    mt(g, rx + 180, 222, 'ℓ = ½(u^* − 1)^2 = \\text{' + loss.toFixed(3) + '}, \\quad dℓ/d\\phi = (u^* − 1)·½ = \\text{' + f3(dl) + '}', { 'font-size': 11.5, fill: RED });
     tx(g, W / 2, H - 8, 'the loss moves with φ only because the planner’s answer does: the gradient passes through the arg min', { fill: SLATE, 'font-size': 10.5, 'text-anchor': 'middle' });
   }
 

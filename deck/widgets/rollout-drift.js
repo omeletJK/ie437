@@ -20,6 +20,13 @@
    h = 0 … 13, from x₀ = 0.15; the slider is A, shown as how far the
    model's own rollout reaches: A = 0.5 → |x| ≈ 0.8 (it never leaves
    the band), 1.0 → 1.4, 1.5 → 2.1 (default), 2.0 → 2.7, 2.5 → 3.4.
+   The horizon is fixed at 14 (2026-11-30: its slider went, with the
+   one-step panel that repeated the cluster slide's picture and five
+   of the six numbers; the number left is the factor at the horizon).
+   The green curve is NOT a re-plan: the actions are the same fixed
+   sequence and only the starting state is re-measured at every step,
+   which is the one thing MPC's inner loop changes; it was renamed from
+   "re-planned" to "from the measured state" on 2026-11-30.
    Everything here is solved, not sketched: the model is a real
    least-squares fit and the rollouts are real compositions.
    VERIFIED IN NODE (seed 17, 2026-11-29, with this file's own 12-sum
@@ -46,14 +53,14 @@
 /* shared: _heater */
 IE437.widget('rollout-drift', function (host, opts) {
   var E = IE437.el;
-  var INK = '#16181D', BLUE = '#2563EB', GREEN = '#16A34A', AMBER = '#D97706', SLATE = '#64748B';
+  var INK = '#16181D', BLUE = '#2563EB', GREEN = '#16A34A', RED = '#D64545', SLATE = '#64748B';   /* the chapter's heater colour code: truth red, model blue, data and the measured state green (2026-11-30) */
   var seed = (opts && opts.seed) || 17;
 
   /* --- the world: the chapter's one heater, linear in the band the base policy explores --- */
   var f = IE437.heater.step, BAND = IE437.heater.B;
   var NOISE = 0.02, NDATA = 300, USPREAD = 0.6;
   var AMPS = [0.5, 1.0, 1.5, 2.0, 2.5];
-  var ai = 2, H = 10, HMAX = 14;
+  var ai = 2, H = 14, HMAX = 14;
   function gauss(r) { var s = 0; for (var i = 0; i < 12; i++) s += r(); return s - 6; }
 
   var BASE = []; for (var h = 0; h < HMAX; h++) BASE.push(0.5 * Math.sin(0.8 * h + 0.4));
@@ -97,21 +104,18 @@ IE437.widget('rollout-drift', function (host, opts) {
   host.innerHTML =
     '<div class="wbar"><span class="wt">A learned model, iterated on its own output</span>' +
     '<span class="wspacer"></span>' +
-    '<span data-scv></span><span data-shh style="margin-left:10px"></span></div>' +
+    '<span data-scv></span></div>' +
     '<div class="wbody">' +
-    '<div style="display:flex;flex-direction:row;gap:22px;align-items:flex-start;justify-content:center">' +
+    '<div style="display:flex;flex-direction:row;gap:28px;align-items:flex-start;justify-content:center">' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:3px">' +
-    '<div class="wlabel">one step &mdash; truth vs learned model</div><div data-c1></div></div>' +
+    '<div class="wlabel">the rollout: the model composed with its own output, against the truth</div><div data-c2></div></div>' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:3px">' +
-    '<div class="wlabel">the rollout</div><div data-c2></div></div>' +
-    '<div style="display:flex;flex-direction:column;align-items:center;gap:3px">' +
-    '<div class="wlabel">error, log&#8321;&#8320; scale</div><div data-c3></div></div></div>' +
-    '<div data-num style="font:400 12px/1.6 var(--sans);color:var(--ink3);' +
+    '<div class="wlabel">the model&rsquo;s error at each step, log&#8321;&#8320; scale</div><div data-c3></div></div></div>' +
+    '<div data-num style="font:400 12px/1.6 var(--sans);color:var(--ink3);text-align:center;' +
     'border-top:1px solid rgba(22,24,29,.075);padding-top:8px;margin-top:2px"></div></div>';
 
-  var W = 296, Hh = 190;
-  var s1 = IE437.svg(W, Hh), s2 = IE437.svg(W, Hh), s3 = IE437.svg(W, Hh);
-  host.querySelector('[data-c1]').appendChild(s1);
+  var W = 380, Hh = 200;
+  var s2 = IE437.svg(W, Hh), s3 = IE437.svg(W, Hh);
   host.querySelector('[data-c2]').appendChild(s2);
   host.querySelector('[data-c3]').appendChild(s3);
 
@@ -128,32 +132,7 @@ IE437.widget('rollout-drift', function (host, opts) {
   function draw() {
     var spread = BAND, m = fit(spread), R = roll(m);
 
-    /* ---------- 1 · the one-step map ---------- */
-    var xd = [-2.4, 2.4], yd = [-2.4, 2.4];
-    var truePts = [], modPts = [];
-    for (var i = 0; i <= 200; i++) {
-      var x = xd[0] + (xd[1] - xd[0]) * i / 200;
-      truePts.push([x, Math.max(yd[0], Math.min(yd[1], f(x, 0)))]);
-      var mv = m.a * x; if (mv > yd[1]) mv = yd[1]; if (mv < yd[0]) mv = yd[0];
-      modPts.push([x, mv]);
-    }
-    var p1 = IE437.plot(s1, {
-      w: W, h: Hh, pad: { l: 30, r: 8, t: 10, b: 26 }, xdom: xd, ydom: yd,
-      xticks: [-2, -1, 0, 1, 2], yticks: [-2, -1, 0, 1, 2], xlabel: 'state x  (u = 0)',
-      series: [{ pts: truePts, color: BLUE, w: 2.2 }, { pts: modPts, color: AMBER, w: 2, dash: '5 3' }]
-    });
-    E('rect', { x: p1.X(-spread), y: 10, width: p1.X(spread) - p1.X(-spread), height: Hh - 36,
-      fill: GREEN, 'fill-opacity': .085 }, s1);
-    E('text', { x: (p1.X(-spread) + p1.X(spread)) / 2, y: 20, 'text-anchor': 'middle',
-      'font-size': 8, 'font-family': 'IBM Plex Mono, monospace', fill: GREEN, 'fill-opacity': .9,
-      text: 'DATA' }, s1);
-    m.pts.forEach(function (p) {
-      if (Math.abs(p[1]) < yd[1]) E('circle', { cx: p1.X(p[0]), cy: p1.Y(p[1]), r: 1.9,
-        fill: GREEN, 'fill-opacity': .75 }, s1);
-    });
-    legend(s1, [['truth', BLUE], ['model', AMBER, '5 3']], 36, 22);
-
-    /* ---------- 2 · the rollout: the frame grows with the plan's reach ---------- */
+    /* ---------- 1 · the rollout: the frame grows with the plan's reach ---------- */
     var top = 0; R.mo.slice(0, H + 1).concat(R.tr.slice(0, H + 1)).forEach(function (v) { top = Math.max(top, v); });
     var yd2 = [-0.5, Math.max(2.1, Math.ceil((top + 0.25) * 2) / 2)];
     var trS = [], moS = [], escape = null;
@@ -170,8 +149,8 @@ IE437.widget('rollout-drift', function (host, opts) {
       w: W, h: Hh, pad: { l: 30, r: 8, t: 10, b: 26 }, xdom: [0, H], ydom: yd2,
       xticks: (function () { var t = []; for (var k = 0; k <= H; k += (H > 8 ? 2 : 1)) t.push(k); return t; })(),
       yticks: (function () { var t = []; for (var k = 0; k <= yd2[1]; k++) t.push(k); return t; })(), xlabel: 'planning step h',
-      series: [{ pts: trS, color: BLUE, w: 2.2, dots: true },
-               { pts: moS, color: AMBER, w: 2, dash: '5 3' }]
+      series: [{ pts: trS, color: RED, w: 2.2, dots: true },
+               { pts: moS, color: BLUE, w: 2, dash: '5 3' }]
     });
     for (var h3 = 0; h3 < H; h3++) {
       if (R.rp[h3] > yd2[0] && R.rp[h3] < yd2[1])
@@ -180,13 +159,16 @@ IE437.widget('rollout-drift', function (host, opts) {
     }
     if (escape !== null) {
       E('path', { d: 'M' + p2.X(escape) + ' ' + (p2.Y(yd2[1]) + 1) + 'l-4 7 l8 0 Z',
-        fill: AMBER }, s2);
+        fill: BLUE }, s2);
       E('text', { x: Math.min(p2.X(escape) + 7, W - 12), y: p2.Y(yd2[1]) + 15, 'font-size': 8,
-        'font-family': 'IBM Plex Mono, monospace', fill: AMBER, text: 'off the chart' }, s2);
+        'font-family': 'IBM Plex Mono, monospace', fill: BLUE, text: 'off the chart' }, s2);
     }
-    legend(s2, [['true', BLUE], ['open loop', AMBER, '5 3'], ['re-planned', GREEN]], 36, 24);
+    /* the band the data came from, so the leaving is visible */
+    E('rect', { x: p2.X(0), y: p2.Y(Math.min(yd2[1], BAND)), width: p2.X(H) - p2.X(0), height: p2.Y(Math.max(yd2[0], -BAND)) - p2.Y(Math.min(yd2[1], BAND)), fill: GREEN, 'fill-opacity': .07 }, s2);
+    E('text', { x: p2.X(H) - 3, y: p2.Y(BAND) + 10, 'text-anchor': 'end', 'font-size': 8, 'font-family': 'IBM Plex Mono, monospace', fill: GREEN, 'fill-opacity': .9, text: 'the band the data covers' }, s2);
+    legend(s2, [['true', RED], ['open loop: fed its own output', BLUE, '5 3'], ['one step from the measured state', GREEN]], 36, 24);
 
-    /* ---------- 3 · error, log scale ---------- */
+    /* ---------- 2 · error, log scale ---------- */
     var lg = function (v) { return Math.log(Math.max(v, 1e-4)) / Math.LN10; };
     var eo = [], er = [];
     for (var h4 = 1; h4 <= H; h4++) { eo.push([h4, lg(R.eo[h4 - 1])]); er.push([h4, lg(R.er[h4 - 1])]); }
@@ -195,32 +177,22 @@ IE437.widget('rollout-drift', function (host, opts) {
       xticks: (function () { var t = []; for (var k = 1; k <= H; k += (H > 8 ? 3 : 2)) t.push(k); return t; })(),
       yticks: [-4, -3, -2, -1, 0], yfmt: function (t) { return '10' + ['⁻⁴', '⁻³', '⁻²', '⁻¹', '⁰'][t + 4]; },
       xlabel: 'planning step h',
-      series: [{ pts: eo, color: AMBER, w: 2.2, dots: true }, { pts: er, color: GREEN, w: 2.2, dots: true }]
+      series: [{ pts: eo, color: BLUE, w: 2.2, dots: true }, { pts: er, color: GREEN, w: 2.2, dots: true }]
     });
-    legend(s3, [['open loop', AMBER], ['re-planned', GREEN]], 40, 22);
+    legend(s3, [['open loop: fed its own output', BLUE], ['one step from the measured state', GREEN]], 40, 22);
 
     /* ---------- readout ---------- */
     var e1 = R.eo[0], eH = R.eo[H - 1], rH = R.er[H - 1];
     var ex = function (v) { return v < 1 ? v.toFixed(3) : (v < 10 ? v.toFixed(2) : v.toFixed(1)); };
     host.querySelector('[data-num]').innerHTML =
-      'model fitted on ' + NDATA + ' transitions from |x| &le; ' + spread.toFixed(1) +
-      ': &acirc; = ' + m.a.toFixed(3) + ', b&#x302; = ' + m.b.toFixed(3) +
-      ' &nbsp;&middot;&nbsp; <b>training residual ' + m.rmse.toFixed(3) + '</b>' +
-      ' &nbsp;&middot;&nbsp; one step ahead ' + e1.toFixed(3) +
-      ' &nbsp;&middot;&nbsp; <b style="color:' + AMBER + '">open loop at h=' + H + ': ' + ex(eH) + '</b>' +
-      ' &nbsp;&middot;&nbsp; <b style="color:' + GREEN + '">re-planned: ' + rH.toFixed(3) + '</b>' +
-      ' &nbsp;&middot;&nbsp; a factor of <b>' + (eH / rH).toFixed(0) + '</b>';
+      'at step ' + H + ' the open-loop error is <b style="color:' + BLUE + '">' + ex(eH) + '</b>, the one-step error from the measured state <b style="color:' + GREEN + '">' + rH.toFixed(3) + '</b>: ' +
+      'a factor of <b>' + (eH / rH).toFixed(0) + '</b>';
   }
 
   var dcv = IE437.slider(host.querySelector('[data-scv]'), {
     label: 'the plan reaches', min: 0, max: AMPS.length - 1, step: 1, value: ai, width: 90,
     fmt: function (i) { return '|x| ≈ ' + reach(AMPS[i]).toFixed(1); }, on: function (i) { ai = i; draw(); }
   });
-  var dhh = IE437.slider(host.querySelector('[data-shh]'), {
-    label: 'horizon', min: 4, max: HMAX, step: 2, value: H, width: 90,
-    fmt: function (v) { return String(v); }, on: function (v) { H = v; draw(); }
-  });
-
   draw();
-  return { finish: function () { ai = 2; H = 14; dcv.set(ai, false); dhh.set(H, false); draw(); } };
+  return { finish: function () { ai = 2; dcv.set(ai, false); draw(); } };
 });

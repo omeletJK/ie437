@@ -19,12 +19,11 @@
      exactly x' = x + u, and the fit's only error is noise. Slider: the number
      of transitions N (4 … 200, default 12) — always the first N of ONE
      seeded stream, so the curve on the right is the slider's own path.
-     Left: the transitions as points, x + u across, x′ up, so the truth
-     is the diagonal; the fitted model's prediction â x + b̂ u for each
-     point as a cross, tied to its point (the model is a plane in (x, u),
-     so it has no single line in this view; the crosses collapse onto the
-     diagonal as the fit tightens). Right: k̂(N) on a log axis of N with
-     the true 0.618 dashed.
+     One panel (2026-11-30; the former left panel, the transitions
+     against x + u with the model's crosses, needed a sentence of its own
+     to read and carried nothing the right panel does not): k̂(N) on a
+     log axis of N with the true 0.618 dashed, and one number, |k̂ − 0.618|;
+     â, b̂ and the rest stay in this header for the note.
      VERIFIED IN NODE (seed 17, the default; re-derived 2026-11-29 on the
      shared heater with the reset at the band's edge):
        N = 4    â = 1.01  b̂ = 0.87  k̂ = 0.667
@@ -52,12 +51,16 @@
      — the chain rule along the rollout, which is what backpropagation
      through a model computes. The two agree to 1e-15 relative for every
      k and T tried (k = 0.3, 0.6, 0, −0.2, 2.4; T = 5 … 80).
-     Sliders: k ∈ [−0.5, 2.5] (default 0.3) and T ∈ {5, 10, 20, 40, 80}
-     (default 20). Left: J(k) at horizon T, its minimum marked, the
-     Riccati gain of the FROZEN MODEL k* = 0.650 (P = 1.698) marked for
-     reference, the stable band |ρ| < 1 shaded. Right: |dJ/dk| against T
-     on a log axis for the current k, with k* and an unstable k = −0.2
-     as fixed references.
+     Slider: k ∈ [−0.5, 2.5] (default 0.3); the horizon is fixed at T = 20
+     for the left panel (2026-11-30: the T slider and the closed-form
+     cell were dropped, the right panel shows every T and the agreement
+     of the two derivatives is the author's check, not the student's).
+     Left: J(k) at T = 20, its minimum marked, the Riccati gain of the
+     FROZEN MODEL k* = 0.650 (P = 1.698) marked for reference, the
+     stable band |ρ| < 1 shaded. Right: |dJ/dk| against T on a log axis
+     for the current k, with k* and an unstable k = −0.2 as fixed
+     references, the unstable one drawn heavy so the explosion is on
+     screen before the slider moves.
      VERIFIED IN NODE:
        stable band  (â − 1)/b̂ = 0.021 < k < (â + 1)/b̂ = 2.126
        argmin_k J(k) = 0.649 for every T in {5, …, 80};  J_min = 1.6975
@@ -136,52 +139,26 @@ IE437.widget('heater-model', function (host, opts) {
       '<div class="wbody">' +
       '<div style="display:flex;gap:18px;justify-content:center">' +
       '<div style="display:flex;flex-direction:column;align-items:center;gap:4px">' +
-      '<div class="wlabel">the transitions, and the model&rsquo;s prediction for each</div><div data-c1></div></div>' +
-      '<div style="display:flex;flex-direction:column;align-items:center;gap:4px">' +
-      '<div class="wlabel">the gain the fitted model asks for, against N</div><div data-c2></div></div></div>' +
+      '<div class="wlabel">the gain the fitted model asks for, against the number of transitions N</div><div data-c2></div></div></div>' +
       '<div data-num style="display:flex;gap:22px;justify-content:center;align-items:baseline;min-height:36px;' +
       'font:400 12px/1.5 var(--sans);color:var(--ink2);border-top:1px solid rgba(22,24,29,.075);padding-top:9px"></div></div>';
-    var s1 = IE437.svg(W, H), s2 = IE437.svg(W, H);
-    host.querySelector('[data-c1]').appendChild(s1);
+    var FW = 560, s2 = IE437.svg(FW, H);
     host.querySelector('[data-c2]').appendChild(s2);
 
     function drawFit() {
-      var N = NS[ni], mdl = fit(N), i, p, s, px, py, mx, my;
-      /* ---- left: (x + u, x') with the diagonal and the model's crosses ---- */
-      var L = 3.6, m1 = IE437.plot(s1, {
-        w: W, h: H, pad: { l: 40, r: 12, t: 12, b: 32 }, xdom: [-L, L], ydom: [-L, L],
-        xticks: [-3, -2, -1, 0, 1, 2, 3], yticks: [-3, -2, -1, 0, 1, 2, 3],
-        series: [{ pts: [[-L, -L], [L, L]], color: SLATE, w: 1.2, dash: '5 4' }]
-      });
-      for (i = 0; i < N; i++) {
-        p = D[i]; s = p[0] + p[1];
-        px = m1.X(Math.max(-L, Math.min(L, s))); py = m1.Y(Math.max(-L, Math.min(L, p[2])));
-        if (mdl) {
-          my = m1.Y(Math.max(-L, Math.min(L, mdl.a * p[0] + mdl.b * p[1])));
-          E('line', { x1: px, x2: px, y1: py, y2: my, stroke: AMBER, 'stroke-opacity': .5, 'stroke-width': 1 }, s1);
-          E('path', { d: 'M' + (px - 3) + ' ' + (my - 3) + 'l6 6 M' + (px + 3) + ' ' + (my - 3) + 'l-6 6', stroke: AMBER, 'stroke-width': 1.4 }, s1);
-        }
-        E('circle', { cx: px, cy: py, r: N > 60 ? 2.2 : 3, fill: BLUE, 'fill-opacity': N > 60 ? .7 : .9 }, s1);
-      }
-      M(s1, (m1.X(0) + m1.X(L)) / 2, H - 4, 'x + u', { 'font-size': 12, 'text-anchor': 'middle', fill: SLATE });
-      M(s1, 12, m1.Y(0) + 4, "x'", { 'font-size': 12, 'text-anchor': 'middle', fill: SLATE });
-      /* bottom right, the one corner the diagonal and the data never reach */
-      E('text', { x: m1.X(L) - 4, y: m1.Y(-L) - 16, 'font-size': 9, fill: SLATE, 'text-anchor': 'end', 'font-family': MONO, text: 'truth inside the band: x′ = x + u,' }, s1);
-      E('text', { x: m1.X(L) - 4, y: m1.Y(-L) - 4, 'font-size': 9, fill: SLATE, 'text-anchor': 'end', 'font-family': MONO, text: 'the diagonal' }, s1);
-      legend(s1, [['transition (x + u, x′)', BLUE, '', 'dot'], ['model: â x + b̂ u', AMBER, '', 'cross']], 48, 24);
-
-      /* ---- right: k̂ against N, log axis ---- */
+      var N = NS[ni], mdl = fit(N);
+      /* ---- k̂ against N, log axis ---- */
       var TK = [4, 10, 20, 50, 100, 200], tkv = TK.map(function (t) { return Math.log(t) / Math.LN10; }), lab = {};
       TK.forEach(function (t, j) { lab[tkv[j].toFixed(6)] = String(t); });
       var YLO = 0.3, YHI = 1.0, cv = curve.map(function (c) { return [c[0], Math.max(YLO, Math.min(YHI, c[1]))]; });
       var m2 = IE437.plot(s2, {
-        w: W, h: H, pad: { l: 42, r: 12, t: 12, b: 32 }, xdom: [Math.log(4) / Math.LN10 - 0.02, Math.log(200) / Math.LN10 + 0.02], ydom: [YLO, YHI],
+        w: FW, h: H, pad: { l: 42, r: 12, t: 12, b: 32 }, xdom: [Math.log(4) / Math.LN10 - 0.02, Math.log(200) / Math.LN10 + 0.02], ydom: [YLO, YHI],
         xticks: tkv, xfmt: function (t) { return lab[t.toFixed(6)] || ''; },
         yticks: [0.4, 0.6, 0.8, 1.0], yfmt: function (t) { return t.toFixed(1); },
         series: [{ pts: cv, color: BLUE, w: 1.8 }]
       });
       E('line', { x1: m2.X(Math.log(4) / Math.LN10), x2: m2.X(Math.log(200) / Math.LN10), y1: m2.Y(KTRUE), y2: m2.Y(KTRUE), stroke: INK, 'stroke-width': 1.2, 'stroke-dasharray': '5 4', 'stroke-opacity': .55 }, s2);
-      E('text', { x: m2.X(Math.log(200) / Math.LN10) - 2, y: m2.Y(KTRUE) + 12, 'font-size': 9.5, fill: INK, 'fill-opacity': .65, 'text-anchor': 'end', 'font-family': MONO, text: 'k* = 0.618  (the true heater)' }, s2);
+      E('text', { x: m2.X(Math.log(200) / Math.LN10) - 2, y: m2.Y(0.36), 'font-size': 9.5, fill: INK, 'fill-opacity': .65, 'text-anchor': 'end', 'font-family': MONO, text: 'dashed: k* = 0.618, the true heater’s gain' }, s2);
       if (mdl) {
         var kh = riccati(mdl.a, mdl.b).k, cx = m2.X(Math.log(N) / Math.LN10), cy = m2.Y(Math.max(YLO, Math.min(YHI, kh)));
         E('line', { x1: cx, x2: cx, y1: m2.Y(YLO), y2: cy, stroke: INK, 'stroke-opacity': .3 }, s2);
@@ -193,10 +170,7 @@ IE437.widget('heater-model', function (host, opts) {
 
       host.querySelector('[data-num]').innerHTML = !mdl
         ? '<div style="color:var(--ink3)">too few transitions to separate â from b̂</div>'
-        : cell('N', String(N)) +
-          cell('â', mdl.a.toFixed(3), AMBER) + cell('b̂', mdl.b.toFixed(3), AMBER) +
-          cell('k̂ from the fitted Riccati', riccati(mdl.a, mdl.b).k.toFixed(3), Math.abs(riccati(mdl.a, mdl.b).k - KTRUE) < 0.02 ? BLUE : INK) +
-          cell('|k̂ &minus; 0.618|', Math.abs(riccati(mdl.a, mdl.b).k - KTRUE).toFixed(3));
+        : cell('|k̂ &minus; 0.618| after N = ' + N + ' transitions', Math.abs(riccati(mdl.a, mdl.b).k - KTRUE).toFixed(3), Math.abs(riccati(mdl.a, mdl.b).k - KTRUE) < 0.02 ? BLUE : INK);
     }
     var dial = IE437.slider(host.querySelector('[data-sl]'), {
       label: 'transitions N', min: 0, max: NS.length - 1, step: 1, value: ni, width: 150,
@@ -224,11 +198,11 @@ IE437.widget('heater-model', function (host, opts) {
 
   host.innerHTML =
     '<div class="wbar"><span class="wt">Backpropagate through the fitted model into the gain</span>' +
-    '<span class="wspacer"></span><span data-sk></span><span data-st style="margin-left:10px"></span></div>' +
+    '<span class="wspacer"></span><span data-sk></span></div>' +
     '<div class="wbody">' +
     '<div style="display:flex;gap:18px;justify-content:center">' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:4px">' +
-    '<div class="wlabel">the model&rsquo;s cost J(k) over the horizon T</div><div data-c1></div></div>' +
+    '<div class="wlabel">the model&rsquo;s cost J(k) over a horizon of T = 20</div><div data-c1></div></div>' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:4px">' +
     '<div class="wlabel">the gradient&rsquo;s size |dJ/dk| against the horizon</div><div data-c2></div></div></div>' +
     '<div data-num style="display:flex;gap:22px;justify-content:center;align-items:baseline;min-height:36px;' +
@@ -281,27 +255,22 @@ IE437.widget('heater-model', function (host, opts) {
       w: W, h: H, pad: { l: 46, r: 12, t: 12, b: 32 }, xdom: [-0.2, 4.2], ydom: [YL, YU],
       xticks: [0, 1, 2, 3, 4], xfmt: function (t) { return String(TS[t]); },
       yticks: [0, 5, 10, 15, 20], yfmt: function (t) { return t === 0 ? '1' : '10' + String(t).replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]; }); },
-      series: [{ pts: mk(-0.2), color: RED, w: 1.4, dash: '5 4' }, { pts: mk(KM.k), color: GREEN, w: 1.4, dash: '5 4' }, { pts: mk(kcur), color: BLUE, w: 2.2, dots: true }]
+      series: [{ pts: mk(-0.2), color: RED, w: 2.2, dash: '6 4' }, { pts: mk(KM.k), color: GREEN, w: 1.4, dash: '5 4' }, { pts: mk(kcur), color: BLUE, w: 2.2, dots: true }]
     });
     E('circle', { cx: m2.X(ti), cy: m2.Y(Math.min(YU, Math.max(YL, lg(g)))), r: 5.5, fill: INK }, b2);
-    legend(b2, [['this k', BLUE], ['k = −0.2  (ρ = 1.21, unstable)', RED, '5 4'], ['k = k*  (ρ = ' + (A - B * KM.k).toFixed(2) + ')', GREEN, '5 4']], 56, 24);
+    legend(b2, [['this k', BLUE], ['k = −0.2  (ρ = 1.21, unstable)', RED, '6 4'], ['k = k*  (ρ = ' + (A - B * KM.k).toFixed(2) + ')', GREEN, '5 4']], 56, 24);
     M(b2, (m2.X(0) + m2.X(4)) / 2, H - 4, '\\text{horizon } T\\text{, log axis}', { 'font-size': 11, 'text-anchor': 'middle', fill: SLATE });
 
     var fe = function (x) { return Math.abs(x) >= 1e4 ? x.toExponential(2) : Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(3); };
     host.querySelector('[data-num]').innerHTML =
-      cell('k', kcur.toFixed(2)) + cell('T', String(T)) +
+      cell('k', kcur.toFixed(2)) +
       cell('&rho; = &acirc; &minus; b&#x302; k', rho.toFixed(3), Math.abs(rho) < 1 ? GREEN : RED) +
-      cell('J(k)', fe(Jk)) +
-      cell('dJ/dk, closed form', fe(g), AMBER) + cell('dJ/dk, by the recursion', fe(gr), AMBER);
+      cell('|dJ/dk| at T = ' + T, fe(Math.abs(g)), Math.abs(rho) < 1 ? AMBER : RED);
   }
   var dk = IE437.slider(host.querySelector('[data-sk]'), {
     label: 'gain k', min: -0.5, max: 2.5, step: 0.01, value: kcur, width: 150,
     fmt: function (v) { return v.toFixed(2); }, on: function (v) { kcur = v; drawBP(); }
   });
-  var dt = IE437.slider(host.querySelector('[data-st]'), {
-    label: 'horizon T', min: 0, max: TS.length - 1, step: 1, value: ti, width: 90,
-    fmt: function (i) { return String(TS[i]); }, on: function (i) { ti = i; drawBP(); }
-  });
   drawBP();
-  return { reset: function () { kcur = 0.3; ti = 2; dk.set(kcur, false); dt.set(ti, false); drawBP(); }, finish: function () { drawBP(); } };
+  return { reset: function () { kcur = 0.3; dk.set(kcur, false); drawBP(); }, finish: function () { drawBP(); } };
 });

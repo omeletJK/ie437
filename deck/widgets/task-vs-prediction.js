@@ -30,6 +30,11 @@
         prediction loss, which here means b = 1 and a = k_task(b² + 1)/b
         < 1: the task-fitted model pretends the heater decays by itself,
         which is wrong in the band and right in spirit outside it.
+   2026-11-30: the parameter block and the four-line note column went
+   (they repeated the slide's caption; a = 0.71 "pretends the heater
+   decays by itself" lives in the slide note), the slider is labelled
+   "the task's states reach |x| ≈ 2σ" in the words of rollout-drift's
+   slider, and each bar pair keeps its two numbers.
    Checked in node (2026-11-29). Slider σ_task ∈ {0.4, 0.8, 1.2, 1.6, 2.0}:
      σ 0.4  k_task 0.500  a 1.00   predicts 1.0x worse, controls 1.0x better (the fits coincide)
      σ 0.8  k_task 0.484  a 0.97   1.1x / 1.3x
@@ -67,19 +72,16 @@ IE437.widget('task-vs-prediction', function (host) {
   host.innerHTML =
     '<div class="wbar"><span class="wt">Fit the model to predict, or fit it to control</span>' +
     '<span class="wspacer"></span>' +
-    '<span class="wlabel">where the task lives</span>' +
-    '<span class="wnum" data-st style="min-width:56px;display:inline-block;text-align:right"></span>' +
+    '<span class="wlabel">the task&rsquo;s states reach</span>' +
+    '<span class="wnum" data-st style="min-width:64px;display:inline-block;text-align:right"></span>' +
     '<span data-sl></span></div>' +
-    '<div class="wbody" style="flex-direction:row;gap:24px;align-items:center;justify-content:center">' +
+    '<div class="wbody" style="flex-direction:row;gap:36px;align-items:center;justify-content:center">' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:3px">' +
     '<div class="wlabel">the control law each model asks for</div><div data-c1></div></div>' +
     '<div style="display:flex;flex-direction:column;gap:8px">' +
     '<div class="wlabel">prediction loss, on the data</div><div data-c2></div>' +
-    '<div class="wlabel">task loss &mdash; distance to the expert</div><div data-c3></div></div>' +
-    '<div style="width:238px;display:flex;flex-direction:column;gap:9px">' +
-    '<div data-num style="font:400 12px/1.75 var(--sans);color:var(--ink2)"></div>' +
-    '<div data-note style="font:400 11.5px/1.55 var(--sans);color:var(--ink3);' +
-    'border-top:1px solid rgba(22,24,29,.075);padding-top:9px"></div></div></div>';
+    '<div class="wlabel">task loss &mdash; distance to the expert</div><div data-c3></div>' +
+    '<div data-num style="font:400 12px/1.6 var(--sans);color:var(--ink2);border-top:1px solid rgba(22,24,29,.075);padding-top:8px"></div></div></div>';
 
   var CW = 330, CH = 216, BW = 274, BH = 74;
   var s1 = IE437.svg(CW, CH), s2 = IE437.svg(BW, BH), s3 = IE437.svg(BW, BH);
@@ -151,15 +153,10 @@ IE437.widget('task-vs-prediction', function (host) {
     barPair(s2, [lpP, lpT], [AMBER, GREEN], ['predict-fit', 'task-fit'], f4);
     barPair(s3, [ltP, ltT], [AMBER, GREEN], ['predict-fit', 'task-fit'], f4);
 
-    host.querySelector('[data-st]').textContent = 'σ = ' + st.toFixed(1);
-    host.querySelector('[data-num]').innerHTML =
-      'fitted to <b style="color:' + AMBER + '">predict</b>: a = ' + ap.toFixed(2) + ', b = ' + bp.toFixed(2) +
-      '<br>fitted to the <b style="color:' + GREEN + '">task</b>: a = ' + best.a.toFixed(2) + ', b = ' + best.b.toFixed(2) +
-      '<br><br>predicts <b>' + (lpT / lpP).toFixed(1) + '&times;</b> worse' +
-      '<br>controls <b>' + (ltP / ltT).toFixed(1) + '&times;</b> better';
-    host.querySelector('[data-note]').innerHTML = (si === 0)
-      ? 'Inside the data band the two fits <b>coincide</b>.<br>The task loss buys nothing where the model is already right.'
-      : 'The model class cannot bend back.<br>It must choose <b>where</b> to be wrong.<br>Prediction loss serves the data.<br>The task loss serves the controller: a = ' + best.a.toFixed(2) + ' pretends the heater decays by itself, which it does outside the band.';
+    host.querySelector('[data-st]').textContent = '|x| ≈ ' + (2 * st).toFixed(1);
+    host.querySelector('[data-num]').innerHTML = (si === 0)
+      ? 'inside the band the two fits <b>coincide</b>'
+      : 'the task fit predicts <b>' + (lpT / lpP).toFixed(1) + '&times;</b> worse and controls <b>' + (ltP / ltT).toFixed(1) + '&times;</b> better';
   }
 
   IE437.slider(host.querySelector('[data-sl]'), {

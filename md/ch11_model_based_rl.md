@@ -143,15 +143,13 @@ Four questions, three acts: the first act asks two, and each act opens on the fa
 ::: reveal
 ::: keypoint
 The heater of Lectures 9 and 10 runs through all three acts with its model now ==unknown==: $x_{t+1}=x_t+u_t$, cost $x^2+u^2$, gain $0.618$.
-It is Lecture 9's only inside a band around the origin, where the data is collected; past the band it is pulled back toward the origin.
-Every demo runs $x_{t+1}=x_t+u_t-c\,\mathrm{sign}(x_t)\max(0,|x_t|-B)^2$ with $B=1.2$, $c=0.35$.
-==Nothing in the band's data tells the fitted model about the bend.==
+==Act 1 opens by drawing it: a band where the data is, and a bend past it that no data describes.==
 :::
 :::
 
 ::: note
 Each step is forced by the failure of the one before it, and every failure is watched on the heater. Bring from Lecture 9 the plan against the feedback law, the Riccati gain, u = −Kx; from Lecture 10 the deterministic gradient, the chain rule through the action, replay, SAC as the learner; from Lectures 2, 4 and 5 a posterior instead of a point, the GP, the optimiser that exploits a surrogate's error; from Lecture 1 the Lagrangian and duality, convexity, the trust region.
-The heater's bend, stated once and used everywhere: B = 1.2 and c = 0.35, so x′ = x + u − 0.35·sign(x)·max(0, |x| − 1.2)². Inside the band it is exactly Lecture 9's heater; at u = 0 the next state is 1.78 from x = 2, 1.90 from 2.8 and 1.87 from 3, the map topping out near 1.91 at x ≈ 2.6, so the heater saturates. The function lives in deck/widgets/_heater.js and every heater widget of this chapter loads it (system identification, the cluster, the rollout, the fan, Dyna, the task fit); the plan-twice picture is Lecture 9's widget handed the number this heater gives. Measurement noise is not part of the truth and each demo states its own in its header: sd 0.15 for identification, 0.02 for the rollout, 0.05 for the fan, 0.08 for the cluster, 0.1 for the task fit, none for Dyna.
+The heater's band and bend are drawn and named on Act 1's first slide, whose note holds the constants and every demo's noise level; the plan-twice picture is Lecture 9's widget handed the number this heater gives.
 The acts fall where the problem changes and none is announced in advance: the plan goes where the data is not, then cannot correct itself, then compounds the model's error, then trusts the model's mean (Act 1, Versions 1 to 3+); a search at every step is a search at deployment, so a policy is wanted, and each of the three ways to one fails differently (Act 2); every version and every way fitted the model on a loss that knows nothing of the task (Act 3). Each act's last slide names the problem it leaves. Derivations are in the body, one line per press, right after the idea they support.
 :::
 
@@ -164,6 +162,23 @@ The acts fall where the problem changes and none is announced in advance: the pl
 **Q1.** Fit a model to transitions and plan in it.\
 What goes wrong, and what does each repair cost?\
 **Q2.** And when the plan is only as good as the model's guess, how far should it trust it?
+
+### The heater, with its model unknown — the band and the bend
+::: widget plan-pictures {"mode":"cluster","intro":true}
+The heater of Lectures 9 and 10, its next state against its state, with the model now unknown.
+Inside the ==band== a base policy collects the data and the heater is exactly Lecture 9's, $x'=x+u$; past it the ==bend== pulls the state back.
+:::
+
+::: reveal
+::: keypoint
+Every demo of this lecture runs on this one heater, and every failure of a learned model is watched on it.
+==Nothing in the band's data tells a fitted model about the bend.==
+:::
+:::
+
+::: note
+The picture is the chapter's one figure format for the heater: x′ against x at u = 0, the band shaded green, the truth red, and from the next-but-one slide on a fitted model in blue. The colour code holds for every heater picture of the chapter (2026-11-30): green is the data and the policy that collected it, blue is the model and whatever it produces, the plan included, red is the truth and the gap between model and truth. The truth, stated once and used everywhere: x′ = x + u − c·sign(x)·max(0, |x| − B)² with B = 1.2 and c = 0.35, so inside the band it is exactly Lecture 9's heater and outside it the pull-back is 0.22 at x = 2, 0.59 at 2.5, 0.90 at 2.8 and 1.13 at 3; at u = 0 the map tops out near 1.91 at x ≈ 2.6, so the heater saturates. The function lives in deck/widgets/_heater.js and every heater widget of this chapter loads it (system identification, the cluster, the rollout, the fan, Dyna, the task fit). Measurement noise is not part of the truth and each demo states its own in its header: sd 0.15 for identification, 0.02 for the rollout, 0.05 for the fan, 0.08 for the cluster, 0.1 for the task fit, none for Dyna. Added 2026-11-30 so that the demos that follow can say "band" and "bend" and stop; the constants were in the Learning-route keypoint before.
+:::
 
 ### Version 1 — fit the model, then plan
 ::: algorithm Version 1, model building and open-loop planning | input a base policy $\pi_0$; output a plan
@@ -219,7 +234,7 @@ The model is fitted on $p_{\pi_0}$ and scored on $p_{\pi_f}$, and those are diff
 :::
 
 ::: note
-Source p. 16 ("works for only exceptionally simple cases, only when the constructed model generalised well over the entire state space; the effect of distributional shift makes the naive approach unsuccessful in many cases") and p. 23, the same Version 1 box answered: p_{π_f}(s_t) ≠ p_{π_0}(s_t), "the determined optimum action is only optimum in the trained model's perspective", "distribution mismatch becomes exacerbated as we use more expressive model classes". Say the notation slowly: p_π(s_t) is the distribution of the state at step t when π has driven the system from the start, the same object Lecture 10's policy gradient integrated over; here the subscript is the policy that generated the data (π_0, the base policy, random or a previous controller) against the policy the planner's actions amount to (π_f). This is Lecture 5's optimiser-as-adversary with time added: the planner prefers the actions whose predicted outcomes are optimistic, and those lie where the model has no data to be right. The widget's heater bends outside the band where the base policy explored; the fitted line does not know that. Here even a line is wrong past the band; a neural network would be wrong sooner and more confidently, which is the source's "exacerbated with more expressive model classes".
+Source p. 16 ("works for only exceptionally simple cases, only when the constructed model generalised well over the entire state space; the effect of distributional shift makes the naive approach unsuccessful in many cases") and p. 23, the same Version 1 box answered: p_{π_f}(s_t) ≠ p_{π_0}(s_t), "the determined optimum action is only optimum in the trained model's perspective", "distribution mismatch becomes exacerbated as we use more expressive model classes". Say the notation slowly: p_π(s_t) is the distribution of the state at step t when π has driven the system from the start, the same object Lecture 10's policy gradient integrated over; here the subscript is the policy that generated the data (π_0, the base policy, random or a previous controller) against the policy the planner's actions amount to (π_f). This is Lecture 5's optimiser-as-adversary with time added: the planner prefers the actions whose predicted outcomes are optimistic, and those lie where the model has no data to be right. The widget's heater bends outside the band where the base policy explored; the fitted line does not know that. Read the colours aloud: green is where the base policy drove, p_{π_0}; blue is the model and the plan it produced, so p_{π_f} is blue because the plan is born in the model; only the ≠ and the gap are red. Here even a line is wrong past the band; a neural network would be wrong sooner and more confidently, which is the source's "exacerbated with more expressive model classes".
 :::
 
 ### Version 2 — collect where the plan goes
@@ -260,7 +275,7 @@ Open-loop execution has no channel through which a measurement can change anythi
 :::
 
 ::: note
-Source pp. 25–26, the two car pictures: the green arrows leaving the lane through the top of the frame, then two cars overlaid with a small correction arrow and the caption "REPLANNING HELPS WITH MODEL ERRORS" in red across the road. Lecture 9 drew the same contrast on the heater: a plan computed once against a rule used after each measurement.
+Source pp. 25–26, the two car pictures: the source's green arrows leaving the lane through the top of the frame (blue here, the plan's colour on every slide of the chapter), then two cars overlaid with a small correction arrow and the caption "REPLANNING HELPS WITH MODEL ERRORS" in red across the road. Lecture 9 drew the same contrast on the heater: a plan computed once against a rule used after each measurement.
 :::
 
 ### Version 3 — execute the first action, measure, re-plan
@@ -293,7 +308,7 @@ Source p. 26: the box with its two loop arrows, the blue inner one back to step 
 $$\hat J(a_{t:t+H-1})=\sum_{j=0}^{H-1}\hat r(\hat s_{t+j},a_{t+j}),\qquad \hat s_t=s_t,\quad \hat s_{t+j+1}=\hat f(\hat s_{t+j},a_{t+j})\qquad\red{\scriptstyle\text{the plan's score, whatever the search: } \hat f \text{ composed with its own output}}$$
 
 ::: widget plan-pictures {"mode":"staircase","scale":0.75}
-To predict $k$ steps ahead, apply the one-step model to its own outputs.
+To predict $k$ steps ahead, apply the model to its own outputs; the source's model looks five values back, ours looks one, and the mechanism is the same.
 Row by row the blue data boxes are replaced by green predicted ones, until ==the input is made of guesses and almost no data.==
 :::
 
@@ -309,12 +324,12 @@ Source p. 28 reproduces Nagabandi's Algorithm 1 and equation (4): the model pred
 
 ### Why Version 3 can plan short — a rollout's error on the heater
 ::: widget rollout-drift {"seed":17}
-A linear model fitted inside the band the base policy explored: ==exact where the data is==, wrong outside.
-Rolled out open loop past the band's edge, its error climbs two decades; ==re-measuring the state each step keeps the error at one step's worth.==
+The fitted line, exact in the band, rolled out past the band's edge on a fixed plan: fed its own output, its error climbs two decades.
+==Fed the measured state at every step instead, the same model's error stays at one step's worth==, and that is all the inner loop of Version 3 changes.
 :::
 
 ::: note
-The widget's own verification is in its header: at the default reach, a plan that sends the model's rollout to |x| ≈ 2.1, the open-loop error at the horizon is more than a hundred times the re-planned one, a factor the caption does not quote so that the lecturer reads it off the screen. The re-planned error is the one-step error at the true state: at the noise floor while the truth is inside the band, the size of the bend while it is outside, and back down as soon as it returns; it never compounds. The slider sets how far the plan goes: a plan that stays inside the band leaves both errors at the fit's floor, the open-loop one compounding the fit's 0.2 % error in â linearly, as the next slide's ρ = 1 case says; the further past the band's edge the plan goes, the more decades the open-loop error climbs. This is the mechanism behind p. 26's "can use shorter horizons": the model is trustworthy for a few compositions and not for many.
+The widget's own verification is in its header: at the default reach, a plan that sends the model's rollout to |x| ≈ 2.1, the open-loop error at the horizon is more than a hundred times the error from the measured state, a factor the caption does not quote so that the lecturer reads it off the screen. The green curve is not a re-plan: the actions are the same fixed sequence and only the starting state is re-measured, which is the one thing the inner loop of Version 3 changes; it was called "re-planned" until 2026-11-30, and the one-step panel that repeated the cluster slide's picture went the same day. The error from the measured state is the one-step error at the true state: at the noise floor while the truth is inside the band, the size of the bend while it is outside, and back down as soon as it returns; it never compounds. The slider sets how far the plan goes: a plan that stays inside the band leaves both errors at the fit's floor, the open-loop one compounding the fit's 0.2 % error in â linearly, as the next slide's ρ = 1 case says; the further past the band's edge the plan goes, the more decades the open-loop error climbs. This is the mechanism behind p. 26's "can use shorter horizons": the model is trustworthy for a few compositions and not for many.
 :::
 
 ### Why the error grows — count the propagation
@@ -396,17 +411,17 @@ Source pp. 32–36, formerly three ways on one slide, cut to the one PETS uses (
 ### The fan — an uncertain input through the model, drawn
 {math: compact}
 
-$$p\big(f(x)\mid\mu_x,\Sigma_x\big)=\int p\big(f(x)\mid x,\mathcal D\big)\,p(x)\,dx\;\approx\;\frac1M\sum_{m=1}^{M}p\big(f(x^{(m)})\mid x^{(m)},\mathcal D\big),\quad x^{(m)}\sim\mathcal N(\mu_x,\Sigma_x)\qquad\red{\scriptstyle\text{average over the uncertain input: Monte Carlo, Lecture 3}}$$
+$$p\big(f(x)\mid\mu_x,\Sigma_x\big)=\int p\big(f(x)\mid x,\mathcal D\big)\,p(x)\,dx\;\approx\;\frac1M\sum_{m=1}^{M}p\big(f(x^{(m)})\mid x^{(m)},\mathcal D\big)\qquad\red{\scriptstyle x^{(m)}\sim\mathcal N(\mu_x,\Sigma_x)\text{: Monte Carlo over the input, Lecture 3}}$$
 
-::: widget plan-pictures {"mode":"fan","scale":0.9}
+::: widget plan-pictures {"mode":"fan","scale":0.85}
 A measured trajectory on the heater, then the ensemble's rollouts from its last point, one member drawn per step, fanning as the state leaves the data.
-The three green slices are the spread at three horizons, ==each wider than the last.==
+The three green slices are the spread at three horizons, each wider than the last; ==the truth leaves the fan, because straight lines have no doubt about a bend.==
 :::
 
 ::: reveal
 ::: keypoint
-Feeding only the mean into a non-linear model loses the spread, $\E[f(X)]\neq f(\E[X])$; so roll many trajectories and read the spread at every horizon.
-==A planner that reads the fan knows how far it may trust a plan, and that is Version 3+.==
+Feed only the mean into a non-linear model and the spread is lost, $\E[f(X)]\neq f(\E[X])$: roll many trajectories instead.
+==A planner that reads the fan knows how far to trust a plan, Version 3+==; a bend its class cannot draw, it cannot doubt.
 :::
 :::
 
@@ -610,7 +625,7 @@ The product of Jacobians is $\rho^t$ on the heater: a geometric series that expl
 :::
 
 ::: note
-The widget fixes the fitted model at (â, b̂) = (1.02, 0.95) and computes dJ/dk in closed form and by the recursion of the previous slide, which agree (see its header). The window of stable gains is (â − 1)/b̂ < k < (â + 1)/b̂, about 0.02 to 2.1. The minimum of J over k moves toward the Riccati gain as T grows. Press through T = 5, 10, 20, 40, 80 at a gain outside the window and the gradient's magnitude climbs a decade at a time.
+The widget fixes the fitted model at (â, b̂) = (1.02, 0.95) and computes dJ/dk by the recursion of the previous slide; its header records the closed form it agrees with. The window of stable gains is (â − 1)/b̂ < k < (â + 1)/b̂, about 0.02 to 2.1. The left panel is drawn at T = 20; the right panel shows every T at once, with the unstable reference k = −0.2 drawn heavy so that the explosion is on screen before the slider moves. Drag k below 0.02 or past 2.13 and the blue curve joins the red one, a decade per doubling of T. The T slider and the second derivative cell went on 2026-11-30.
 :::
 
 ### What goes wrong with Way 1
@@ -638,7 +653,7 @@ Source p. 69, verbatim in its two headings and four sub-points; p. 110's summary
 
 ### Way 2 — one constraint added to Lecture 9's problem
 ::: widget route-pictures {"mode":"stages"}
-Lecture 9's trajectory optimisation with the fitted dynamics as the constraint: the plan is a sequence, not a policy.
+The dashed curve is the optimiser's trajectory under the fitted dynamics, a sequence of actions; the grey one is a trajectory a policy could reproduce.
 Add one constraint, that the actions come from a policy, and ==the optimiser and the policy are made to agree on one trajectory.==
 :::
 
@@ -948,19 +963,19 @@ What breaks: a long imagined rollout compounds the model's error, as Act 1 showe
 
 ### Way 3 on the heater — the gain from real and imagined steps
 ::: widget dyna-gain {"seed":2}
-Lecture 10's replay learner on the heater, given $K$ imagined updates per real step; its target is the discounted gain $0.588$ ($\gamma=0.9$), not $0.618$.
-Raise $K$ and ==the real steps to reach it collapse==; bias the model and the gain settles in the wrong place, however large $K$.
+Lecture 10's actor and critic on the heater, Dyna's way: each real transition is learned from once, then $K$ imagined ones from the fitted model; the target is the discounted gain $0.588$.
+Raise $K$ and ==the real steps to reach it collapse==; bias the model and the gain settles at the model's optimum instead, however large $K$.
 :::
 
 ::: reveal
 ::: keypoint
-What the model buys is ==more updates per real step, on transitions that look real==; what it costs is its error, carried into the learner $K$ times per step.
+What the model buys is ==experience the world did not have to supply==; what it costs is its error, carried into the learner $K$ times per real step.
 Every way so far fitted the model on a prediction loss; the next act asks whether that was the right loss.
 :::
 :::
 
 ::: note
-The widget's header records, for seeds 1 to 3, the real steps to reach the discounted Riccati gain 0.588 within 0.04 for K = 0, 1, 2, 5, 10, 20 with an unbiased model (a twenty-fold fall from K = 0 to K = 20), and where the gain settles when b̂ is biased by 0.3 (towards the biased model's own Riccati gain 0.659, further the larger K); read the numbers off the screen. An honest control, also in the header: on this linear heater a learner given the same 1 + K update passes with no imagined data settles equally fast, and a learner given the imagined data but one pass per update gains nothing. So the slide claims what the demo shows, that the model makes the extra updates legitimate; on the maze and on the robots of the papers the imagined transitions also reach states the real data did not. The learner is ddpg-gain's quadratic critic and gain actor, unchanged; only the buffer's contents differ.
+The learner is online, as Dyna-Q is: Lecture 10's quadratic critic and gain actor take one TD step and one actor step per transition, real or imagined, and there is no replay buffer, so the K imagined transitions per real step are the only re-use of experience and whatever K buys is the model's doing. (Until 2026-11-30 the demo ran ddpg-gain's replay learner with 1 + K passes per update, and its own control run showed the speed-up came from the extra passes over replay, not from the imagined data; the learner was replaced so that the slide's claim is what the demo shows.) The widget's header records, for seeds 1 to 3, the real steps to reach the discounted Riccati gain 0.588 within 0.04: about 1250 to 1480 at K = 0 (one seed 484), 100 to 150 at K = 5, 40 to 60 at K = 20, a twenty- to thirty-fold fall; with b̂ biased by 0.3 the gain settles near the biased model's own Riccati gain 0.659 from K = 5 on (0.65 to 0.66) and never within 0.04 of 0.588; read the numbers off the screen. The default is K = 5 with the K = 0 run dashed behind it, so the first picture already shows what imagination buys. On the maze and on the robots of the papers the imagined transitions also reach states the real data did not; here, on a linear heater, they only come sooner.
 :::
 
 ### Check — the same prediction score, different policies
@@ -1125,6 +1140,7 @@ On a wave the planner's descent stops in the nearest dip; on a bowl every start 
 :::
 :::
 
+Lecture 1's descent demo, read for the planner: here $x$ is the plan and $f$ the cost the model gives it; twelve starts, one descent rule.
 ::: note
 Lecture 1's watershed demo, reused: twelve starts under the same descent rule on a convex and on a non-convex objective. Here the objective is the planner's, the cost of the predicted states as a function of the actions, and the "wrong dip" is Lecture 5's optimiser exploiting the model's fit. Added 2026-11-29 so that the convex-network paper arrives with its picture.
 :::

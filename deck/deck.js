@@ -82,6 +82,8 @@
             i += m[0].length; var cmd = m[1];
             if (cmd === 'text') { emit(readArg(), fs, color, true); continue; }
             if (cmd === 'red') { emit(readArg(), fs, '#D64545', false); continue; }
+            if (cmd === 'green') { emit(readArg(), fs, '#16A34A', false); continue; }   /* the figure colour code: green the data, blue the model and its plan, red the truth and the gap (2026-11-30) */
+            if (cmd === 'blue') { emit(readArg(), fs, '#2563EB', false); continue; }
             if (cmd === 'hl') { emit(readArg(), fs, '#2563EB', false); continue; }
             if (cmd === '{' || cmd === '}') { span(cmd, MAIN, false, fs, color); continue; }
             if (cmd === ' ' || cmd === ',' || cmd === ';' || cmd === '!') { span(' ', MAIN, false, fs, color); continue; }
