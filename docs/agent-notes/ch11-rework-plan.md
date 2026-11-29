@@ -659,3 +659,31 @@ that had left the slides, the "next state or its change" convention, now back in
 Still 74 markdown slides, 78 built; density unchanged (mean 90 visible words); wrap detector at
 zero. Not committed as of this pass.
 
+## World models, read on the map (2026-11-29, seventh pass)
+
+The professor asked whether the world-model concept is the chapter's own idea, a learned
+dynamics model used for a decision, and whether the lecture should survey the 2026 world models
+from that angle. The answer given, and applied as "option A": yes, in the chapter's grammar, not
+as a paper tour. Three slides open the Closing, before "The limits, named":
+
+1. **World models, read on the map** — a lede saying what a world model is (rows 2 and 3 under
+   the industry's name) and a table of four uses with their names in this lecture and 2026
+   instances: plan in it (Act 1), train a policy inside it (Way 1, Dreamer; VLA post-training),
+   make data for a model-free learner (Way 3; the Interactive World Simulator, RSS 2026), and
+   evaluate a policy before deployment (WorldGym, WorldEval, a Veo-based simulator), the fourth
+   being new to the map as a third product of its right column.
+2. **What is new** — three axes: the data (video of the world, then actions from little robot
+   data), the target (pixels, latents, values: Act 3's axis as the industry's design choice), the
+   asset (one model shared across tasks, the bill paid once).
+3. **What is not new** — the three failures met again at scale, with 2026 evidence: the
+   staircase (Planning Limits of Latent World Models; Aim Short to Reach Far), the exploited model
+   (simulator exploitation in VLA post-training; models that do not follow their actions), and
+   the judge (the decision-centric evaluation position paper; WorldFailBench).
+
+Also: "Two ways to come by a model" gained a third line, pre-training from video; the blurb and
+the reading guide ("Frontier" row, the 2026 robot world-model survey) say so. No new widgets, no
+paper cards: the papers are instances of a use, with numbers and arXiv ids in the notes, and
+Genie and Cosmos stay examples. Density: the three slides at 121, 74 and 143 visible words; the
+deck mean 91 over 81 slides. The web check behind the slides is the one recorded under "Currency
+check" plus the surveys 2605.00080 and 2606.00133.
+

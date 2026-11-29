@@ -8,8 +8,8 @@ blurb: >-
   the data is not; collect where the plan goes, re-plan after every measurement, carry the model's
   own uncertainty. Then learn a policy from it three ways, backpropagating through it, imitating
   the optimal controller it supports, or letting it make data for Lecture 8's and 10's learners.
-  Finally fit the model for the task rather than for prediction. The heater of Lectures 9 and 10
-  runs through every act, with its model now unknown.
+  Finally fit the model for the task rather than for prediction, and read the world models of 2026
+  on the same map. The heater of Lectures 9 and 10 runs through every act, with its model now unknown.
 course: IE437 · Data-Driven Decision Making and Control
 author: Jinkyoo Park
 institute: KAIST
@@ -96,7 +96,8 @@ A simulator is the dynamics.
 :::
 ::: col.accent Often we can learn one
 **System identification** fits the few unknown parameters of a ==known structure==: excite, measure, fit.\
-**Learning** fits a ==general-purpose model== to what was observed.
+**Learning** fits a ==general-purpose model== to what was observed.\
+**Pre-training** fits one to video of the world, then conditions it on actions: the world models of 2025, read at the close.
 :::
 :::
 
@@ -1328,6 +1329,68 @@ When the model class cannot be right everywhere, the loss decides where it is wr
 
 The model is back, learned, and used three ways. The map is lit from top to bottom.
 
+### World models, read on the map
+::: lede
+A world model is a learned dynamics model used for a decision: rows 2 and 3 of the map, under the industry's name.
+:::
+
+::: table center
+| the use | its name in this lecture | 2026 instances |
+|---|---|---|
+| plan in it, first action only | Act 1, Versions 3 and 4 | V-JEPA 2, TD-MPC2, LeWorldModel |
+| train a policy inside it, by imagination | Way 1, Dreamer | DreamerV3; VLA post-training (WMPO, World-Env) |
+| make data for a model-free learner | Way 3, Dyna | Interactive World Simulator (RSS 2026) |
+| ==evaluate a policy before deployment== | ==not on the map until now== | WorldGym, WorldEval; Gemini Robotics inside a Veo simulator |
+:::
+
+::: reveal
+::: keypoint
+Three of the four uses are today's acts; ==the fourth, the model as a test bench, is a third output of the map's right column.==
+:::
+:::
+
+::: note
+Added 2026-11-29 at the professor's request, after a web check of the 2026 surveys (World Model for Robot Learning: A Comprehensive Survey, arXiv 2605.00080; World Models: A Comprehensive Survey, 2606.00133). Planning: V-JEPA 2 and 2.1 plan by CEM in the latent space toward an image goal; TD-MPC2 and LeWorldModel run MPC in a latent space; GPC uses the world model at deployment to rank a frozen policy's candidate actions, which is Act 1's MPC with a policy prior. Imagination: the Dreamer line, and in 2026 the post-training of vision-language-action policies inside a world model (WMPO, World-Env, VLA-RFT), whose surveys name the central risk "simulator exploitation", Lecture 5's optimiser finding the model's error. Data: the Interactive World Simulator (RSS 2026, arXiv 2603.08546) is an action-conditioned pixel model trained from a moderate robot dataset; policies trained on its generated data performed comparably to policies trained on the same amount of real data, and simulated and real performance were strongly correlated. Evaluation: WorldGym combines action-conditioned rollouts with VLM scoring to assess policies in imagination before deployment; WorldArena (2026) names policy evaluation a core use; a Google DeepMind example evaluates Gemini Robotics policies inside a Veo-based world simulator. The fourth use is new to the map because the map's right column lists what the model produces, a plan or a policy; a verdict on a policy is a third product.
+:::
+
+### What is new — where the model's data comes from, and what it predicts
+::: flow
+- **The data** | video of the world, pre-trained once, then actions from little robot data
+- !**The target** | pixels (Genie, Cosmos, a Veo simulator), latents (JEPA), values (TD-MPC2): Act 3's axis, now a design choice
+- **The asset** | one model shared across tasks and robots: the bill is paid once, then minutes per task
+:::
+
+::: reveal
+::: keypoint
+Row 2's first arrow, learn the model, no longer starts from the agent's own transitions.
+==Act 3's question, what the model should predict, is now the industry's design choice.==
+:::
+:::
+
+::: note
+The data: V-JEPA 2 pre-trains on over a million hours of video and action-conditions on 62 hours of robot video; Genie 3 and 4 generate interactive worlds from a prompt; Cosmos (Cosmos 3, June 2026) is released as open-weight world foundation models for physical AI; LaLa-World (2026) conditions a latent world model on natural-language actions. The "Two ways to come by a model" slide gained its third line for this. The target: a pixel model can be watched and teleoperated through (the Interactive World Simulator runs at 15 frames a second on one GPU), a latent model cannot be watched but plans faster and is trained without a decoder (V-JEPA, R2-Dreamer), a value model (TD-MPC2, MuZero) predicts only what the planner scores. The asset: the bill slide's ten minutes against ten days becomes one pre-training against minutes per task, which is why the industry pays for it. Yann LeCun's JEPA programme, continued at AMI Labs from December 2025, is the latent camp's manifesto.
+:::
+
+### What is not new — the three failures, met again at scale
+::: table center
+| the failure | met again in 2026 |
+|---|---|
+| the staircase | a larger predictor and longer training rollouts do not extend the horizon a latent model plans over; a frozen world model plans better with a short horizon |
+| the exploited model | VLA post-training inside a world model names its central risk ==simulator exploitation==; many robotic world models do not follow their actions |
+| the judge | a position paper asks that world models be judged by their use in a decision, ==not by their pictures==; a benchmark asks whether they notice a policy failing |
+:::
+
+::: reveal
+::: keypoint
+The compounding rollout, the exploited model and the thin data return at scale.
+==The answers are today's: a short horizon, a measured state, a refit, and a loss that is the decision's own.==
+:::
+:::
+
+::: note
+Sources checked on 2026-11-29: The Planning Limits of Latent World Models (arXiv 2609.39235), Aim Short to Reach Far (2609.30036), Do Robotic World Models Really Follow Actions? (2608.24885), WorldFailBench (2610.33565), How Should World Models Be Evaluated for Embodied Decision-Making? A Decision-Making-Centric Position (2606.15032). Each is one of Act 1's failures in 2026 clothing: the staircase and the fan (compounding), Lecture 5's optimiser-as-adversary (exploitation), and the model wrong where the data is thin (action conditioning). The position paper's thesis is Act 3's: fit and judge the model for its use. Say that this is why the chapter was taught from the loop and its failures rather than from the architectures: the architectures changed in 2025, the failures did not.
+:::
+
 ### The limits, named
 ::: lede
 Model-based RL needs some kind of model, and a model is not always available.
@@ -1450,6 +1513,7 @@ p(τ) is a trajectory distribution and p̄(τ) the previous round's. Clashes to 
 | **Core** | [Janner et al., *When to Trust Your Model* (NeurIPS 2019)](https://arxiv.org/abs/1906.08253); Chua et al., PETS (NeurIPS 2018) | Why start short model rollouts from real states, and why plan against an ensemble? |
 | **Compare** | Deisenroth and Rasmussen, PILCO (ICML 2011); [Amos et al., *Differentiable MPC* (NeurIPS 2018)](https://arxiv.org/abs/1810.13400) | A model that carries its uncertainty against a model fitted for the task: what does each give up? |
 | **Apply** | The heater through the three acts; Chen, Shi and Zhang (ICLR 2019) on a building | Does a better prediction score imply a better controller? |
+| **Frontier** | [the 2026 survey of world models for robot learning](https://arxiv.org/abs/2605.00080) | Which of the four uses does each world model you meet serve, and which failure of Act 1 does it still face? |
 
 ::: keypoint
 Derive the Version 1 to 3 escalation and the KKT derivative first; then compare PILCO, MBPO and differentiable MPC as three answers to model error.
