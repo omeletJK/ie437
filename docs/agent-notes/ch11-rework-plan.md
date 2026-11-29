@@ -447,4 +447,42 @@ wrap detector at zero.
   check is worth adding to the other chapters' walks (`docs/agent-notes/qa-visual-pass.md`).
 - The remaining test gap is unchanged: the assignments suite's browser half needs Playwright's
   Chromium, which this machine lacks.
-- Not committed; the professor commits.
+- Committed and pushed 2026-11-29 as 5f91a1c; the site rebuilt.
+
+## A student's read, the third pass (2026-11-29)
+
+The professor asked for the deck to be read as a student who has heard Lectures 8–10 would read
+it, the unclear points listed, and fixed. What was unclear, by kind, and the fix:
+
+- **Two slides contradicting each other.** The learning-route slide said the heater "bends
+  outside the band the base policy explored" before a base policy or a band existed, and the
+  system-identification demo then called the truth a = b = 1 with no qualification. Now the
+  route says the heater is Lecture 9's near the origin, where its data will be collected, and
+  bends further out; the demo says a = b = 1 "near the origin".
+- **A term used before its definition.** Random shooting in Version 3's keypoint (the table two
+  slides on defines it): the keypoint now says what the crude search does. LSTM named bare:
+  glossed as a recurrent network built to carry gradients. "Fitted local linear-Gaussian
+  dynamics" in the GPS card: now dynamics fitted as linear plus Gaussian noise around the
+  current trajectory. ε_m in the MBPO bound had no gloss; now it has.
+- **A picture that did not match its formula.** The staircase draws the source's five-value
+  window while every model so far was one-step; the keypoint now says a one-step model reads
+  one value and the replacement is the same.
+- **Symbols that clash and a stale notation note.** Act 1's amplification ρ was absent from the
+  table and the note still named it L; GPS's k_t is not the heater's gain k; PLATO's λ is a fixed
+  weight, not GPS's multiplier; the GP's L is a window. All said on the slide where each appears
+  and in the notation note. The GPS multiplier is written λ_t^⊤ since the constraint is a vector.
+- **Two papers named without a card.** Embed to Control and SOLAR shared a two-column slide of
+  jargon ("global linear-Gaussian prior", "local models"); the slide is now one paper in the one
+  format (card, What breaks / The change, the locally linear transition with A_t, B_t in red,
+  keypoint), SOLAR a sentence in the note. PLATO had a lede and a formula and no card; it is now
+  in the one format too, with input remapping and DAgger's remedy defined in "The change".
+- **Small misstatements.** "Route" left over on the PILCO card; "cashed two slides on" was three;
+  "the struck term" on the duality slide was underbraced, not struck; the ladder caption claimed
+  every method is a plate when Ways 1 and 2 are not; the dyna-gain caption named the gain 0.588
+  without saying why it is not 0.618 (the learner discounts at γ = 0.9, as Lecture 10 said).
+- Left as they were: d_z, d_ν on the KKT slide are introduced by their red note alone; "particle"
+  is defined by the PETS formula's gloss rather than a sentence; "inductive bias" on the Act 3
+  opener is the source's phrase and the keypoint explains it.
+
+Still 74 markdown slides, 78 built; the walk is clean (no overflow, overlap, wide maths or
+shrunk box, 0 console errors), the wrap detector at zero. Not committed as of this pass.
