@@ -42,6 +42,7 @@ try {
     assert.ok(await nav.isVisible(), 'Assignments navigation must remain visible on mobile');
     await nav.focus();
     await page.keyboard.press('Enter');
+    await page.waitForURL(/#assignments$/, { timeout: 5000 });   // the hash changes after the key event, not with it
     assert.equal(new URL(page.url()).hash, '#assignments');
     const section = page.locator('#assignments');
     const top = await section.boundingBox();
