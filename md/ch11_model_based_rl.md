@@ -31,7 +31,7 @@ questions:
 ### Model-Based Reinforcement Learning
 {layout: title}
 
-### The two detours, set aside twice
+### Lectures 8 and 10 each built a model, then set it aside
 ::: widget plan-pictures {"mode":"detours"}
 From experience to a policy there is the direct road, and the detour through a model.
 Lecture 8 met the detour as a counted table and Lecture 10 as system identification; ==both set it aside.==
@@ -52,29 +52,31 @@ These slides follow this course's original Lecture 11 deck, called "the source" 
 Lecture 8's counting-model slide: count how often each transition happened and the model is a table of fractions, then value iteration; errors in the model compound through planning, and a full transition table has far more numbers than the policy we act with. It ended "Lecture 11 returns to this branch once the learned model can carry its weight". Lecture 10's opening foil: to act we only need the controller, and there a whole dynamics model is estimated first and then trusted as if it were true; least squares on (A, B) followed by the Riccati recursion was called valid and then set aside because the policy, not the model, is what acts. Press 1 draws the compounding on the way down from the model, press 2 reopens both gates with a question mark. Today the question is turned round: when is the model worth estimating anyway? The answer is on the next slide, and it is a number of days. Source pp. 11–12 restate Lecture 10's objective with p(s_{t+1}|s_t,a_t) in red and ask "what if we know the dynamics; can we utilise this knowledge to optimise the policy?". The two detours are this course's way of asking the same question.
 :::
 
-### The bill for deleting the model
+### Why learn a model — a model-free learner needs too much real experience
 {sub: Nagabandi, Kahn, Fearing and Levine, "Neural Network Dynamics for Model-Based Deep RL with Model-Free Fine-Tuning" · ICRA 2018}
 
 ::: paper
-- Why it is here | The number that justifies the lecture: ten minutes against ten days.
-- What it is | A network dynamics model, MPC on it, then model-free fine-tuning, on a robot.
-- Why it matters | The hybrid reaches the model-free learner's best score about ten times sooner.
+- Why it is here | The reason for this lecture: a model-free learner needs days of real experience, and a learned model cuts that to minutes.
+- What it is | Fit a network to the robot's transitions, plan in it by MPC, then finish the policy model-free.
+- Why it matters | The same score is reached with about ten times less real experience.
 :::
+
+The paper's three steps: fit the model to the measured change of state, roll it forward, pick the actions that score best in it.
 
 $$\min_\phi\ \sum_{\mathcal D}\tfrac12\big\lVert(s_{t+1}-s_t)-\red{\hat f_\phi(s_t,a_t)}\big\rVert^2,\qquad \hat s_{t+j+1}=\hat s_{t+j}+\hat f_\phi(\hat s_{t+j},a_{t+j}),\quad a_{t:t+H}=\argmax_a\sum_j r(\hat s_{t+j},a_{t+j})$$
 
 ::: reveal
 ::: keypoint
-The model predicts the change of state, later slides the next state, the same model; the plan is the model composed with itself.
-==When real time is what is scarce, a model is worth estimating, wrong or not.==
+A model-free learner pays for every transition with real time; a model-based learner needs far fewer of them.
+==This is the reason to learn a model: fewer real transitions, even when the model is wrong.==
 :::
 :::
 
 ::: note
-What breaks: a model-free learner pays for every transition in real time, and a robot has few hours in it. The change: fit a network to the transitions and plan in it, then hand the model-based policy to a model-free learner to finish. Say once that writing f̂ for the next state or for its change is the same model; the deck follows each paper (the staircase, PILCO and TD-MPC2 use the difference form).
+What breaks: a model-free learner pays for every transition in real time, and a robot has few hours in it. The change: fit a network to the transitions and plan in it, then hand the model-based policy to a model-free learner to finish. The slide answers one question, why learn a model at all, and the answer is sample efficiency; the limitation of model-free learning and the case for the model are the same fact. Say once that writing f̂ for the next state or for its change is the same model; the deck follows each paper (the staircase, PILCO and TD-MPC2 use the difference form).
 :::
 
-### The bill, drawn
+### The real experience each learner needs, measured
 ::: widget plan-pictures {"mode":"bill"}
 The cheetah's cumulative reward against environment steps, on a log axis.
 The model-based learner reaches a modest score in about ten minutes of real time; ==the model-free one needs about ten days to reach its best.==
@@ -752,7 +754,7 @@ The ball is ==Lecture 10's trust region, in trajectory space==: each step stays 
 Source p. 81, the stochastic case: the objective, the KL constraint D_KL(p(τ) ‖ p̄(τ)) ≤ ε with D_KL written out, the imitation constraint p(u_t|x_t) = π_θ(u_t|x_t), and the time-varying linear-Gaussian controller. Lecture 1 measured the trust region in ‖x − x^(k)‖, Lecture 10 in KL between policies, here it is KL between trajectory distributions: the same restrict-then-step logic, third appearance. The visuomotor paper (pp. 87–91) is the same alternation with a convolutional policy from 240 × 240 images through a spatial softmax to seven torques; nine real tasks converge in about 40 samples each (Figure 7).
 :::
 
-### The teacher that watches the student — PLATO
+### PLATO — the MPC teacher labels the states the student will reach
 {sub: Kahn, Zhang, Levine and Abbeel, "PLATO: Policy Learning using Adaptive Trajectory Optimization" · ICRA 2017}
 
 ::: paper
@@ -860,7 +862,7 @@ The update cannot tell whether its target came from the world or from the model.
 Source p. 99, the box verbatim (the source writes the expectation E_{s',r} in both Q-updates and labels line 4 "model-based backup + planning" and line 5.2 "model-free RL"). Numbers for the board: Q(s,a) = 2, α = 0.2, γ = 0.9, next maximum 5; a real transition with r = 1 and a correct imagined one both target 5.5 and move Q to 2.70; an optimistic model with r̂ = 3 targets 7.5 and moves it to 3.10. Lecture 8's counting-model detour returns here with its verdict answered: the model carries its weight when the imagined backups are cheap and nearly right.
 :::
 
-### The hazard, admitted by the authors of imagination rollouts
+### Imagination rollouts fail on a wrong model — the 2016 authors' own finding
 {sub: Gu, Lillicrap, Sutskever and Levine, "Continuous Deep Q-Learning with Model-Based Acceleration" · ICML 2016}
 
 ::: cols
@@ -1015,7 +1017,7 @@ The first grades the model where the data is, the second where the model is used
 Source pp. 125–126 (the second author's deck): the two loop pictures with their table (model? no / yes; decision-making? policy function / planning method; goodness? end-to-end learning / sample-efficient), then the MPC problem with a learned f_φ and the idea, "treat MPC(·) as a policy class to cast an end-to-end learning; the model and the action are derived by minimising the task loss over θ" (the source writes θ for the model; this deck keeps θ for policies and writes φ for models). Page 128 says when: "your task is not just minimising your control objective", for instance imitation of an expert controller, "HVAC control, possibly WONIK", the furnace partner of Lecture 1. Rewritten 2026-11-29 after the professor found the MPC formula unreadable: the argmin with its constraint is now in words, the planner as a function, and the slide is about where the loss is taken. The source's MPC problem, if asked: τ* = argmin over x_{1:T}, u_{1:T} of Σ_t C_t(x_t,u_t) subject to x_{t+1} = f_φ(x_t,u_t), x_1 = x_init; its first action is executed, so MPC(·) is a policy class.
 :::
 
-### The ledger — what is trained, and on what
+### What is trained, and on what loss — three columns
 ::: table center
 |   | **Model-free RL** | **Model-based RL (Act 1's form)** | **Differentiable MPC** |
 |---|---|---|---|
@@ -1075,7 +1077,7 @@ Partially, because it needs one optimum and an invertible matrix, which a strict
 The identity behind the second pair, for the board: dℓ = ∇_{z*}ℓᵀ dz; since the KKT matrix is symmetric and (d_z, d_ν) solves it against (∇ℓ, 0), ∇ℓᵀ dz = d_zᵀ(dQ z* + dq + dAᵀν*) + d_νᵀ(dA z* − db), from which each parameter's gradient is read off. Source pp. 129–131 and the appendix pp. 137–141 (from OptNet): the QP, "state the KKT conditions of a Lagrangian and take the differentials of them", the block system, "set db = I and others to 0 to read off ∂z/∂θ", the chain rule to the parameter gradients, and Module 1's forward pass τ* = LQR_T(x_init; C, c, F, f) followed by the backward pass d*_τ = LQR_T(0; C, ∇_τ* ℓ, F, 0), "ideally reusing the factorisations from the forward pass". For non-linear dynamics (pp. 132–133): reach a fixed point by iLQR, Taylor-expand to an LQR, differentiate that; the rows of tight control constraints are zeroed; and when iLQR has no fixed point, unroll the solver instead. The cost (p. 134): fixed-point differentiation's backward pass stays at about 1.5 × 10⁻² s from 1 to 128 LQR steps while unrolling grows to about 3 s at 128, two orders of magnitude. Conditions of use: a locally unique optimum, a non-singular KKT matrix, a stable active set. Simplified 2026-11-29 from the full KKT differential: the slide now shows the implicit-function step only. For the record, with the subproblem min_z ½ zᵀQz + qᵀz subject to Az = b and multiplier ν, the KKT conditions are Qz* + q + Aᵀν* = 0 and Az* − b = 0; their differentials give [[Q, Aᵀ],[A, 0]] [dz; dν] = −[dQ z* + dq + dAᵀ ν*; dA z* − db]; solving the same system with the right-hand side −[∇_{z*}ℓ; 0] for (d_z, d_ν) gives ∇_q ℓ = d_z, ∇_b ℓ = −d_ν, ∇_Q ℓ = ½(d_z z*ᵀ + z* d_zᵀ), ∇_A ℓ = d_ν z*ᵀ + ν* d_zᵀ, and the chain rule carries these to φ. Say it in words: the forward pass solved the KKT system once; the backward pass solves it once more with a different right-hand side.
 :::
 
-### A model fitted to be wrong in the right places
+### Differentiable MPC — fit the model by the loss on its plan
 {sub: Amos, Jimenez, Sacks, Boots and Kolter, "Differentiable MPC for End-to-end Planning and Control" · NeurIPS 2018}
 
 ::: paper
@@ -1110,7 +1112,7 @@ Slide the task's start states past the data: ==the task-fitted line predicts wor
 Source pp. 135–136: the two imitation losses (trajectory matching for LQR, action matching for pendulum and cartpole), Figure 3 where the model loss turns around and rises while the imitation loss keeps falling, Figure 4's pendulum results (the differentiable-MPC variants at 10⁻⁷ to 10⁻⁸ against nn at 10⁻¹ and sysid at 10⁻⁴), and Figure 5, the non-realisable pendulum: the vanilla SysID baseline settles at a SysID loss of about 0.0020 and an imitation loss of about 0.19; the task-loss method settles higher on SysID, about 0.0025, and lower on imitation, about 0.12. "Expert dynamics is outside of the real dynamics; proposed method shows less imitation loss than MBRL." The widget reproduces the shape from first principles on the shared heater: the data is the band, where the fit to predict is exact and its loss is the noise floor; the expert, the one-step planner on the truth, pulls less hard past the band because the heater already pulls back; the task-fitted model lowers a below 1, pretending the heater decays by itself, wrong in the band and right in spirit outside it. The header gives the factors at every slider setting.
 :::
 
-### The planner's search — on a wave and on a bowl
+### The planner's search on a non-convex and on a convex landscape
 ::: widget convex-watershed
 :::
 
@@ -1380,7 +1382,7 @@ Every method today chose where to trust the model: a short horizon, a re-plan, a
 Source p. 111, the honest slide, three bullets: "need some kind of model, not always available, sometimes harder to learn than the policy"; "learning the model takes time and data; need to balance expressibility and tractability"; "learning a model relies on additional assumptions: linearisability, continuity, smoothness". The through-line of the course since Lecture 5: respect the model's uncertainty, or an optimiser will find where it is wrong. Lecture 12 says it once more about a value function, with the escape of fresh data closed.
 :::
 
-### The map, lit
+### The map, every row covered
 ::: widget model-use-ladder {"lit":["all"]}
 ==Row 1 was Lecture 9, row 4 Lectures 8 and 10; row 2 is Acts 1 and 2, row 3 is Act 3.==
 :::
@@ -1425,7 +1427,7 @@ The inner problem chooses the controller for a design $p$; the outer pays a desi
 This slide is the course's own, not the source deck's; the source supports it with the building result (pp. 55–56) and p. 128's "HVAC control, possibly WONIK". Lecture 1's trust-region widget solved the wind-farm layout by a staircase of convex problems with the controller fixed; here the controller stops being fixed, and the derivative through its argmin is the one Act 3 derived.
 :::
 
-### What we hand on
+### What Lecture 12 inherits — the loop without new transitions
 ::: algorithm Version 2, with one line struck and one moved to the end | what Lecture 12 inherits
 [run] a behaviour policy to collect $\mathcal D=\{(s,a,r,s')_i\}$ // a fixed log, collected by someone else
 [repeat]

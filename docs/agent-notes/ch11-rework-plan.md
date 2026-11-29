@@ -800,3 +800,21 @@ blue, red and green fills with white text were also rejected as garish; the boxe
 now tinted the way `plan-pictures` draws its plates (colour at .12, coloured stroke, ink
 text), the arrows are ink, the deleted model is a dashed outline with a red strike, and
 the two bars sit at .7. Checked on all four mounts (slides 6, 27, 53, 73).
+
+## Direct titles (tenth pass, 2026-11-30)
+
+The professor asked what "The bill for deleting the model" meant and said not to title slides
+figuratively: state directly whether a slide explains model-free's limitation or the case for a
+model. The slide answers "why learn a model at all" with one number, sample efficiency, so its
+title now says so: "Why learn a model — a model-free learner needs too much real experience"; the
+paper card and the keypoint say the same in plain words, and a label line names the formula's
+three steps. Nine more titles were rewritten as the sentence they stood for: the two detours
+("Lectures 8 and 10 each built a model, then set it aside"), the bill drawn ("The real experience
+each learner needs, measured"), the teacher that watches ("PLATO — the MPC teacher labels the
+states the student will reach"), the hazard admitted ("Imagination rollouts fail on a wrong model —
+the 2016 authors' own finding"), the ledger ("What is trained, and on what loss — three columns"),
+wrong in the right places ("Differentiable MPC — fit the model by the loss on its plan"), wave and
+bowl ("The planner's search on a non-convex and on a convex landscape"), the map lit ("The map,
+every row covered"), what we hand on ("What Lecture 12 inherits — the loop without new
+transitions"). All ten titles fit one line; wrap 0/0. Rule recorded in `direct-titles.md`.
+`tests/paper-selection.mjs` names old headings but is not run by CI and was already stale.
