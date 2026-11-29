@@ -8,7 +8,7 @@
 # for. They live here rather than in _SITE.md so that one fact has
 # exactly one home.
 # ============================================================
-term: 2025 Fall
+term: 2026 Fall
 heading: How the term runs
 lede: >
   An upper-undergraduate course on data-driven decision making, with research extensions.
@@ -29,7 +29,7 @@ people:
 
 # The practical facts, printed as the strip under the people.
 facts:
-  Term: 2025 Fall
+  Term: 2026 Fall
   Lectures: Mon & Wed · 14:30 – 15:45
   Location: "(E2-2) Industrial Engineering & Management Bldg. #1501"
   Expected preparation: Calculus, linear algebra, basic probability, and Python
@@ -120,7 +120,8 @@ project:
     - name: Application URL
       body: One web address where a peer can open both customer workflows, change an input and interpret the result.
   note: >
-    Due at the end of Monday 21 December 2026 (Tuesday 22 December at 00:00 KST).
+    Submit once per team on KLMS by the end of Monday 21 December 2026
+    (Tuesday 22 December at 00:00 KST). The TA will post the submission link in the IE437 course announcements.
     [View the full project brief and submission form](final-project/).
 ---
 

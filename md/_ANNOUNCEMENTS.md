@@ -22,7 +22,7 @@
 {pin}
 {feature}
 
-Build one optimisation service for two customers. **Due at the end of Mon 21 Dec (Tue 22 Dec, 00:00 KST).**
+Build one optimisation service for two customers. Start with the Python 3.12 cutting-stock lab in the brief. **Due at the end of Mon 21 Dec (Tue 22 Dec, 00:00 KST).**
 
 [View project brief →](final-project/)
 

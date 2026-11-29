@@ -386,6 +386,8 @@ footer .stamp{font:400 12px/1 var(--mono);color:var(--ink3)}
 .project-brief li+li{margin-top:8px}
 .project-brief li::marker{color:var(--teal);font-weight:600}
 .project-brief code{font:normal .89em/1.45 var(--mono);background:var(--sunk);border-radius:3px;padding:.06em .22em}
+.project-brief pre{margin-top:14px;padding:12px 16px;overflow-x:auto;background:var(--sunk);border-radius:4px}
+.project-brief pre code{padding:0}
 .project-brief table{width:100%;border-collapse:collapse;font-size:.94em}
 .project-brief th,.project-brief td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
 .project-brief th{background:var(--sunk)}
