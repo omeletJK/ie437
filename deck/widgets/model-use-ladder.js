@@ -13,7 +13,11 @@
    "two-plan" (row 2, Model → Planning), "two-policy" (row 2, Model →
    Policy), "e2e" (row 3 whole), "mf" (row 4 whole), "all". Everything not
    named is drawn at 0.35 opacity, the named parts at full strength with a
-   slightly thicker stroke; the selected row follows the first lit row.
+   slightly thicker stroke; the selected row follows the first lit row, and
+   the row the buttons select is always drawn at full strength (2026-11-30:
+   a selected row inside a dimmed group read as the one NOT being taught).
+   Boxes are tinted, not filled: colour at .12 with a coloured stroke and ink
+   text, as plan-pictures draws its plates; arrows are ink.
    {"tag": "today"} prints that word in blue beside each lit row (with
    "all", beside the selected row only). Without "lit" the widget draws
    exactly as before.
@@ -53,6 +57,7 @@ IE437.widget('model-use-ladder', function (host, opts) {
 
   var sel = 1;
   if (LIT && !LIT.all) { var k0; for (k0 in ROWLIT) if (LIT[k0]) { sel = ROWLIT[k0]; break; } }
+  var sel0 = sel;
 
   host.innerHTML =
     '<div class="wbar"><span class="wt">How much of the world do you make explicit</span>' +
@@ -78,20 +83,20 @@ IE437.widget('model-use-ladder', function (host, opts) {
 
   function box(g, x, y, w, h, txt, fill, stroke, on, small, lw) {
     E('rect', { x: x, y: y, width: w, height: h, rx: 2, fill: fill,
-      'fill-opacity': on ? 1 : 0.32, stroke: stroke, 'stroke-width': (on ? 1.5 : 1) + (lw || 0),
-      'stroke-opacity': on ? 1 : 0.3 }, g);
+      'fill-opacity': on ? 0.12 : 0.05, stroke: stroke, 'stroke-width': (on ? 1.5 : 1) + (lw || 0),
+      'stroke-opacity': on ? 0.9 : 0.3 }, g);
     var lines = String(txt).split('\n');
     lines.forEach(function (L, i) {
       E('text', { x: x + w / 2, y: y + h / 2 + 3.5 - (lines.length - 1) * 5.5 + i * 11,
         'text-anchor': 'middle', 'font-size': small ? 8.5 : 9.5,
-        fill: on ? INK : SLATE, 'fill-opacity': on ? 0.92 : 0.5, text: L }, g);
+        fill: INK, 'fill-opacity': on ? 0.92 : 0.45, 'font-weight': on ? 600 : 400, text: L }, g);
     });
   }
   function arrow(g, x1, y, x2, on, col, lw) {
-    E('line', { x1: x1, y1: y, x2: x2 - 5, y2: y, stroke: on ? col : SLATE,
-      'stroke-opacity': on ? 0.95 : 0.28, 'stroke-width': (on ? 2 : 1.2) + (lw || 0) }, g);
+    E('line', { x1: x1, y1: y, x2: x2 - 5, y2: y, stroke: INK,
+      'stroke-opacity': on ? 0.6 : 0.2, 'stroke-width': (on ? 1.6 : 1.1) + (lw || 0) }, g);
     E('path', { d: 'M' + (x2 - 5.5) + ' ' + (y - 3.4) + 'L' + x2 + ' ' + y + 'L' + (x2 - 5.5) + ' ' + (y + 3.4) + 'Z',
-      fill: on ? col : SLATE, 'fill-opacity': on ? 0.95 : 0.28 }, g);
+      fill: INK, 'fill-opacity': on ? 0.6 : 0.2 }, g);
   }
 
   function draw() {
@@ -106,7 +111,7 @@ IE437.widget('model-use-ladder', function (host, opts) {
     ROWS.forEach(function (r, i) {
       var y = TOP + i * (RH + GAP), on = (i === sel), cy = y + RH / 2;
       var st = rowLit(i), onL = on || st === 'all' || st === 'part';
-      var g = E('g', st === 'none' ? { opacity: .35 } : {}, sv);
+      var g = E('g', (st === 'none' && !on) ? { opacity: .35 } : {}, sv);
       /* which parts of this row are lit: a whole row, or on row 2 one arrow with its two boxes */
       function lit(part) {
         if (!LIT) return false;
@@ -140,11 +145,12 @@ IE437.widget('model-use-ladder', function (host, opts) {
       var gm = sub('model'), onM = onp('model');
       if (r.kind === 'deleted') {
         E('rect', { x: MX, y: cy - 15, width: MW, height: 30, rx: 2, fill: INK,
-          'fill-opacity': onM ? .9 : .3 }, gm);
+          'fill-opacity': onM ? .06 : .03, stroke: INK, 'stroke-opacity': onM ? .5 : .2,
+          'stroke-width': 1, 'stroke-dasharray': '3 2.5' }, gm);
         E('text', { x: MX + MW / 2, y: cy + 3.5, 'text-anchor': 'middle', 'font-size': 9,
-          fill: '#fff', 'fill-opacity': onM ? .95 : .6, text: 'dynamic model' }, gm);
-        E('line', { x1: MX + 8, y1: cy, x2: MX + MW - 8, y2: cy, stroke: '#fff',
-          'stroke-opacity': onM ? .8 : .4, 'stroke-width': 1.4 }, gm);
+          fill: INK, 'fill-opacity': onM ? .55 : .3, text: 'dynamic model' }, gm);
+        E('line', { x1: MX + 8, y1: cy, x2: MX + MW - 8, y2: cy, stroke: RED,
+          'stroke-opacity': onM ? .85 : .35, 'stroke-width': 1.4 }, gm);
       } else {
         box(gm, MX, cy - 19, MW, 38, r.model,
           r.kind === 'given' ? BLUE : (r.kind === 'fit' ? BLUE : '#ffffff'),
@@ -187,7 +193,7 @@ IE437.widget('model-use-ladder', function (host, opts) {
           text: b[0].toUpperCase() }, bars);
         E('rect', { x: 0, y: y, width: 268, height: 9, rx: 1.5, fill: INK, 'fill-opacity': .07 }, bars);
         E('rect', { x: 0, y: y, width: Math.max(3, 268 * b[1]), height: 9, rx: 1.5,
-          fill: b[2], 'fill-opacity': .85 }, bars);
+          fill: b[2], 'fill-opacity': .7 }, bars);
       });
 
     host.querySelector('[data-hd]').innerHTML = r.name +
@@ -203,5 +209,5 @@ IE437.widget('model-use-ladder', function (host, opts) {
   });
 
   draw();
-  return { finish: function () { sel = 1; draw(); } };
+  return { finish: function () { sel = sel0; draw(); } };
 });

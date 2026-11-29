@@ -787,3 +787,16 @@ in the pane while their content ended a hundred pixels above the footer; the QA 
 recorded in the memory note. Done in the same working tree as the Version 4 session, by
 heading-delimited body replacement with the notes kept; it had finished and handed the file over
 before the last edits. Not committed.
+
+## The map widget: selected row never dimmed, boxes tinted (2026-11-30)
+
+The professor read slide 6 the wrong way round: with `lit: ["oc","mf"]` rows 1 and 4
+were at full strength while row 2, which the buttons had selected and the side panel
+was explaining, sat inside a 0.35-opacity group. Two emphasis systems (the act's lit
+rows, the clicked row) disagreed, and `finish()` reset the selection to row 2 on every
+backward jump. Rule now in `deck/widgets/model-use-ladder.js`: the selected row is
+always drawn at full strength, and `finish()` returns to the first lit row. The solid
+blue, red and green fills with white text were also rejected as garish; the boxes are
+now tinted the way `plan-pictures` draws its plates (colour at .12, coloured stroke, ink
+text), the arrows are ink, the deleted model is a dashed outline with a red strike, and
+the two bars sit at .7. Checked on all four mounts (slides 6, 27, 53, 73).
