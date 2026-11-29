@@ -6,7 +6,11 @@
    the actor climbing ∂Q/∂u, γ = 0.9, target gain 0.588) fed with
    IMAGINED transitions from a model fitted to the real ones.
 
-     real step      x' = x + u,  r = −(x² + u²),  u = −k x + N(0, 0.3²)
+     real step      the chapter's shared heater (_heater.js): x' = x + u
+                    inside |x| ≤ 1.2, pulled back by 0.35·(|x| − 1.2)²
+                    outside;  r = −(x² + u²),  u = −k x + N(0, 0.3²);
+                    episodes start at x ~ U(−1.5, 1.5), so a few
+                    transitions a run begin just outside the band
      model          x' = â x + b̂ u, least squares on the real transitions,
                     refitted every 10 real steps (no imagination before
                     the first fit at 10 real steps)
@@ -26,37 +30,40 @@
    |k − 0.588| < 0.04 and stays there, one bar per K, recomputed for the
    current bias (cap 2000 real steps, marked "not reached").
 
-   VERIFIED IN NODE, seeds 1–3, real steps until settled:
-     clean model   K = 0:  1040 / 1380 / 1040
-                   K = 1:   592 /  676 /  716
-                   K = 2:   324 /  432 /  340
+   VERIFIED IN NODE, seeds 1–3, real steps until settled (re-derived
+   2026-11-29 on the shared heater; the real state never exceeds 2.0):
+     clean model   K = 0:  1056 / 1296 / 1056
+                   K = 1:   592 /  556 /  724
+                   K = 2:   328 /  432 /  344
                    K = 5:   208 /  252 /  176
                    K = 10:  100 /  160 /   72
                    K = 20:   40 /   52 /   52
-       so the real steps needed fall about twenty-fold from K = 0 to 20,
-       and the gain lands on 0.588 for every K.
+       so the real steps needed fall twenty- to twenty-five-fold from
+       K = 0 to 20, and the gain lands on 0.588 (0.585–0.587) for every K.
      HONESTY NOTE.  A control run with the same 1 + K learning passes
        but NO imagined data (replay of the real buffer only) is just as
-       fast: K = 20 settles in 56 / 64 / 76 real steps. On this linear
-       heater, where three critic weights are pinned by a handful of
+       fast: K = 20 settles in 56 / 64 / 76 real steps. On this heater,
+       linear where the learner spends its time and with three critic
+       weights pinned by a handful of
        real transitions, the speed-up comes from the extra updates; the
        imagined data makes those extra updates legitimate in general
        but is not what binds here. A third control — K imagined
        transitions per real step but ONE pass per update — gains
-       nothing (1030–1560 steps for every K). The slide should claim
+       nothing (940–1540 steps for every K). The slide should claim
        "more updates per real step, made safe by a model", not "more
        data from the model".
      biased model (b̂ − 0.3, so b̂ ≈ 0.70), where the gain lands:
        Riccati gain of the biased model (a = 1, b = 0.7, γ = 0.9): 0.659
-       K = 0:  0.587 / 0.592 / 0.591   (no imagination, the bias is unused)
-       K = 1:  0.611 / 0.617 / 0.613   (settles late, 712–864 steps)
-       K = 2:  0.635 / 0.634 / 0.632   (never within 0.04 of 0.588)
-       K = 5:  0.649 / 0.642 / 0.648
-       K = 10: 0.647 / 0.647 / 0.652
-       K = 20: 0.654 / 0.653 / 0.653   → the biased model's own 0.659
+       K = 0:  0.585 / 0.578 / 0.587   (no imagination, the bias is unused)
+       K = 1:  0.608 / 0.606 / 0.610   (settles late, 556–752 steps)
+       K = 2:  0.628 / 0.632 / 0.629   (never within 0.04 of 0.588)
+       K = 5:  0.649 / 0.637 / 0.644
+       K = 10: 0.645 / 0.644 / 0.650
+       K = 20: 0.650 / 0.649 / 0.653   → the biased model's own 0.659
        so with a wrong model, more imagination moves the learner further
        from the true optimum and towards the model's.
    ============================================================ */
+/* shared: _heater */
 IE437.widget('dyna-gain', function (host, opts) {
   var E = IE437.el, M = IE437.math;
   var INK = '#16181D', BLUE = '#2563EB', SLATE = '#64748B', AMBER = '#D97706', RED = '#D64545', GREEN = '#16A34A';
@@ -109,7 +116,7 @@ IE437.widget('dyna-gain', function (host, opts) {
       var s, m, u, r, x2, xs, ui, p;
       for (s = 0; s < ACT; s++) {
         if (L.tInEp === 0) L.x = (rand() * 2 - 1) * 1.5;
-        u = -L.k * L.x + SIG * gauss(); r = -(L.x * L.x + u * u); x2 = L.x + u;
+        u = -L.k * L.x + SIG * gauss(); r = -(L.x * L.x + u * u); x2 = IE437.heater.step(L.x, u);
         L.buf.push([L.x, u, r, x2]); L.real.push([L.x, u, r, x2]); if (L.buf.length > CAP) L.buf.shift();
         L.x = x2; L.tInEp = (L.tInEp + 1) % T; L.realSteps++;
         if (L.realSteps % REFIT === 0 && L.realSteps >= FIRSTFIT) refit();

@@ -317,6 +317,12 @@ Rules that keep the PDF honest:
   not an empty chart.
 - `build.mjs` emits the `<script>` tag automatically for every widget id you reference, and
   warns if the file is missing.
+- A definition several widgets must agree on lives in a **shared helper file**, `deck/widgets/_name.js`,
+  which is not a widget and is never mounted. A widget that needs it carries the comment line
+  `/* shared: _name */` near its top; the build inlines each helper once, before every widget of
+  the deck. Ch 11's `_heater` is the one so far: the bent heater every demo of that chapter runs on,
+  `IE437.heater.step(x, u)`, with its band `B` and bend `c`, so that the slide can state the
+  truth once and a student can check any demo's number from it.
 
 Currently available:
 
@@ -333,7 +339,7 @@ Currently available:
 | Ch 8 | `bandit-arms` (arms: pull and watch the sample means / curves: the 10-armed testbed for three ε / soft: the ε-soft and ε-greedy bar charts) · `rl-roadmap` (the on/off-policy × non-bootstrap/bootstrap map, or with `grid: "problems"` the opening grid of model known/unknown × one state/many in the same frame; `cell` or `cells` lights the current cell, `skip` greys a cell as "not in this course", `dim` greys the rest, `title` replaces the heading) · `backup-tree` sampled modes (see Ch 7) · `mc-vs-td` (the random walk, chain drawn above the charts; `auto` episodes on arrival) · `gpi-explore` and `cliff-walk` (`mode: "problem"` draws the arena alone for the slide before the demo; `auto` episodes on arrival) · `six-rooms` (the source's Q-learning example, one update per press, converged Q* computed for terminal F) · `dqn-pictures` (pipeline / ball / buffer / samenet / moving / targetnet / schematic, the source's DQN figures redrawn) · `deadly-triad` (the two-state chain and a counted bar per ten updates) |
 | Ch 9 | `control-grid` · `dt-to-hjb` · `lqr-riccati` · `pontryagin` |
 | Ch 10 | `control-grid` (reused as the act tracker) · `backup-tree` modes `score` (Route 1: θ on the decision edges, P routes the gradient, stepped 2) and `deterministic` (the Q backup with the inner expectation over a′ collapsed to one edge μ(s′), stepped 2) · `pg-trajectory` (the source's scored-trajectory figure on one heater episode: `law` / `return` / `causal` / `baseline` / `nstep` with `n`, stepped) · `pg-pictures` (`families` Venn / `scores` one-parameter example / `noise` white against OU / `loop` the policy makes its own batch and the KL ball, stepped) · `policy-gradient` · `baseline-variance` · `mdp-pictures` ladder plates (the Ψ_t ladder and the closing ladder) · `continuous-argmax` · `ddpg-gain` (DDPG on the heater, γ = 0.9, the quadratic critic against the true one, the gain against the discounted Riccati gain 0.588) · `ppo-clip` · `ppo-gain` (full maximisation of the plain and the clipped surrogate per batch on the Gaussian gain policy) |
-| Ch 11 | `model-use-ladder` (with `lit`) · `plan-pictures` · `route-pictures` · `heater-model` · `heater-pictures` · `rollout-drift` · `dyna-gain` · `task-vs-prediction` · `mdp-pictures` (ladder) |
+| Ch 11 | `model-use-ladder` (with `lit`) · `plan-pictures` · `route-pictures` · `heater-model` · `heater-pictures` (Ch 9's, with `x0` and `measured`) · `rollout-drift` · `dyna-gain` · `task-vs-prediction` · `mdp-pictures` (ladder) · all heater demos on the shared helper `_heater` |
 | Ch 12 | `offline-divergence` · `offline-stitch` · `conservative-cql` · `ope-variance` (and Ch 8's `deadly-triad` and Ch 0's `course-cube`, reused) |
 | Appendix | `gaussian-four` · `mc-estimator` · `variance-split` (and Ch 2's `ci-vs-cr`, reused) |
 

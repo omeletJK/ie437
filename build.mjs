@@ -444,6 +444,17 @@ function widgetJS(id) {
   const p = path.join(ROOT, 'deck/widgets', id + '.js');
   return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
 }
+/* A widget may declare helper files it needs with a comment line
+   `shared: _heater` (one or more names, between slash-star marks) in its
+   source; each helper in deck/widgets/ is emitted once, before every
+   widget, so that several widgets run on one definition (Ch 11's heater). */
+function sharedOf(ids) {
+  const out = [];
+  for (const id of ids)
+    for (const m of widgetJS(id).matchAll(/\/\*\s*shared:\s*([\w\s,-]+?)\s*\*\//g))
+      for (const n of m[1].split(/[\s,]+/)) if (n && !out.includes(n)) out.push(n);
+  return out;
+}
 
 /* ---------------- document assembly ------------------------------- */
 function build(file) {
@@ -550,6 +561,7 @@ function build(file) {
   ).join('\n');
 
   const widgets = [...ctx.widgets];
+  const shared = sharedOf(widgets);
   const head = LINKED
     ? '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
       '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
@@ -562,9 +574,9 @@ function build(file) {
       fs.readFileSync(path.join(ROOT, 'deck/deck.css'), 'utf8') + '</style>';
   const scripts = LINKED
     ? '<script src="../deck/deck.js"></script>\n' +
-      widgets.map(w => '<script src="../deck/widgets/' + w + '.js"></script>').join('\n')
+      shared.concat(widgets).map(w => '<script src="../deck/widgets/' + w + '.js"></script>').join('\n')
     : '<script>' + engineJS() + '</script>\n' +
-      widgets.map(w => '<script>' + widgetJS(w) + '</script>').join('\n');
+      shared.concat(widgets).map(w => '<script>' + widgetJS(w) + '</script>').join('\n');
 
   const doc = `<!doctype html>
 <html lang="en">
@@ -619,7 +631,7 @@ ${scripts}
      would show fourteen phantom changes in git. Write only what changed. */
   const changed = !fs.existsSync(out) || fs.readFileSync(out, 'utf8') !== doc;
   if (changed) fs.writeFileSync(out, doc);
-  return { out, changed, n: N, widgets: [...ctx.widgets], quizzes: ctx.quizzes,
+  return { out, changed, n: N, widgets: [...ctx.widgets], shared, quizzes: ctx.quizzes,
            ch: fm.ch, title: fm.title,
            subtitle: fm.subtitle, file: path.basename(out) };
 }
@@ -643,8 +655,9 @@ for (const f of files) {
     made.push(r);
     console.log('OK  ' + f + '  ->  ' + path.relative(ROOT, r.out) + '   ' + r.n + ' slides' +
       (r.quizzes ? '   ' + r.quizzes + ' quiz' + (r.quizzes > 1 ? 'zes' : '') : '') +
-      (r.widgets.length ? '   widgets: ' + r.widgets.join(', ') : ''));
-    for (const w of r.widgets) {
+      (r.widgets.length ? '   widgets: ' + r.widgets.join(', ') : '') +
+      (r.shared.length ? '   shared: ' + r.shared.join(', ') : ''));
+    for (const w of r.shared.concat(r.widgets)) {
       if (!fs.existsSync(path.join(ROOT, 'deck/widgets', w + '.js')))
         console.log('    ! missing widget file: deck/widgets/' + w + '.js');
     }

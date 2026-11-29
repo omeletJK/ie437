@@ -28,6 +28,24 @@
                     step 2 two branches from it: red dashes for the
                     plan reusing −0.5 (lands at +1.0), blue solid for
                     the rule −x/2 recomputing −0.75 (lands at +0.75).
+                    Options "x0" and "measured" (Chapter 11, 2026-11-29)
+                    move the whole picture: the plan applies u₀ = −x₀/2,
+                    predicts x₁ = x₀/2 and holds u₁ = −x₁/2; the measured
+                    x₁ is the option; the stale branch lands at
+                    x₁ + u₁, the rule's at x₁/2 (the heater is x′ = x + u
+                    from the measured point, which lies inside the
+                    linear band). Ch 11 mounts {"x0": 3, "measured":
+                    0.366}, the number its shared bent heater gives
+                    (3 − 1.5 − 0.35·1.8² = 0.366): the plan predicted
+                    1.5 and held −0.75, which from 0.366 overshoots to
+                    −0.384 at a last-stage cost x₂² + u₁² = 0.710; the
+                    rule reads −0.183, lands at +0.183, cost 0.067.
+                    Whichever branch lands higher takes the labels
+                    beside its point, the lower one the labels below,
+                    and the prediction's labels move above-right of
+                    its dot when the measurement lands below it; with
+                    the defaults that is Ch 9's layout unchanged.
+                    A zero line is drawn only when a branch goes below 0.
    mode "decay"     stepped (3) — left x(t) on [0, 4] from x₀ = 2 under
                     u = −x (blue, 2e^{−t}), u = 0 (slate, flat at 2),
                     u = −2x (amber, 2e^{−2t}), one curve per press;
@@ -153,36 +171,53 @@ IE437.widget('heater-pictures', function (host, opts) {
   function drawFeedback(k) {
     var s = canvas();
     var pw = 760, pl = panel(s, 70, 0, pw, H), P = { l: 54, r: 24, t: 22, b: 36 };
-    var pred = [[0, 2], [1, 1], [2, 0.5]];                 /* the plan's model: x₀ = 2, u = −1, then −0.5 */
-    var meas = [[0, 2], [1, 1.5]];                         /* a disturbance: the error lands at +1.5 */
+    /* the plan's model is x′ = x + u and it applies half the error at each stage:
+       from x₀ it predicts x₁ = x₀/2 and holds u₁ = −x₁/2 ready; the real heater
+       lands at X1 instead (Ch 9: a disturbance, +1.5; Ch 11: its bent heater, 0.366) */
+    var X0 = opts.x0 == null ? 2 : +opts.x0, X1 = opts.measured == null ? 1.5 : +opts.measured;
+    var p1 = X0 / 2, u1 = -p1 / 2, p2 = p1 / 2;
+    var stale = X1 + u1, rule = -X1 / 2, land = X1 + rule;
+    var sg = function (v) { return (v < 0 ? '−' : '+') + fix(Math.abs(v)); };
+    var ng = function (v) { return (v < 0 ? '−' : '') + fix(Math.abs(v)); };
+    var pred = [[0, X0], [1, p1], [2, p2]];
+    var meas = [[0, X0], [1, X1]];
     var series = [{ pts: pred, color: SLATE, w: 1.6, dash: '6 5' }];
     if (k >= 1) series.push({ pts: meas, color: BLUE, w: 2.2 });
     if (k >= 2) {
-      series.push({ pts: [[1, 1.5], [2, 1.0]], color: RED, w: 1.8, dash: '6 5' });   /* reuses −0.5 */
-      series.push({ pts: [[1, 1.5], [2, 0.75]], color: BLUE, w: 2.2 });             /* recomputes −0.75 */
+      series.push({ pts: [[1, X1], [2, stale]], color: RED, w: 1.8, dash: '6 5' });   /* reuses the held command */
+      series.push({ pts: [[1, X1], [2, land]], color: BLUE, w: 2.2 });               /* recomputes from the measurement */
     }
-    var m = IE437.plot(pl, { w: pw, h: H, pad: P, xdom: [-0.2, 2.95], ydom: [0, 2.35],
-      xticks: [0, 1, 2], yticks: [0, 1, 2], series: series });
+    var ylo = Math.min(0, stale, land); ylo = ylo < 0 ? ylo - 0.45 : 0;
+    var yhi = X0 + 0.35, yt = [], t;
+    for (t = Math.ceil(ylo); t <= yhi; t++) yt.push(t);
+    var m = IE437.plot(pl, { w: pw, h: H, pad: P, xdom: [-0.2, 2.95], ydom: [ylo, yhi],
+      xticks: [0, 1, 2], yticks: yt, series: series });
+    if (ylo < 0) E('line', { x1: m.X(-0.2), x2: m.X(2.95), y1: m.Y(0), y2: m.Y(0), stroke: INK, 'stroke-opacity': .28 }, pl);
     mt(pl, pw - P.r + 6, m.Y(0) + 5, 'k', { fill: SLATE, 'font-size': 14 });
     mt(pl, P.l + 6, P.t - 6, 'x_k', { fill: SLATE, 'font-size': 14 });
-    dot(pl, m.X(0), m.Y(2), 5, INK, false);
-    mt(pl, m.X(0) + 12, m.Y(2) - 12, 'x_0 = 2', { fill: INK, 'font-size': 14 });
+    dot(pl, m.X(0), m.Y(X0), 5, INK, false);
+    mt(pl, m.X(0) + 12, m.Y(X0) - 12, 'x_0 = ' + fix(X0), { fill: INK, 'font-size': 14 });
     /* the prediction and the command precomputed for it */
-    dot(pl, m.X(1), m.Y(1), 5, SLATE, true);
-    dot(pl, m.X(2), m.Y(0.5), 4, SLATE, true);
-    word(pl, m.X(1) - 12, m.Y(1) + 14, 'predicted +1', { fill: SLATE, 'text-anchor': 'end', 'font-size': 12.5 });
-    word(pl, m.X(1) - 12, m.Y(1) + 30, 'command −0.5 precomputed', { fill: SLATE, 'text-anchor': 'end', 'font-size': 12.5 });
+    dot(pl, m.X(1), m.Y(p1), 5, SLATE, true);
+    dot(pl, m.X(2), m.Y(p2), 4, SLATE, true);
+    /* the prediction's labels sit below-left of its dot when the measurement lands above it (Ch 9),
+       above-right when it lands below, where the measured line would otherwise run through them */
+    var below = X1 >= p1;
+    word(pl, m.X(1) + (below ? -12 : 12), m.Y(p1) + (below ? 14 : -24), 'predicted ' + sg(p1), { fill: SLATE, 'text-anchor': below ? 'end' : 'start', 'font-size': 12.5 });
+    word(pl, m.X(1) + (below ? -12 : 12), m.Y(p1) + (below ? 30 : -8), 'command ' + ng(u1) + ' precomputed', { fill: SLATE, 'text-anchor': below ? 'end' : 'start', 'font-size': 12.5 });
     if (k >= 1) {
-      dot(pl, m.X(1), m.Y(1.5), 5.5, BLUE, false);
-      word(pl, m.X(1) + 12, m.Y(1.5) - 10, 'measured +1.5', { fill: BLUE, 'font-size': 12.5 });
+      dot(pl, m.X(1), m.Y(X1), 5.5, BLUE, false);
+      word(pl, m.X(1) + 12, m.Y(X1) - 10, 'measured ' + sg(X1), { fill: BLUE, 'font-size': 12.5 });
     }
     if (k >= 2) {
-      dot(pl, m.X(2), m.Y(1.0), 5.5, RED, true);
-      word(pl, m.X(2) + 12, m.Y(1.0) - 8, 'plan: reuses −0.5', { fill: RED, 'font-size': 12.5 });
-      word(pl, m.X(2) + 12, m.Y(1.0) + 8, 'lands at +1.0', { fill: RED, 'font-size': 12.5 });
-      dot(pl, m.X(2), m.Y(0.75), 5.5, BLUE, false);
-      word(pl, m.X(2) + 12, m.Y(0.75) + 6, 'rule: −1.5/2 = −0.75', { fill: BLUE, 'font-size': 12.5 });
-      word(pl, m.X(2) + 12, m.Y(0.75) + 22, 'lands at +0.75', { fill: BLUE, 'font-size': 12.5 });
+      /* the branch that lands higher takes the labels beside its point, the lower one the labels below */
+      var rUp = stale >= land, rOff = rUp ? [-8, 8] : [6, 22], bOff = rUp ? [6, 22] : [-8, 8];
+      dot(pl, m.X(2), m.Y(stale), 5.5, RED, true);
+      word(pl, m.X(2) + 12, m.Y(stale) + rOff[0], 'plan: reuses ' + ng(u1), { fill: RED, 'font-size': 12.5 });
+      word(pl, m.X(2) + 12, m.Y(stale) + rOff[1], 'lands at ' + sg(stale), { fill: RED, 'font-size': 12.5 });
+      dot(pl, m.X(2), m.Y(land), 5.5, BLUE, false);
+      word(pl, m.X(2) + 12, m.Y(land) + bOff[0], 'rule: −' + fix(X1) + '/2 = ' + ng(rule), { fill: BLUE, 'font-size': 12.5 });
+      word(pl, m.X(2) + 12, m.Y(land) + bOff[1], 'lands at ' + sg(land), { fill: BLUE, 'font-size': 12.5 });
     }
   }
 

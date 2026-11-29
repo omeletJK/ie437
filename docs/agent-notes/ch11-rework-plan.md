@@ -534,3 +534,53 @@ were re-read alongside. What changed, by kind:
   student check every demo number.
 
 Still 74 markdown slides, 78 built; walk clean, wrap detector at zero. Not committed as of this pass.
+
+## One heater for every demo (2026-11-29, a separate session)
+
+The fourth pass left the heater's non-linearity differing between widgets. This session gave the
+chapter one bend and stated it once.
+
+- **The bend.** $x_{t+1} = x_t + u_t - c\,\mathrm{sign}(x_t)\max(0, |x_t| - B)^2$ with $B = 1.2$ and
+  $c = 0.35$: Lecture 9's heater inside the band the base policy explores, pulled back toward the
+  origin by a quadratic in the distance past the band's edge outside it (at $u = 0$ the map tops out
+  near 1.91 at $x \approx 2.6$: a saturating heater). It was the fan's bend already; the cluster had
+  $c = 0.5$, `rollout-drift` moved the bend with its data-band slider, `task-vs-prediction` bent the
+  control gain instead, `heater-model` and `dyna-gain` were linear, and the plan-twice picture landed
+  above the prediction. Measurement noise is not part of the truth; each demo keeps its own level
+  and states it in its header (unifying noise would have cost the rollout demo its two decades).
+- **Where it lives.** `deck/widgets/_heater.js`, `IE437.heater.step(x, u)` with `.bend`, `.B`, `.C`.
+  It is not a widget: a widget that needs it carries the comment line `/* shared: _heater */` and
+  `build.mjs` inlines each declared helper once, before the widgets (`sharedOf`, ~10 lines; the
+  build report prints `shared: _heater`; a missing helper file warns like a missing widget). This is
+  the one engine change; `md/_SCHEMA.md` §5 documents it. The alternative, the same five lines copied
+  into each widget, was rejected because it recreates the drift this task removed.
+- **What each widget needed beyond the function.** `heater-model` resets its base policy at the
+  band's edge instead of at 2.5, so every transition starts where the heater is linear; without that
+  the fit settles at $\hat a \approx 0.93$, $\hat k \approx 0.56$ and the caption's 0.618 is false
+  (header numbers re-derived: 0.667 / 0.663 / 0.579 / 0.618 at N = 4 / 12 / 50 / 200). `rollout-drift`'s
+  data-band slider became "the plan reaches |x| ≈ …", the amplitude of the action sequence (0.8, 1.4,
+  2.1 default, 2.7, 3.4): with the truth fixed, a band narrower than the bend changed nothing and a
+  wider one put the bend into the data; the open-loop error is ×283 the re-planned one at h = 10 and
+  ×550 at h = 14 at the default, and a plan that stays in the band leaves both at the fit's floor.
+  `task-vs-prediction` has data on the band (the predict-fit is exact, its loss the noise floor
+  $0.1^2$), the expert as the one-step planner on the truth ($k^*(x) = \tfrac12(1 - d(x)/x)$), and the
+  task fit lowering $a$ below 1 (the model pretends the heater decays, wrong in the band, right in
+  spirit outside); σ slider 0.4 … 2.0, default 1.6 (5.1× worse predictor, 2.1× better controller).
+  `dyna-gain`'s real step is the shared heater; its episodes start at $x \sim U(-1.5, 1.5)$, so a few
+  transitions begin just past the band, and the header's settle counts moved by a few per cent
+  (1056 / 1296 / 1056 at K = 0; the honesty controls re-run). The fan's header was re-verified
+  unchanged.
+- **The plan-twice slide.** Ch 9's `heater-pictures` `feedback` gained options `x0` and `measured`
+  (defaults 2 and 1.5 reproduce Ch 9's picture; its only visible change is "lands at +1" for the
+  former "+1.0"). Ch 11 mounts `{"x0": 3, "measured": 0.366}`, the shared heater's own number
+  ($3 - 1.5 - 0.35 \cdot 1.8^2$): the plan predicted 1.5 and held −0.75, which from 0.366 overshoots to
+  −0.38 (last-stage cost 0.71); the rule reads −0.18 and lands at +0.18 (cost 0.067). From $x_0 = 2$
+  the rule would have won on cost (0.30 against 0.33) but landed further from zero than the stale
+  plan, a picture that reads the wrong way, so the start moved to 3. The measured point now lies
+  below the prediction, as the chapter's bend says it must.
+- **The slides.** The learning-route keypoint states the bend's form in one sentence (the constants,
+  the file, the per-demo noise and the top of the map in the presenter note); the plan-twice caption
+  and note, the rollout note (slider), the identification note (reset) and the task-fit note carry
+  the moved numbers. A student can now check every heater number in the chapter from one formula.
+- Scratch: `_heater_verify.mjs` at the root re-derives every header number (`node _heater_verify.mjs
+  model|cluster|fan|feedback|drift|task|dyna`). Walk and wrap detector clean; nothing committed.

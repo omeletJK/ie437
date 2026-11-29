@@ -17,14 +17,19 @@
                      line about one decade earlier, legend Mb-Mf. The paper's
                      shapes, not its data. Stepped (2).  760 × 260.
    mode "cluster"    source p. 16, on the heater — x′ against x at u = 0: the
-                     true map in red, x′ = x inside the band |x| ≤ 1.2 and
-                     x′ = x − 0.5·sign(x)(|x| − 1.2)² outside it; 25 seeded
-                     green points inside the band (noise sd 0.08); the fitted
-                     straight line in blue, continued beyond the band. Step 1
-                     a plan of four green arrows walking along the blue line
-                     out of the band to the right, "the plan goes where the
-                     data is not"; step 2 the red gap at x = 2.8 named
-                     p_{π_f}(s) ≠ p_{π_0}(s). Stepped (2).  720 × 300.
+                     true map in red, the chapter's shared heater (_heater.js:
+                     x′ = x inside the band |x| ≤ 1.2, pulled back by
+                     0.35·(|x| − 1.2)² outside it, so the map tops out near
+                     1.91 at x ≈ 2.6); 25 seeded green points inside the band
+                     (noise sd 0.08); the fitted straight line in blue (slope
+                     and intercept by least squares), continued beyond the
+                     band. Step 1 a plan of four green arrows walking along
+                     the blue line out of the band to the right, "the plan
+                     goes where the data is not"; step 2 the red gap at
+                     x = 2.8 named p_{π_f}(s) ≠ p_{π_0}(s). Checked in node
+                     (2026-11-29, seed 8): fit 0.993 x − 0.021; at x = 2.8
+                     the line says 2.76, the truth 1.90, a gap of 0.86.
+                     Stepped (2).  720 × 300.
    mode "lane"       source pp. 25–26 — a road with two solid edges and a
                      dashed centre line, a car on the centre at the left.
                      Step 0 five green plan arrows ahead of the car that veer
@@ -46,10 +51,11 @@
                      last press adds the source's brackets under row 5,
                      "R.V.s" over the green boxes and "Data" over the blue.
                      Stepped (5).  760 × 330.
-   mode "fan"        source p. 41, computed on the heater with an unknown
-                     bend: x′ = x + u − 0.35·sign(x)·max(0, |x| − 1.2)² +
-                     N(0, 0.05²) — the bend saturates the heater outside the
-                     band |x| ≤ 1.2, where no data was collected. A base
+   mode "fan"        source p. 41, computed on the chapter's shared heater
+                     (_heater.js: x′ = x + u − 0.35·sign(x)·max(0, |x| − 1.2)²)
+                     with measurement noise N(0, 0.05²) — the bend saturates
+                     the heater outside the band |x| ≤ 1.2, where no data was
+                     collected. A base
                      policy u ~ U(−0.6, 0.6) at states x ~ U(−1.2, 1.2)
                      collects 60 transitions (seeded); 8 linear least-squares
                      models x′ = a x + b u are fitted, each on a bootstrap
@@ -61,11 +67,11 @@
                      away as the state leaves the band; step 2 three green
                      density slices, the normal shaped on the member spread,
                      at rollout steps 2, 5 and 8, each wider than the last.
-                     Checked in node (2026-11-28, seed 7): member sd at
-                     rollout step 2 = 0.0272, step 5 = 0.0880, step 8 =
-                     0.1729, ratio step 8 / step 2 = 6.36; the truth ends
-                     at 2.27 against the member mean 4.13. Stepped (2).
-                     760 × 300.
+                     Checked in node (2026-11-28, again 2026-11-29 against
+                     the shared helper, seed 7): member sd at rollout step 2
+                     = 0.0272, step 5 = 0.0880, step 8 = 0.1729, ratio
+                     step 8 / step 2 = 6.36; the truth ends at 2.27 against
+                     the member mean 4.13. Stepped (2).  760 × 300.
    mode "loops"      source p. 125 — step 0 the model-free loop, Agent over
                      Environment, a_t down the right side and r_t, s_{t+1} up
                      the left; step 1 the model-based loop beside it, the
@@ -73,6 +79,7 @@
                      two-way arrow between them and ≈ between the Model and
                      the Environment. Stepped (1).  700 × 220.
    ============================================================ */
+/* shared: _heater */
 IE437.widget('plan-pictures', function (host, opts) {
   var E = IE437.el;
   var INK = '#16181D', BLUE = '#2563EB', RED = '#D64545', AMBER = '#D97706', SLATE = '#64748B',
@@ -191,15 +198,16 @@ IE437.widget('plan-pictures', function (host, opts) {
     var px = 70, pw = 560, py = 20, ph = 236;
     function X(x) { return px + (x + 3) / 6 * pw; }
     function Y(v) { return py + ph - (v + 3) / 6 * ph; }
-    function truth(x) { var a = Math.abs(x); return a <= 1.2 ? x : x - 0.5 * (x > 0 ? 1 : -1) * (a - 1.2) * (a - 1.2); }
+    var BND = IE437.heater.B;                         /* the one heater of the chapter, at u = 0 */
+    function truth(x) { return IE437.heater.step(x, 0); }
     var rand = IE437.rng(SEED + 1), gauss = gaussOf(rand), pts = [], i;
-    for (i = 0; i < 25; i++) { var x = -1.2 + 2.4 * rand(); pts.push([x, x + 0.08 * gauss()]); }
+    for (i = 0; i < 25; i++) { var x = -BND + 2 * BND * rand(); pts.push([x, truth(x) + 0.08 * gauss()]); }
     var sx = 0, sy = 0, sxx = 0, sxy = 0, n = pts.length;
     pts.forEach(function (p) { sx += p[0]; sy += p[1]; sxx += p[0] * p[0]; sxy += p[0] * p[1]; });
     var a = (n * sxy - sx * sy) / (n * sxx - sx * sx), b = (sy - a * sx) / n;
     function fit(x) { return a * x + b; }
     E('rect', { x: px, y: py, width: pw, height: ph, fill: PANEL, stroke: PANEL2 }, g);
-    E('rect', { x: X(-1.2), y: py, width: X(1.2) - X(-1.2), height: ph, fill: GREEN, 'fill-opacity': .08 }, g);
+    E('rect', { x: X(-BND), y: py, width: X(BND) - X(-BND), height: ph, fill: GREEN, 'fill-opacity': .08 }, g);
     tx(g, X(0), py + ph - 8, 'the band the data covers', { 'text-anchor': 'middle', 'font-size': 10, fill: GREEN });
     E('line', { x1: px, x2: px + pw, y1: Y(0), y2: Y(0), stroke: INK, 'stroke-opacity': .15 }, g);
     E('line', { x1: X(0), x2: X(0), y1: py, y2: py + ph, stroke: INK, 'stroke-opacity': .15 }, g);
@@ -324,10 +332,10 @@ IE437.widget('plan-pictures', function (host, opts) {
   /* ============================================================ fan ============================================================ */
   /* fanSim-begin */
   function fanSim(seed) {
-    var rand = IE437.rng(seed), gauss = gaussOf(rand);
-    function truth(x, u) { var a = Math.abs(x), e = Math.max(0, a - 1.2); return x + u - 0.35 * (x > 0 ? 1 : -1) * e * e; }
+    var rand = IE437.rng(seed), gauss = gaussOf(rand), BND = IE437.heater.B;
+    var truth = IE437.heater.step;                    /* the one heater of the chapter */
     var D = [], i, j;
-    for (i = 0; i < 60; i++) { var x = -1.2 + 2.4 * rand(), u = -0.6 + 1.2 * rand(); D.push([x, u, truth(x, u) + 0.05 * gauss()]); }
+    for (i = 0; i < 60; i++) { var x = -BND + 2 * BND * rand(), u = -0.6 + 1.2 * rand(); D.push([x, u, truth(x, u) + 0.05 * gauss()]); }
     function ls(S) {   /* least squares x' = a x + b u, no intercept */
       var xx = 0, xu = 0, uu = 0, xy = 0, uy = 0;
       S.forEach(function (d) { xx += d[0] * d[0]; xu += d[0] * d[1]; uu += d[1] * d[1]; xy += d[0] * d[2]; uy += d[1] * d[2]; });
@@ -336,7 +344,7 @@ IE437.widget('plan-pictures', function (host, opts) {
     }
     var models = [];
     for (i = 0; i < 8; i++) { var S = []; for (j = 0; j < 60; j++) S.push(D[Math.floor(rand() * 60)]); models.push(ls(S)); }
-    var meas = [-1.2];
+    var meas = [-BND];
     for (i = 0; i < 6; i++) meas.push(truth(meas[i], 0.4) + 0.05 * gauss());
     var x6 = meas[6], roll = models.map(function (m) { var r = [x6], t; for (t = 0; t < 8; t++) r.push(m[0] * r[t] + m[1] * 0.4); return r; });
     var tru = [x6], t; for (t = 0; t < 8; t++) tru.push(truth(tru[t], 0.4));
@@ -346,13 +354,13 @@ IE437.widget('plan-pictures', function (host, opts) {
   /* fanSim-end */
   function drawFan(k) {
     var W = 760, H = 300, s = svg(W, H), g = layer(s);
-    var sim = fanSim(SEED);
+    var sim = fanSim(SEED), BND = IE437.heater.B;
     var px = 56, pw = 560, py = 20, ph = 236;
     function X(t) { return px + t / 14 * pw; }
     function Y(v) { return py + ph - (v + 1.6) / 6.6 * ph; }
     E('rect', { x: px, y: py, width: pw, height: ph, fill: PANEL, stroke: PANEL2 }, g);
-    E('rect', { x: px, y: Y(1.2), width: pw, height: Y(-1.2) - Y(1.2), fill: GREEN, 'fill-opacity': .08 }, g);
-    tx(g, px + 8, Y(-1.2) - 6, 'the band the data covers', { 'font-size': 10, fill: GREEN });
+    E('rect', { x: px, y: Y(BND), width: pw, height: Y(-BND) - Y(BND), fill: GREEN, 'fill-opacity': .08 }, g);
+    tx(g, px + 8, Y(-BND) - 6, 'the band the data covers', { 'font-size': 10, fill: GREEN });
     E('line', { x1: px, x2: px + pw, y1: Y(0), y2: Y(0), stroke: INK, 'stroke-opacity': .15 }, g);
     E('line', { x1: X(6), x2: X(6), y1: py, y2: py + ph, stroke: INK, 'stroke-opacity': .35, 'stroke-dasharray': '4 3' }, g);
     tx(g, X(6), py + ph + 16, 'now', { 'text-anchor': 'middle', 'font-size': 10.5, fill: INK });

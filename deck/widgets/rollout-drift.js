@@ -1,58 +1,72 @@
 /* ============================================================
    widget: rollout-drift
-   Act 2's claim, watched rather than asserted. A model fitted to
+   Act 1's claim, watched rather than asserted. A model fitted to
    transitions collected in a band around the origin is excellent
    inside that band and hopeless outside it. Rolled out open loop
    it is composed with its OWN output, walks out of the band, and
    the error climbs by orders of magnitude. Re-measuring the state
    each step — which is all MPC does — holds it flat.
 
-   The system is the heater of Lectures 9–11, bent outside the band
-   the base policy explored:
-     x' = x + u − c · sign(x) · max(0, |x| − B)²,   c = 0.35
-   Inside |x| ≤ B it is exactly the heater x' = x + u, so the fitted
-   linear model x' = â x + b̂ u is exact there (â, b̂ = 1.00 ± 0.01);
-   outside, the truth folds back towards the band and the model does
-   not know. The base policy u ~ U(−0.6, 0.6) explored |x| ≤ B.
+   The system is the chapter's shared heater (_heater.js):
+     x' = x + u − c · sign(x) · max(0, |x| − B)²,   B = 1.2,  c = 0.35
+   Inside |x| ≤ B it is exactly the heater x' = x + u, so the linear
+   model x' = â x + b̂ u fitted on 300 transitions from the band (the
+   base policy u ~ U(−0.6, 0.6) at x ~ U(−B, B), measurement noise
+   sd 0.02) is exact there up to noise (â = 1.002, b̂ = 1.001, training
+   residual 0.019); outside, the truth folds back towards the band
+   and the model does not know.
 
+   The plan is the fixed action sequence u_h = A · 0.5 sin(0.8h + 0.4),
+   h = 0 … 13, from x₀ = 0.15; the slider is A, shown as how far the
+   model's own rollout reaches: A = 0.5 → |x| ≈ 0.8 (it never leaves
+   the band), 1.0 → 1.4, 1.5 → 2.1 (default), 2.0 → 2.7, 2.5 → 3.4.
    Everything here is solved, not sketched: the model is a real
    least-squares fit and the rollouts are real compositions.
-   VERIFIED IN NODE (seed 17) over the whole band grid, the same
-   fourteen actions, x₀ = 0.15:
-     band ±0.3  â 1.006 b̂ 1.001  open loop at h=14 8.2e-1  re-planned 6.7e-3  ×122
-     band ±0.5  â 1.004 b̂ 1.001  open loop at h=14 6.0e-1  re-planned 5.2e-3  ×116  (default)
-                                   at h=10 4.6e-1 against 5.3e-4, ×860
-     band ±0.8  â 1.002 b̂ 1.001  open loop at h=14 3.2e-1  re-planned 2.8e-3  ×114
-     band ±1.3  â 1.001 b̂ 1.001  open loop at h=14 2.9e-2  re-planned 1.0e-3  ×29
-     band ±2.0  â 1.001 b̂ 1.001  open loop at h=14 1.2e-2  re-planned 4.4e-4  ×27
-   The true state never exceeds |x| = 1.43, so the picture stays in
-   frame; at ±1.3 and wider the rollout never leaves the band and what
-   remains is the compounding of the fit's own 0.1 % error in â.
-   The re-planned error is the one-step error at the TRUE state, so
-   it is small whenever the truth is inside the band and rises to the
-   bend c(|x| − B)² when the truth is outside; the factor printed in
-   the number row moves with that.
+   VERIFIED IN NODE (seed 17, 2026-11-29, with this file's own 12-sum
+   gauss), open-loop error against re-planned error at the horizon,
+   and their ratio (the ratio is noise-sensitive wherever the
+   re-planned error is at the floor; the decades are not):
+     reach 0.8  h=10  7.1e-3 / 7.6e-4  ×9     h=14  1.1e-2 / 7.0e-4  ×16
+     reach 1.4  h=10  3.2e-2 / 1.3e-3  ×26    h=14  5.7e-2 / 1.1e-3  ×51
+     reach 2.1  h=10  3.6e-1 / 1.3e-3  ×283   h=14  4.9e-1 / 8.9e-4  ×550  (default)
+     reach 2.7  h=10  9.0e-1 / 9.5e-4  ×943   h=14  1.1e+0 / 4.4e-4  ×2443
+     reach 3.4  h=10  1.5e+0 / 5.2e-4  ×2884  h=14  1.7e+0 / 6.6e-5  ×25776
+   One step ahead (h = 1) the two errors coincide at 4e-4 … 9e-4.
+   Inside the band (reach 0.8) both errors sit at the fit's own
+   0.2 % error in â, the open-loop one compounding it linearly (ρ = 1,
+   the next slide's bound); the two decades of the caption need the
+   plan to leave the band. The re-planned error is the one-step error
+   at the TRUE state, so it is at the noise floor whenever the truth
+   is inside the band and rises to the bend c(|x| − B)² while it is
+   outside (at the default it peaks at 1.9e-1 at h = 5, when the truth
+   is at its furthest, and is back at the floor by h = 8); the factor
+   printed in the number row moves with that. The true state never
+   exceeds 2.9, so the picture stays in frame.
    ============================================================ */
+/* shared: _heater */
 IE437.widget('rollout-drift', function (host, opts) {
   var E = IE437.el;
   var INK = '#16181D', BLUE = '#2563EB', GREEN = '#16A34A', AMBER = '#D97706', SLATE = '#64748B';
   var seed = (opts && opts.seed) || 17;
 
-  /* --- the world: the heater, bent back outside the explored band --- */
-  var C = 0.35, NOISE = 0.02, NDATA = 300, USPREAD = 0.6;
-  var COV = [0.3, 0.5, 0.8, 1.3, 2.0];
-  var ci = 1, H = 10, HMAX = 14;
-  function f(x, u) { var ex = Math.max(0, Math.abs(x) - COV[ci]); return x + u - C * (x < 0 ? -1 : 1) * ex * ex; }
+  /* --- the world: the chapter's one heater, linear in the band the base policy explores --- */
+  var f = IE437.heater.step, BAND = IE437.heater.B;
+  var NOISE = 0.02, NDATA = 300, USPREAD = 0.6;
+  var AMPS = [0.5, 1.0, 1.5, 2.0, 2.5];
+  var ai = 2, H = 10, HMAX = 14;
   function gauss(r) { var s = 0; for (var i = 0; i < 12; i++) s += r(); return s - 6; }
 
-  var ACTS = []; for (var h = 0; h < HMAX; h++) ACTS.push(0.5 * Math.sin(0.8 * h + 0.4));
+  var BASE = []; for (var h = 0; h < HMAX; h++) BASE.push(0.5 * Math.sin(0.8 * h + 0.4));
   var X0 = 0.15;
+  function acts() { return BASE.map(function (u) { return AMPS[ai] * u; }); }
+  /* how far the model's own rollout (x' = x + u) reaches under the plan, for the slider's label */
+  function reach(A) { var x = X0, m = Math.abs(x); BASE.forEach(function (u) { x += A * u; m = Math.max(m, Math.abs(x)); }); return m; }
 
   /* least squares for x' ~ a x + b u, plus the training residual */
   function fit(spread) {
     var r = IE437.rng(seed), Sxx = 0, Sxu = 0, Suu = 0, Sxy = 0, Suy = 0, D = [];
     for (var i = 0; i < NDATA; i++) {
-      var x = (r() * 2 - 1) * spread, u = (r() * 2 - 1) * USPREAD, y = f(x, u) + gauss(r) * NOISE;
+      var x = (r() * 2 - 1) * spread, u = (r() * 2 - 1) * USPREAD, y = f(x, u) + gauss(r) * NOISE;   /* every start inside the band */
       Sxx += x * x; Sxu += x * u; Suu += u * u; Sxy += x * y; Suy += u * y;
       D.push([x, u, y]);
     }
@@ -70,7 +84,7 @@ IE437.widget('rollout-drift', function (host, opts) {
   }
 
   function roll(m) {
-    var xt = X0, xo = X0, tr = [X0], mo = [X0], rp = [], eo = [], er = [];
+    var xt = X0, xo = X0, tr = [X0], mo = [X0], rp = [], eo = [], er = [], ACTS = acts();
     for (var h = 0; h < HMAX; h++) {
       var u = ACTS[h];
       var xoN = m.a * xo + m.b * u, xrN = m.a * xt + m.b * u, xtN = f(xt, u);
@@ -112,7 +126,7 @@ IE437.widget('rollout-drift', function (host, opts) {
   }
 
   function draw() {
-    var spread = COV[ci], m = fit(spread), R = roll(m);
+    var spread = BAND, m = fit(spread), R = roll(m);
 
     /* ---------- 1 · the one-step map ---------- */
     var xd = [-2.4, 2.4], yd = [-2.4, 2.4];
@@ -139,8 +153,9 @@ IE437.widget('rollout-drift', function (host, opts) {
     });
     legend(s1, [['truth', BLUE], ['model', AMBER, '5 3']], 36, 22);
 
-    /* ---------- 2 · the rollout ---------- */
-    var yd2 = [-0.5, 2.1];
+    /* ---------- 2 · the rollout: the frame grows with the plan's reach ---------- */
+    var top = 0; R.mo.slice(0, H + 1).concat(R.tr.slice(0, H + 1)).forEach(function (v) { top = Math.max(top, v); });
+    var yd2 = [-0.5, Math.max(2.1, Math.ceil((top + 0.25) * 2) / 2)];
     var trS = [], moS = [], escape = null;
     for (var h = 0; h <= H; h++) trS.push([h, R.tr[h]]);
     for (var h2 = 0; h2 <= H; h2++) {
@@ -154,7 +169,7 @@ IE437.widget('rollout-drift', function (host, opts) {
     var p2 = IE437.plot(s2, {
       w: W, h: Hh, pad: { l: 30, r: 8, t: 10, b: 26 }, xdom: [0, H], ydom: yd2,
       xticks: (function () { var t = []; for (var k = 0; k <= H; k += (H > 8 ? 2 : 1)) t.push(k); return t; })(),
-      yticks: [0, 1, 2], xlabel: 'planning step h',
+      yticks: (function () { var t = []; for (var k = 0; k <= yd2[1]; k++) t.push(k); return t; })(), xlabel: 'planning step h',
       series: [{ pts: trS, color: BLUE, w: 2.2, dots: true },
                { pts: moS, color: AMBER, w: 2, dash: '5 3' }]
     });
@@ -198,8 +213,8 @@ IE437.widget('rollout-drift', function (host, opts) {
   }
 
   var dcv = IE437.slider(host.querySelector('[data-scv]'), {
-    label: 'data band', min: 0, max: COV.length - 1, step: 1, value: ci, width: 90,
-    fmt: function (i) { return '±' + COV[i].toFixed(1); }, on: function (i) { ci = i; draw(); }
+    label: 'the plan reaches', min: 0, max: AMPS.length - 1, step: 1, value: ai, width: 90,
+    fmt: function (i) { return '|x| ≈ ' + reach(AMPS[i]).toFixed(1); }, on: function (i) { ai = i; draw(); }
   });
   var dhh = IE437.slider(host.querySelector('[data-shh]'), {
     label: 'horizon', min: 4, max: HMAX, step: 2, value: H, width: 90,
@@ -207,5 +222,5 @@ IE437.widget('rollout-drift', function (host, opts) {
   });
 
   draw();
-  return { finish: function () { ci = 1; H = 14; dcv.set(ci, false); dhh.set(H, false); draw(); } };
+  return { finish: function () { ai = 2; H = 14; dcv.set(ai, false); dhh.set(H, false); draw(); } };
 });

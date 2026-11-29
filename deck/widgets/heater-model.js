@@ -3,7 +3,10 @@
 
    The heater of Lectures 9 and 10 with the model taken away:
 
-     truth   x_{t+1} = x_t + u_t + N(0, 0.15²),   cost x² + u²
+     truth   the chapter's shared heater (_heater.js), x' = x + u inside
+             the band |x| ≤ 1.2 and pulled back toward the origin by
+             0.35·(|x| − 1.2)² outside it, plus measurement noise
+             N(0, 0.15²);  cost x² + u²
      model   x' = â x + b̂ u,  fitted by least squares on transitions
      gain    the scalar discrete Riccati equation on the FITTED model,
              P = 1 + â²P − (â b̂ P)²/(1 + b̂² P),   k̂ = â b̂ P/(1 + b̂² P),
@@ -11,7 +14,9 @@
 
    mode: "fit"  (Version 1 — system identification)
      A random base policy u ~ U(−1, 1) excites the true heater from
-     x₀ = 0 (the state is reset to 0 when |x| > 2.5). Slider: the number
+     x₀ = 0 and is reset to 0 as soon as |x| leaves the band (|x| > 1.2),
+     so every transition STARTS inside the band, where the truth is
+     exactly x' = x + u, and the fit's only error is noise. Slider: the number
      of transitions N (4 … 200, default 12) — always the first N of ONE
      seeded stream, so the curve on the right is the slider's own path.
      Left: the transitions as points, x + u across, x′ up, so the truth
@@ -20,15 +25,19 @@
      so it has no single line in this view; the crosses collapse onto the
      diagonal as the fit tightens). Right: k̂(N) on a log axis of N with
      the true 0.618 dashed.
-     VERIFIED IN NODE (seed 17, the default):
+     VERIFIED IN NODE (seed 17, the default; re-derived 2026-11-29 on the
+     shared heater with the reset at the band's edge):
        N = 4    â = 1.01  b̂ = 0.87  k̂ = 0.667
-       N = 12   â = 1.00  b̂ = 0.94  k̂ = 0.639
-       N = 50   â = 0.98  b̂ = 1.03  k̂ = 0.591
-       N = 200  â = 1.00  b̂ = 1.00  k̂ = 0.617
-       over N = 4 … 8 the gain wanders up to 0.128 from 0.618 (it reaches
-       0.746 at N = 6); over N = 100 … 200 it stays within 0.008.
-       Other seeds wander ±0.04 to ±0.39 at N = 4 … 8 and sit within
-       0.01 to 0.03 by N = 100.
+       N = 12   â = 1.03  b̂ = 0.94  k̂ = 0.663
+       N = 50   â = 0.96  b̂ = 1.02  k̂ = 0.579
+       N = 200  â = 1.00  b̂ = 1.00  k̂ = 0.618
+       over N = 4 … 8 the gain wanders up to 0.129 from 0.618 (it reaches
+       0.748 at N = 6); over N = 100 … 200 it stays within 0.022.
+       Other seeds wander ±0.07 to ±0.13 at N = 4 … 8 and sit within
+       0.01 to 0.07 by N = 100. (With the old reset at |x| > 2.5 the data
+       would reach into the bend and the fit would settle at â ≈ 0.93,
+       k̂ ≈ 0.56: the base policy has to stay where the heater is linear
+       for the caption's 0.618 to hold.)
 
    mode: "backprop"  (Route 1 — differentiate the rollout into the policy)
      The fitted model is frozen at (â, b̂) = (1.02, 0.95). Under u_t = −k x_t
@@ -62,6 +71,7 @@
      grows like ρ^{2T}; and even inside, the bowl is flat near k* and
      steep towards both walls, so one step size does not fit all k.
    ============================================================ */
+/* shared: _heater */
 IE437.widget('heater-model', function (host, opts) {
   var E = IE437.el, M = IE437.math;
   var INK = '#16181D', BLUE = '#2563EB', GREEN = '#16A34A', RED = '#D64545', AMBER = '#D97706', SLATE = '#64748B';
@@ -99,13 +109,13 @@ IE437.widget('heater-model', function (host, opts) {
   /* =============================== fit =============================== */
   if (mode === 'fit') {
     var NS = [4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200], ni = 6, NMAX = 200;
-    var NOISE = 0.15, BAND = 2.5;
+    var NOISE = 0.15, BAND = IE437.heater.B;          /* reset at the band's edge: the base policy explores where the heater is linear */
     /* one seeded stream; the slider only chooses how much of it to use */
     var D = (function () {
       var rand = IE437.rng(SEED), x = 0, out = [], i, u, x2;
       var gauss = function () { var a = rand(); if (a < 1e-12) a = 1e-12; var b = rand(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); };
       for (i = 0; i < NMAX; i++) {
-        u = rand() * 2 - 1; x2 = x + u + NOISE * gauss();
+        u = rand() * 2 - 1; x2 = IE437.heater.step(x, u) + NOISE * gauss();
         out.push([x, u, x2]); x = Math.abs(x2) > BAND ? 0 : x2;
       }
       return out;
@@ -155,7 +165,9 @@ IE437.widget('heater-model', function (host, opts) {
       }
       M(s1, (m1.X(0) + m1.X(L)) / 2, H - 4, 'x + u', { 'font-size': 12, 'text-anchor': 'middle', fill: SLATE });
       M(s1, 12, m1.Y(0) + 4, "x'", { 'font-size': 12, 'text-anchor': 'middle', fill: SLATE });
-      E('text', { x: m1.X(L) - 4, y: m1.Y(L) + 12, 'font-size': 9, fill: SLATE, 'text-anchor': 'end', 'font-family': MONO, text: 'truth: x′ = x + u, the diagonal' }, s1);
+      /* bottom right, the one corner the diagonal and the data never reach */
+      E('text', { x: m1.X(L) - 4, y: m1.Y(-L) - 16, 'font-size': 9, fill: SLATE, 'text-anchor': 'end', 'font-family': MONO, text: 'truth inside the band: x′ = x + u,' }, s1);
+      E('text', { x: m1.X(L) - 4, y: m1.Y(-L) - 4, 'font-size': 9, fill: SLATE, 'text-anchor': 'end', 'font-family': MONO, text: 'the diagonal' }, s1);
       legend(s1, [['transition (x + u, x′)', BLUE, '', 'dot'], ['model: â x + b̂ u', AMBER, '', 'cross']], 48, 24);
 
       /* ---- right: k̂ against N, log axis ---- */

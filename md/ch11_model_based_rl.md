@@ -149,12 +149,15 @@ Each step is forced by the failure of the one before it, and every failure is wa
 The heater of Lectures 9 and 10 runs through all three acts, with its model now ==unknown==.
 $x_{t+1}=x_t+u_t$, cost $x^2+u^2$, Riccati gain $0.618$.
 Every demo fits the heater's model from transitions and is read against that gain.
-Today's heater is Lecture 9's only near the origin, where its data will be collected.
-Further out the true heater bends; each demo draws its own bend, and nothing in the data tells the fitted model so.
+Today's heater is Lecture 9's only inside a band around the origin, where its data will be collected.
+Past the band's edge it is pulled back toward the origin by the square of the distance past the edge.
+$x_{t+1}=x_t+u_t-c\,\mathrm{sign}(x_t)\max(0,|x_t|-B)^2$ is every demo's heater today.
+Nothing in the band's data tells the fitted model about the bend.
 :::
 :::
 
 ::: note
+The heater's bend, stated once and used everywhere: B = 1.2 and c = 0.35, so x′ = x + u − 0.35·sign(x)·max(0, |x| − 1.2)². Inside the band it is exactly Lecture 9's heater; at u = 0 the next state is 1.78 from x = 2, 1.90 from 2.8 and 1.87 from 3, the map topping out near 1.91 at x ≈ 2.6, so the heater saturates. The function lives in deck/widgets/_heater.js and every heater widget of this chapter loads it (system identification, the cluster, the rollout, the fan, Dyna, the task fit); the plan-twice picture is Lecture 9's widget handed the number this heater gives. Measurement noise is not part of the truth and each demo states its own in its header: sd 0.15 for identification, 0.02 for the rollout, 0.05 for the fan, 0.08 for the cluster, 0.1 for the task fit, none for Dyna.
 The acts fall where the problem changes and none is announced in advance: the plan goes where the data is not, then cannot correct itself, then compounds the model's error, then trusts the model's mean (Act 1, Versions 1 to 3+); a search at every step is a search at deployment, so a policy is wanted, and each of the three ways to one fails differently (Act 2); every version and every way fitted the model on a loss that knows nothing of the task (Act 3). Each act's last slide names the problem it leaves. Derivations are in the body, one line per press, right after the idea they support.
 :::
 
@@ -204,7 +207,7 @@ Fit a predefined structure with a few free parameters and the detour of Lecture 
 :::
 
 ::: note
-Source pp. 19–21. System identification excites the system, measures the response and fits a predefined model; "particularly effective if we can hand-engineer a dynamics representation using our knowledge of physics, and fit just a few parameters", Newton's law fitted once describes any rigid body. Linear sysID estimates A and B in ẋ = Ax + Bu, "once the linear system is identified, control theory can be used to control the system" (p. 21, the quotation on the slide). The rest of p. 21, model reduction and DMD, piecewise-linear models, Koopman operators, deep and GP models, is a list of structures to fit, from the most constrained to the least; the less constrained the structure, the more the next slide bites. The widget's numbers are in its header: the gain at N = 4, 12, 50 and 200 transitions for the seed.
+Source pp. 19–21. System identification excites the system, measures the response and fits a predefined model; "particularly effective if we can hand-engineer a dynamics representation using our knowledge of physics, and fit just a few parameters", Newton's law fitted once describes any rigid body. Linear sysID estimates A and B in ẋ = Ax + Bu, "once the linear system is identified, control theory can be used to control the system" (p. 21, the quotation on the slide). The rest of p. 21, model reduction and DMD, piecewise-linear models, Koopman operators, deep and GP models, is a list of structures to fit, from the most constrained to the least; the less constrained the structure, the more the next slide bites. The base policy is reset to the origin whenever it leaves the band, so every transition starts where the heater is linear; that is what makes the fitted model's limit the true 0.618, and the widget's header says what happens without it. The widget's numbers are in its header: the gain at N = 4, 12, 50 and 200 transitions for the seed.
 :::
 
 ### No — the plan goes where the data is not
@@ -292,9 +295,9 @@ Source p. 26: the box with its two loop arrows, the blue inner one back to step 
 :::
 
 ### Plan twice — first from a prediction, then from a measurement
-::: widget heater-pictures {"mode":"feedback"}
-The fitted model says $x'=x+u$; from $x_0=2$ a two-step plan applies $u_0=-1$, predicts $x_1=1$ and holds $u_1=-0.5$ ready; the real heater, which the line mis-states at $x=2$, lands at $1.5$.
-Reusing the plan's second action ignores the measurement; ==re-planning from $1.5$ with one stage left, Lecture 9's $u=-x/2$, reads $u_1=-0.75$ and lands closer.==
+::: widget heater-pictures {"mode":"feedback","x0":3,"measured":0.366}
+The fitted model says $x'=x+u$; from $x_0=3$ a two-step plan applies $u_0=-1.5$, predicts $x_1=1.5$ and holds $u_1=-0.75$ ready; the real heater, already bending at $x=3$, lands at $0.37$.
+Reusing the plan's second action overshoots past zero; ==re-planning from $0.37$ with one stage left, Lecture 9's $u=-x/2$, reads $u_1=-0.18$ and lands closer at a tenth of the cost.==
 :::
 
 ::: reveal
@@ -305,7 +308,7 @@ Re-planning corrects the starting state of the next plan; it does not correct th
 :::
 
 ::: note
-Ask for the prediction before pressing: should the next plan start from the predicted 1 or the measured 1.5? From 1.5 the one-step rule gives u = −x/2 = −0.75; the stale continuation was −0.5 and would have landed at +1.0 instead of +0.75. This is Lecture 9's own feedback picture, re-read: there the deviation was a disturbance, here it is the fitted model's error, and MPC treats both the same way, by measuring. The old two-action temperature thread of this chapter is gone; the heater's gain demos carry the thread instead, as in Lecture 10.
+Ask for the prediction before pressing: should the next plan start from the predicted 1.5 or the measured 0.37? The measured value is the shared heater's own number, 3 − 1.5 − 0.35·(3 − 1.2)² = 0.366. From it the one-step rule gives u = −x/2 = −0.18 and lands at +0.18, a last-stage cost x₂² + u₁² of 0.067; the stale continuation −0.75 lands at −0.38, cost 0.71. This is Lecture 9's own feedback picture re-read with this chapter's numbers: there the deviation was a disturbance pushing the error up, here it is the bend the fitted line does not know, pulling the state back, and MPC treats both the same way, by measuring. The old two-action temperature thread of this chapter is gone; the heater's gain demos carry the thread instead, as in Lecture 10.
 :::
 
 ### What "plan through the model" computes
@@ -361,7 +364,7 @@ Right, on a log axis: the open-loop error climbs by two decades; ==re-measuring 
 :::
 
 ::: note
-The widget's own verification is in its header: at the default band the open-loop error at the horizon is about a hundred times the re-planned one, a factor the caption does not quote so that the lecturer reads it off the screen. The re-planned error is the one-step error at the true state: at the noise floor while the truth is inside the band, the size of the bend while it is outside, and back down as soon as it returns; it never compounds. The data-band slider widens the band the base policy explored; a wider band postpones the drift and never removes it. This is the mechanism behind p. 26's "can use shorter horizons": the model is trustworthy for a few compositions and not for many.
+The widget's own verification is in its header: at the default reach, a plan that sends the model's rollout to |x| ≈ 2.1, the open-loop error at the horizon is more than a hundred times the re-planned one, a factor the caption does not quote so that the lecturer reads it off the screen. The re-planned error is the one-step error at the true state: at the noise floor while the truth is inside the band, the size of the bend while it is outside, and back down as soon as it returns; it never compounds. The slider sets how far the plan goes: a plan that stays inside the band leaves both errors at the fit's floor, the open-loop one compounding the fit's 0.2 % error in â linearly, as the next slide's ρ = 1 case says; the further past the band's edge the plan goes, the more decades the open-loop error climbs. This is the mechanism behind p. 26's "can use shorter horizons": the model is trustworthy for a few compositions and not for many.
 :::
 
 ### Why the error grows — count the propagation
@@ -1296,7 +1299,7 @@ Widen the spread of states the task starts from, the slider, so that it leaves t
 :::
 
 ::: note
-Source pp. 135–136: the two imitation losses (trajectory matching for LQR, action matching for pendulum and cartpole), Figure 3 where the model loss turns around and rises while the imitation loss keeps falling, Figure 4's pendulum results (the differentiable-MPC variants at 10⁻⁷ to 10⁻⁸ against nn at 10⁻¹ and sysid at 10⁻⁴), and Figure 5, the non-realisable pendulum: the vanilla SysID baseline settles at a SysID loss of about 0.0020 and an imitation loss of about 0.19; the task-loss method settles higher on SysID, about 0.0025, and lower on imitation, about 0.12. "Expert dynamics is outside of the real dynamics; proposed method shows less imitation loss than MBRL." The widget reproduces the shape from first principles on the heater; its header gives the factors at the default setting.
+Source pp. 135–136: the two imitation losses (trajectory matching for LQR, action matching for pendulum and cartpole), Figure 3 where the model loss turns around and rises while the imitation loss keeps falling, Figure 4's pendulum results (the differentiable-MPC variants at 10⁻⁷ to 10⁻⁸ against nn at 10⁻¹ and sysid at 10⁻⁴), and Figure 5, the non-realisable pendulum: the vanilla SysID baseline settles at a SysID loss of about 0.0020 and an imitation loss of about 0.19; the task-loss method settles higher on SysID, about 0.0025, and lower on imitation, about 0.12. "Expert dynamics is outside of the real dynamics; proposed method shows less imitation loss than MBRL." The widget reproduces the shape from first principles on the shared heater: the data is the band, where the fit to predict is exact and its loss is the noise floor; the expert, the one-step planner on the truth, pulls less hard past the band because the heater already pulls back; the task-fitted model lowers a below 1, pretending the heater decays by itself, wrong in the band and right in spirit outside it. The header gives the factors at every slider setting.
 :::
 
 ### A model built to be planned in — convexity, learned
