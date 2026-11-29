@@ -44,9 +44,9 @@ grading:
   - name: Final project
     weight: 40
     body: >
-      One industrial problem, carried from business context to a deployed prototype.
-      The course's largest piece of work and the only one that leaves the classroom —
-      it is set out in full below.
+      Choose a recurring decision in industry or everyday life, then model, solve and
+      verify it. Deploy an OCP server and a web app for two customers. Read the
+      [final project brief](final-project/) for the deadline, submission form and criteria.
   - name: Midterm examination
     weight: 30
     body: >
@@ -79,14 +79,11 @@ grading:
 # ------------------------------------------------------------
 project:
   heading: The final project
-  tagline: One industrial problem, carried the whole way
+  tagline: One optimisation service for two customers
   lede: >
-    Industrial problems do not arrive as objective functions, and a verified answer
-    that never reaches anyone has changed nothing. The project asks you to carry a
-    single real problem across the whole distance — find it, formulate it, solve it
-    with the methods of this course, and wrap the solution in something a person
-    could actually operate. ==The scope is a working application prototype==, not a
-    notebook and not a report.
+    Choose a decision someone makes in industry or everyday life. Your team and
+    your users may create synthetic inputs that match the objectives and constraints.
+    Build an algorithm, check the decisions it returns and let two customers use it.
   stages:
     - n: "01"
       name: Business context
@@ -112,19 +109,19 @@ project:
       tone: plum
       q: Does it reach the user?
       body: >
-        Wrap the verified solution so somebody else can run it — an interface, an API, or
-        an **MCP server** an AI agent can call — and deploy it where it can be reached.
-        The prototype has to survive contact with its own operating loop: real inputs,
-        an answer returned, and a next decision that follows from it.
+        Document the algorithm API and package it as an **OCP server** the instructor
+        can call directly from Claude Code. Use an LLM to build an app for two customers.
+        Show how a different objective or constraint changes the result on the same server.
   deliverables:
-    - name: A problem document
-      body: The formulation and the case for it, kept up to date as the problem changes under you — not written the night before.
-    - name: A deployed prototype
-      body: Running where someone other than your team can reach it, with the algorithm behind it and a demonstration of the loop it closes.
-    - name: A decision log
-      body: What you asked the AI, what came back, and what you adopted or rejected — with the reason. **Unverified AI output is not a deliverable.**
+    - name: API Spec
+      body: A readable document or annotated schema that describes the model, inputs, settings, outputs and failures. Submit a file or a link.
+    - name: OCP Server URL
+      body: The team's public HTTPS endpoint ending in `/mcp`, where the instructor will submit a fresh case from Claude Code.
+    - name: Application URL
+      body: One web address where a peer can open both customer workflows, change an input and interpret the result.
   note: >
-    Teams, milestone dates and the final showcase are announced during the term.
+    Due at the end of Monday 21 December 2026 (Tuesday 22 December at 00:00 KST).
+    [View the full project brief and submission form](final-project/).
 ---
 
 The course opens with optimisation and the fundamentals of Bayesian statistics, then spends its
@@ -133,5 +130,5 @@ query the world, and surrogate-based and generative design optimisation when you
 dynamic half turns to decisions that unfold over time: Markov decision processes and dynamic
 programming, then value-based, policy-based, model-based and finally offline reinforcement learning.
 
-The algorithms do not stay on paper. You will implement them, deploy them as APIs, and integrate
-them as AI agents through **MCP servers** — which is what the final project asks you to demonstrate.
+In the final project you will implement an algorithm, package its API in an OCP server,
+and use the same deployed server from an AI agent and a web application.

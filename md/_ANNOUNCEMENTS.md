@@ -6,6 +6,7 @@
 #
 #     ## 2026-09-01 · The title students read
 #     {pin}                <- optional: hold it at the top, never expires
+#     {feature}            <- also show this short notice before the course introduction
 #     The body. Ordinary markdown — **bold**, [links](https://…), lists.
 #
 # Newest first is automatic, so add entries anywhere. Anything posted in
@@ -16,6 +17,14 @@
 # Delete the example below when the first real notice goes up.
 # ============================================================
 ---
+
+## 2026-11-29 · [Final Project](final-project/)
+{pin}
+{feature}
+
+Build one optimisation service for two customers. **Due at the end of Mon 21 Dec (Tue 22 Dec, 00:00 KST).**
+
+[View project brief →](final-project/)
 
 ## 2026-10-19 · Midterm project is out — due Mon 2 Nov, 10:00
 {pin}

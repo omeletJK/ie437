@@ -34,6 +34,18 @@ assert.doesNotMatch(section, /IE437-Midterm-Project\.zip/, 'The midterm is not a
 assert.match(landing, /<nav class="tnav">[\s\S]*?href="#midterm"/, 'The midterm needs a tab');
 assert.doesNotMatch(midterm[0], /instructor|grading-guide|preparation-notes|\/Users\//);
 
+// The first-screen notice and syllabus open the brief; the download is its single source.
+assert.match(landing.match(/<aside class="featured-notice"[\s\S]*?<\/aside>/)?.[0] ?? '', /href="final-project\/"/);
+assert.match(landing.match(/<section[^>]+id="syllabus"[\s\S]*?<\/section>/)?.[0] ?? '', /href="final-project\/"/);
+const briefDir = path.join(root, 'html/final-project');
+const briefName = 'IE437-Final-Project.md';
+assert.deepEqual(fs.readdirSync(briefDir).sort(), [briefName, 'index.html']);
+const briefPage = fs.readFileSync(path.join(briefDir, 'index.html'), 'utf8');
+assert.ok(briefPage.includes(`href="${briefName}" download="${briefName}"`));
+assert.match(briefPage, /<h2>Final submission<\/h2>/);
+assert.deepEqual(fs.readFileSync(path.join(briefDir, briefName)),
+  fs.readFileSync(path.join(root, 'teaching/final-project-ocp/student', briefName)));
+
 const { publishAssignments } = await import('../assignments.mjs');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'ie437-assignments-'));
 const catalog = path.join(temp, 'md/_ASSIGNMENTS.md');

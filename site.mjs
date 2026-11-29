@@ -91,11 +91,12 @@ function announcements() {
     const m = line.match(/^##\s+(\d{4}-\d{2}-\d{2})\s*(?:[·|—-]\s*)?(.*)$/);
     if (m) {
       if (cur) out.push(cur);
-      cur = { date: m[1], title: m[2].trim(), pin: false, lines: [] };
+      cur = { date: m[1], title: m[2].trim(), pin: false, featured: false, lines: [] };
       continue;
     }
     if (!cur) continue;
     if (/^\{pin\}\s*$/.test(line.trim())) { cur.pin = true; continue; }
+    if (line.trim() === '{feature}') { cur.featured = true; continue; }
     cur.lines.push(line);
   }
   if (cur) out.push(cur);
@@ -289,6 +290,27 @@ function projectBlock(p) {
   </div>`;
 }
 
+function writeFinalProject(styles) {
+  const filename = 'IE437-Final-Project.md';
+  const source = path.join(ROOT, 'teaching', 'final-project-ocp', 'student', filename);
+  const markdown = fs.readFileSync(source, 'utf8');
+  const output = path.join(OUT, 'final-project');
+  fs.mkdirSync(output, { recursive: true });
+  fs.writeFileSync(path.join(output, filename), markdown);
+  fs.writeFileSync(path.join(output, 'index.html'), `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final Project · IE437</title>
+${styles}
+</head><body>
+<header class="briefbar"><nav class="briefwrap" aria-label="Project navigation">
+  <a href="../#notices">&larr; IE437 course home</a>
+  <a class="btn ghost" href="${filename}" download="${filename}">Download Markdown</a>
+</nav></header>
+<main class="briefwrap project-brief">${mdBlock(markdown)}</main>
+</body></html>\n`);
+}
+
 function noticeRow(a, i) {
   const tags = (a.pin ? '<span class="tag pin">pinned</span>' : '') +
                (a.fresh && !a.pin ? '<span class="tag new">new</span>' : '');
@@ -331,6 +353,7 @@ export function writeSite() {
   const chs = chapters();
   const byCh = new Map(chs.map(c => [c.ch, c]));
   const news = announcements();
+  const featured = news.find(notice => notice.featured);
   const syl = syllabus();
   const assignments = publishAssignments(ROOT);
   // A midterm project gets its own section and tab; ordinary assignments keep theirs.
@@ -390,13 +413,15 @@ export function writeSite() {
 
   const totalSlides = chs.reduce((s, c) => s + c.slides, 0);
 
+  const styles = `<style>${faceCSS('fonts.css', 'display.css')}</style>
+<style>${fs.readFileSync(path.join(DECK, 'site.css'), 'utf8')}</style>`;
+  writeFinalProject(styles);
   const doc = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(fm.course || 'IE437')} — ${esc(fm.title || '')}</title>
 <meta name="description" content="${esc(fm.thesis || '')}">
-<style>${faceCSS('fonts.css', 'display.css')}</style>
-<style>${fs.readFileSync(path.join(DECK, 'site.css'), 'utf8')}</style>
+${styles}
 </head><body>
 
 <header class="top"><div class="wrap">
@@ -412,6 +437,10 @@ export function writeSite() {
 </div></header>
 
 <main id="top">
+
+${featured ? `<aside class="featured-notice" aria-label="Featured course announcement"><div class="wrap">
+  <p class="featured-title">${mdSpan(featured.title)}</p><div class="featured-copy">${featured.body}</div>
+</div></aside>` : ''}
 
 <section class="hero"><div class="wrap">
   <div>
