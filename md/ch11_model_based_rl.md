@@ -32,27 +32,24 @@ questions:
 {layout: title}
 
 ### The two detours, set aside twice
-::: block Lecture 8, the first idea | the counted model
-*Count how often each transition happened and the model is a table of fractions; then value iteration.*\
-*Errors in the model compound through planning, and a full transition table has far more numbers than the policy we act with.*
-:::
-
-::: reveal
-::: block Lecture 10, the honest detour | system identification
-*To act we only need the controller, and here a whole dynamics model is estimated first and then trusted as if it were true.*
-:::
+::: widget plan-pictures {"mode":"detours"}
+From experience to a policy there is the direct road, and the detour through a model.
+Lecture 8 met the detour as a counted table and Lecture 10 as system identification; ==both set it aside.==
 :::
 
 ::: reveal
 ::: keypoint
 Both lectures set the model aside for the same reason: it is a detour, and a wrong one compounds.
 ==Neither said the detour was worthless; today asks what it is worth.==
-These slides follow this course's original Lecture 11 deck, called "the source" below; its figures are redrawn here.
 :::
 :::
 
+::: small
+These slides follow this course's original Lecture 11 deck, called "the source" below; its figures are redrawn here.
+:::
+
 ::: note
-The first quotation is the verdict of Lecture 8's counting-model slide, which ended "Lecture 11 returns to this branch once the learned model can carry its weight". The second is Lecture 10's opening foil, where least squares on (A, B) followed by the Riccati recursion was called valid and then set aside because the policy, not the model, is what acts. Today the question is turned round: when is the model worth estimating anyway? The answer is on the next slide, and it is a number of days. Source pp. 11–12 restate Lecture 10's objective with p(s_{t+1}|s_t,a_t) in red and ask "what if we know the dynamics; can we utilise this knowledge to optimise the policy?". The two detours are this course's way of asking the same question.
+Lecture 8's counting-model slide: count how often each transition happened and the model is a table of fractions, then value iteration; errors in the model compound through planning, and a full transition table has far more numbers than the policy we act with. It ended "Lecture 11 returns to this branch once the learned model can carry its weight". Lecture 10's opening foil: to act we only need the controller, and there a whole dynamics model is estimated first and then trusted as if it were true; least squares on (A, B) followed by the Riccati recursion was called valid and then set aside because the policy, not the model, is what acts. Press 1 draws the compounding on the way down from the model, press 2 reopens both gates with a question mark. Today the question is turned round: when is the model worth estimating anyway? The answer is on the next slide, and it is a number of days. Source pp. 11–12 restate Lecture 10's objective with p(s_{t+1}|s_t,a_t) in red and ask "what if we know the dynamics; can we utilise this knowledge to optimise the policy?". The two detours are this course's way of asking the same question.
 :::
 
 ### The bill for deleting the model
@@ -201,19 +198,22 @@ Source pp. 19–21. System identification excites the system, measures the respo
 
 ### No — the plan goes where the data is not
 ::: widget plan-pictures {"mode":"cluster"}
-The true next-state map in red, the data in green where the base policy went, the fitted line in blue.
-Inside the cluster the line is excellent; ==a plan started outside the band, where the data is not, walks along the line, where the truth has left it.==
 :::
+
+$$\begin{aligned}
+\pi_0&:\ \text{the policy that collected the data} &\quad \pi_f&:\ \text{the policy the plan amounts to}\\
+p_\pi(s)&:\ \text{the distribution of the state when } \pi \text{ drives the system}
+\end{aligned}$$
 
 ::: reveal
 ::: keypoint
-Fitted under $\pi_0$, evaluated under the plan $\pi_f$: $p_{\pi_f}(s_t)\neq p_{\pi_0}(s_t)$, where $p_\pi(s_t)$ is where $\pi$ puts the system at step $t$.
-==The optimum found is optimum in the model's perspective==; worse with a freer model class, and here even a line is wrong past the band.
+The model is fitted on $p_{\pi_0}$ and scored on $p_{\pi_f}$, and those are different places.
+==The optimum found is optimum in the model's perspective==, and a freer model class makes the gap worse.
 :::
 :::
 
 ::: note
-Source p. 16 ("works for only exceptionally simple cases, only when the constructed model generalised well over the entire state space; the effect of distributional shift makes the naive approach unsuccessful in many cases") and p. 23, the same Version 1 box answered: p_{π_f}(s_t) ≠ p_{π_0}(s_t), "the determined optimum action is only optimum in the trained model's perspective", "distribution mismatch becomes exacerbated as we use more expressive model classes". This is Lecture 5's optimiser-as-adversary with time added: the planner prefers the actions whose predicted outcomes are optimistic, and those lie where the model has no data to be right. The widget's heater bends outside the band where the base policy explored; the fitted line does not know that.
+Source p. 16 ("works for only exceptionally simple cases, only when the constructed model generalised well over the entire state space; the effect of distributional shift makes the naive approach unsuccessful in many cases") and p. 23, the same Version 1 box answered: p_{π_f}(s_t) ≠ p_{π_0}(s_t), "the determined optimum action is only optimum in the trained model's perspective", "distribution mismatch becomes exacerbated as we use more expressive model classes". Say the notation slowly: p_π(s_t) is the distribution of the state at step t when π has driven the system from the start, the same object Lecture 10's policy gradient integrated over; here the subscript is the policy that generated the data (π_0, the base policy, random or a previous controller) against the policy the planner's actions amount to (π_f). This is Lecture 5's optimiser-as-adversary with time added: the planner prefers the actions whose predicted outcomes are optimistic, and those lie where the model has no data to be right. The widget's heater bends outside the band where the base policy explored; the fitted line does not know that. Here even a line is wrong past the band; a neural network would be wrong sooner and more confidently, which is the source's "exacerbated with more expressive model classes".
 :::
 
 ### Version 2 — collect where the plan goes

@@ -26,7 +26,9 @@
                      band. Step 1 a plan of four green arrows walking along
                      the blue line out of the band to the right, "the plan
                      goes where the data is not"; step 2 the red gap at
-                     x = 2.8 named p_{π_f}(s) ≠ p_{π_0}(s). Checked in node
+                     x = 2.8 named p_{π_f}(s) ≠ p_{π_0}(s), with p_{π_0}(s)
+                     written under the band and p_{π_f}(s) under the arrows,
+                     so the notation is read off the picture. Checked in node
                      (2026-11-29, seed 8): fit 0.993 x − 0.021; at x = 2.8
                      the line says 2.76, the truth 1.90, a gap of 0.86.
                      Stepped (2).  720 × 300.
@@ -78,6 +80,20 @@
                      Agent in a grey panel with a Model beneath it, a dashed
                      two-way arrow between them and ≈ between the Model and
                      the Environment. Stepped (1).  700 × 220.
+   mode "detours"    the opening picture (not in the source): experience on
+                     the left, the policy on the right, the direct road
+                     between them in blue, and the detour over the top
+                     through a model box. Two signboards on the detour,
+                     Lecture 8's counted model on the way up and Lecture 10's
+                     system identification on the way down, each leg closed
+                     by a red cross, "set aside". Step 1 a red fan from the
+                     model to the policy, "a wrong model compounds"; step 2
+                     the crosses become green question marks and the detour
+                     lights green, "today: what is the detour worth?".
+                     Stepped (2).  720 × 250.
+   opts.scale        draws any mode's figure that many times larger on the
+                     slide (the viewBox scales the text with it); 1.3 on the
+                     cluster slide at first; its labels were then enlarged inside the canvas instead (t2) to leave the slide room for the definitions.
    ============================================================ */
 /* shared: _heater */
 IE437.widget('plan-pictures', function (host, opts) {
@@ -92,7 +108,9 @@ IE437.widget('plan-pictures', function (host, opts) {
   host.innerHTML = '<div class="wbody" style="align-items:center;justify-content:center;padding:10px 12px 6px"><div data-c></div></div>';
   var mount = host.querySelector('[data-c]');
 
+  var SCALE = +opts.scale || 1;   /* draws the figure larger on a slide that has the room; the viewBox keeps the text in proportion */
   function svg(w, h) { var s = IE437.svg(w, h); mount.appendChild(s); var d = E('defs', {}, s);
+    if (SCALE !== 1) { s.style.width = Math.round(w * SCALE) + 'px'; s.style.height = Math.round(h * SCALE) + 'px'; }
     [['k', INK], ['b', BLUE], ['g', GREEN], ['r', RED], ['s', SLATE], ['a', AMBER]].forEach(function (c) {
       var m = E('marker', { id: uid + c[0], viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, d);
       E('path', { d: 'M0 0L10 5L0 10Z', fill: c[1] }, m); });
@@ -196,6 +214,8 @@ IE437.widget('plan-pictures', function (host, opts) {
   function drawCluster(k) {
     var W = 720, H = 300, s = svg(W, H), g = layer(s);
     var px = 70, pw = 560, py = 20, ph = 236;
+    /* this figure is read from the back of the room: every label a fifth larger than the other modes' */
+    function t2(gp, x, y, str, at) { var m = {}; for (var q in at || {}) m[q] = at[q]; m['font-size'] = Math.round((parseFloat(m['font-size']) || 12) * 1.2 * 10) / 10; return tx(gp, x, y, str, m); }
     function X(x) { return px + (x + 3) / 6 * pw; }
     function Y(v) { return py + ph - (v + 3) / 6 * ph; }
     var BND = IE437.heater.B;                         /* the one heater of the chapter, at u = 0 */
@@ -208,12 +228,13 @@ IE437.widget('plan-pictures', function (host, opts) {
     function fit(x) { return a * x + b; }
     E('rect', { x: px, y: py, width: pw, height: ph, fill: PANEL, stroke: PANEL2 }, g);
     E('rect', { x: X(-BND), y: py, width: X(BND) - X(-BND), height: ph, fill: GREEN, 'fill-opacity': .08 }, g);
-    tx(g, X(0), py + ph - 8, 'the band the data covers', { 'text-anchor': 'middle', 'font-size': 10, fill: GREEN });
+    t2(g, X(0), py + ph - 8, 'the band the data covers', { 'text-anchor': 'middle', 'font-size': 10, fill: GREEN });
+    if (k >= 2) t2(g, X(0), py + ph - 24, 'p_{π_0}(s)', { 'text-anchor': 'middle', 'font-size': 11.5, fill: GREEN });   /* the symbol over its words: where the base policy drove */
     E('line', { x1: px, x2: px + pw, y1: Y(0), y2: Y(0), stroke: INK, 'stroke-opacity': .15 }, g);
     E('line', { x1: X(0), x2: X(0), y1: py, y2: py + ph, stroke: INK, 'stroke-opacity': .15 }, g);
-    tx(g, px + pw - 4, py + ph + 16, 'x', { 'text-anchor': 'end', 'font-size': 12 });
-    tx(g, X(0) + 6, py + 14, "x'", { 'font-size': 12 });
-    tx(g, px + pw / 2, py + ph + 16, 'the state now, the input held at 0', { 'text-anchor': 'middle', 'font-size': 10, fill: SLATE });
+    t2(g, px + pw - 4, py + ph + 16, 'x', { 'text-anchor': 'end', 'font-size': 12 });
+    t2(g, X(0) + 6, py + 14, "x'", { 'font-size': 12 });
+    t2(g, px + pw / 2, py + ph + 16, 'the state now, the input held at 0', { 'text-anchor': 'middle', 'font-size': 10, fill: SLATE });
     /* the truth and the fit */
     var tp = [], fp = [], xx;
     for (xx = -3; xx <= 3.0001; xx += 0.05) tp.push([X(xx), Y(truth(xx))]);
@@ -221,8 +242,8 @@ IE437.widget('plan-pictures', function (host, opts) {
     for (xx = -3; xx <= 3.0001; xx += 0.5) fp.push([X(xx), Y(Math.max(-3, Math.min(3, fit(xx))))]);
     path(g, fp, { stroke: BLUE, 'stroke-width': 2.2 });
     pts.forEach(function (p) { E('circle', { cx: X(p[0]), cy: Y(p[1]), r: 3, fill: GREEN, stroke: '#fff', 'stroke-width': .8 }, g); });
-    tx(g, X(-2.9) + 4, Y(truth(-2.9)) - 10, 'the true next state', { 'font-size': 10.5, fill: RED });
-    tx(g, X(2.45) - 8, Y(fit(2.45)) - 10, 'the fitted model', { 'text-anchor': 'end', 'font-size': 10.5, fill: BLUE });
+    t2(g, X(-2.9) + 4, Y(truth(-2.9)) - 10, 'the true next state', { 'font-size': 10.5, fill: RED });
+    t2(g, X(2.45) - 8, Y(fit(2.45)) - 10, 'the fitted model', { 'text-anchor': 'end', 'font-size': 10.5, fill: BLUE });
     if (k >= 1) {
       var g1 = layer(s), walk = [1.2, 1.6, 2.0, 2.4, 2.8], j;
       for (j = 0; j < walk.length - 1; j++) {
@@ -231,15 +252,16 @@ IE437.widget('plan-pictures', function (host, opts) {
         arrow(g1, x1 + 5 * ux, y1 + 5 * uy, x2 - 3 * ux, y2 - 3 * uy, GREEN, { 'stroke-width': 2.6 });
       }
       walk.forEach(function (w) { E('circle', { cx: X(w), cy: Y(fit(w)), r: 3.6, fill: '#fff', stroke: GREEN, 'stroke-width': 1.8 }, g1); });
-      tx(g1, X(2.95), Y(0.55), 'the plan goes where the data is not', { 'text-anchor': 'end', 'font-size': 11, fill: GREEN, 'font-weight': 600 });
+      t2(g1, X(2.95), Y(0.1), 'the plan goes where the data is not', { 'text-anchor': 'end', 'font-size': 11, fill: GREEN, 'font-weight': 600 });
     }
     if (k >= 2) {
       var g2 = layer(s), gx = X(2.8), ya = Y(fit(2.8)), yb = Y(truth(2.8));
       E('line', { x1: gx, x2: gx, y1: ya + 5, y2: yb - 3, stroke: RED, 'stroke-width': 1.6, 'stroke-dasharray': '3 3' }, g2);
       E('line', { x1: gx - 5, x2: gx + 5, y1: yb - 3, y2: yb - 3, stroke: RED, 'stroke-width': 1.6 }, g2);
       E('circle', { cx: gx, cy: yb, r: 3.2, fill: RED }, g2);
-      tx(g2, X(2.95), Y(-0.7), 'p_{π_f}(s) ≠ p_{π_0}(s)', { 'text-anchor': 'end', 'font-size': 11.5, fill: RED });
-      tx(g2, X(2.95), Y(-1.25), 'the plan is scored where the model was never checked', { 'text-anchor': 'end', 'font-size': 10, fill: RED });
+      t2(g2, X(2.95), Y(-0.35), 'p_{π_f}(s)', { 'text-anchor': 'end', 'font-size': 11.5, fill: GREEN });   /* the symbol under its words: where the plan goes */
+      t2(g2, X(2.95), Y(-0.85), 'p_{π_f}(s) ≠ p_{π_0}(s)', { 'text-anchor': 'end', 'font-size': 11.5, fill: RED });
+      t2(g2, X(2.95), Y(-1.35), 'the plan is scored where the model was never checked', { 'text-anchor': 'end', 'font-size': 10, fill: RED });
     }
   }
 
@@ -442,8 +464,54 @@ IE437.widget('plan-pictures', function (host, opts) {
     }
   }
 
-  var DRAW = { bill: drawBill, cluster: drawCluster, lane: drawLane, staircase: drawStair, fan: drawFan, loops: drawLoops };
-  var STEPS = { bill: 2, cluster: 2, lane: 1, staircase: 5, fan: 2, loops: 1 };
+  /* ============================================================ detours ============================================================ */
+  function drawDetours(k) {
+    var W = 720, H = 250, s = svg(W, H), g = layer(s);
+    var road = k >= 2 ? GREEN : SLATE;
+    function box(gp, x, y, w, h, name, sub) {
+      E('rect', { x: x, y: y, width: w, height: h, rx: 6, fill: '#fff', stroke: INK, 'stroke-width': 1.4 }, gp);
+      tx(gp, x + w / 2, y + (sub ? h / 2 - 1 : h / 2 + 4.5), name, { 'text-anchor': 'middle', 'font-size': 12.5, fill: INK, 'font-weight': 600 });
+      if (sub) tx(gp, x + w / 2, y + h / 2 + 13, sub, { 'text-anchor': 'middle', 'font-size': 10, fill: SLATE });
+    }
+    /* a signboard for one lecture: the lecture, the name the model had there, the reason it was set aside */
+    function board(gp, x, y, lec, name, why) {
+      E('rect', { x: x, y: y, width: 190, height: 56, rx: 4, fill: PANEL, stroke: PANEL2 }, gp);
+      tx(gp, x + 10, y + 16, lec, { 'font-size': 9.5, fill: SLATE, 'letter-spacing': '.1em' });
+      tx(gp, x + 10, y + 33, name, { 'font-size': 12, fill: INK, 'font-weight': 600 });
+      tx(gp, x + 10, y + 48, why, { 'font-size': 10, fill: SLATE });
+    }
+    /* the cross that closes a leg, or the question mark that reopens it */
+    function gate(gp, x, y) {
+      E('circle', { cx: x, cy: y, r: 11, fill: '#fff', stroke: k >= 2 ? GREEN : RED, 'stroke-width': 1.8 }, gp);
+      if (k >= 2) tx(gp, x, y + 5, '?', { 'text-anchor': 'middle', 'font-size': 14, fill: GREEN, 'font-weight': 700 });
+      else { E('line', { x1: x - 5, y1: y - 5, x2: x + 5, y2: y + 5, stroke: RED, 'stroke-width': 2 }, gp);
+             E('line', { x1: x - 5, y1: y + 5, x2: x + 5, y2: y - 5, stroke: RED, 'stroke-width': 2 }, gp); }
+    }
+    /* the two ends and the direct road */
+    box(g, 30, 146, 130, 44, 'experience', 'the data collected');
+    box(g, 560, 146, 130, 44, 'policy', 'what acts');
+    arrow(g, 160, 168, 557, 168, BLUE, { 'stroke-width': 4 });
+    tx(g, 360, 192, 'the direct road, the one Lectures 8 and 10 took', { 'text-anchor': 'middle', 'font-size': 10.5, fill: BLUE, 'font-weight': 600 });
+    /* the detour over the top */
+    box(g, 300, 24, 120, 40, 'model', 'of the dynamics');
+    E('path', { d: 'M160 158 C 225 158, 235 44, 297 44', fill: 'none', stroke: road, 'stroke-width': 2, 'marker-end': mk(road) }, g);
+    E('path', { d: 'M420 44 C 485 44, 495 158, 557 158', fill: 'none', stroke: road, 'stroke-width': 2, 'marker-end': mk(road) }, g);
+    board(g, 26, 18, 'LECTURE 8', 'the counted model', 'its errors compound; too many numbers');
+    board(g, 504, 18, 'LECTURE 10', 'system identification', 'estimated, then trusted as true');
+    if (k >= 1) {
+      var g1 = layer(s), i;
+      for (i = 0; i < 5; i++) {
+        var ye = 110 + i * 22;
+        E('path', { d: 'M420 46 C 480 46, 500 ' + (ye - 20) + ', 548 ' + ye, fill: 'none', stroke: RED, 'stroke-width': 1.1, 'stroke-dasharray': '4 3', opacity: .8 }, g1);
+      }
+      tx(g1, 625, 214, 'a wrong model compounds', { 'text-anchor': 'middle', 'font-size': 10.5, fill: RED, 'font-weight': 600 });
+    }
+    gate(g, 233, 100); gate(g, 487, 100);
+    tx(g, 360, k >= 2 ? 112 : 112, k >= 2 ? 'today: what is the detour worth?' : 'set aside, twice', { 'text-anchor': 'middle', 'font-size': 12, fill: k >= 2 ? GREEN : RED, 'font-weight': 600 });
+  }
+
+  var DRAW = { bill: drawBill, cluster: drawCluster, lane: drawLane, staircase: drawStair, fan: drawFan, loops: drawLoops, detours: drawDetours };
+  var STEPS = { bill: 2, cluster: 2, lane: 1, staircase: 5, fan: 2, loops: 1, detours: 2 };
   var draw = DRAW[MODE] || drawBill, n = STEPS[MODE] == null ? 1 : STEPS[MODE];
   function render(i) { mount.innerHTML = ''; draw(Math.max(0, Math.min(n, i | 0))); }
   render(0);

@@ -687,3 +687,31 @@ Genie and Cosmos stay examples. Density: the three slides at 121, 74 and 143 vis
 deck mean 91 over 81 slides. The web check behind the slides is the one recorded under "Currency
 check" plus the surveys 2605.00080 and 2606.00133.
 
+
+## Slide 2 as a picture (eighth pass, 2026-11-29)
+
+The professor's screenshot of "The two detours, set aside twice": two grey quotation blocks and three
+lines of text, nothing to point at, the fonts too small to read from the back. The slide now carries a
+new `plan-pictures` mode, `detours`: experience on the left, the policy on the right, the direct road
+between them in blue, the detour over the top through a model box, a signboard for each lecture on its
+leg of the detour (Lecture 8's counted model going up, Lecture 10's system identification coming down),
+and a red cross closing each leg. Press 1 fans the compounding error from the model to the policy, press
+2 turns the crosses into green question marks and lights the detour: today asks what the detour is worth.
+The two quotations moved to the presenter note; the caption is two lines; the keypoint is unchanged; the
+line that names "the source" stays as a small line because later slides use the word. Checked in the
+browser at all three presses, no console errors, the wrap detector at 0/0.
+
+Slide 11, "No — the plan goes where the data is not", from the same review: the figure sat small in a
+wide panel and the keypoint used p_{π_f}(s) ≠ p_{π_0}(s) without saying what p_π(s), π_0 and π_f are. The
+professor's second note: a definition hidden inside a sentence is not a definition; display it. The slide
+now has, under the figure, a two-row aligned block that defines π_0 (the policy that collected the data),
+π_f (the policy the plan amounts to) and p_π(s) (the distribution of the state when π drives the system),
+visible from the first press as the figure's legend; the keypoint then says the model is fitted on p_{π_0}
+and scored on p_{π_f}. The cluster figure writes p_{π_0}(s) over "the band the data covers" and p_{π_f}(s)
+under "the plan goes where the data is not" on its last press, so the symbols are read off the picture
+before the red inequality, and its labels are drawn a fifth larger (the mode's `t2` helper) instead of
+scaling the canvas, which would not leave the slide room. `plan-pictures` keeps the `opts.scale` knob for
+other slides. Three things were tried and dropped: a 1.3× canvas with an underbraced formula block
+(overflowed), the definitions as a reveal (the deck shows every fragment before the widget's steps, so
+they would have come before the walk), and a one-row definition line (clipped at the slide's width).
+Checked at every press, no overflow, the KaTeX block within the slide, no console errors, wrap 0/0.
