@@ -584,3 +584,43 @@ chapter one bend and stated it once.
   the moved numbers. A student can now check every heater number in the chapter from one formula.
 - Scratch: `_heater_verify.mjs` at the root re-derives every header number (`node _heater_verify.mjs
   model|cluster|fan|feedback|drift|task|dyna`). Walk and wrap detector clean; nothing committed.
+
+## Currency check (2026-11-29)
+
+The professor asked whether the chapter is current. A web check on 2026-11-29 found the frame
+(V-JEPA 2, Genie 3, Cosmos 3, TD-MPC2, DreamerV3, Diffuser and its successors, MOPO/MOReL)
+still standing, with three additions since June 2026: Genie 4 (released to testers 27 October
+2026), V-JEPA 2.1 (cited by the 2026 robot-learning surveys for zero-shot planning toward image
+goals; no V-JEPA 3 exists), and R2-Dreamer (ICLR 2026), a decoder-free world model on a par with
+DreamerV3 and TD-MPC2 that trains about 1.6 times faster. The first two went into the V-JEPA 2
+slide's card and note, the third into the TD-MPC2 keypoint and note as the year's evidence for
+"the model fitted on value, not on pixels". The 2026 arXiv stream (latent-space planning, "a
+frozen world model plans better with a short horizon") agrees with Act 1's short-rollout thesis
+and changed nothing. Sources are listed in the session, not here.
+
+## The density pass (2026-11-29)
+
+The professor's verdict after the currency check: too many fonts and too much on a slide; keep
+the core workflow. Measured with a scratch script (`_density.mjs`, gitignored: visible words per
+slide with presenter notes and widget text excluded, plus the number of distinct text styles),
+the heaviest slides were the paper-card slides (card + "What breaks / The change" + formula +
+gloss + keypoint, five type styles, up to 279 visible words) and the derivation slides. The cut
+rules, now the standard for a card slide:
+
+- card cells one clause each; the "What breaks / The change" block is gone from the slide and
+  its two sentences open the presenter note; one formula with one red token; no gloss paragraph
+  under the formula (a one-line gloss only where a symbol would otherwise be undefined); a
+  keypoint of two lines.
+- derivation slides: a one- or two-line intro, red step labels of a few words, a two-line
+  keypoint; widget captions of two lines; algorithm boxes with short margin comments and a
+  one-line footer.
+- the learning-route slide lost its "Bring from" block (to the note); MBPO lost its four-step flow
+  (the Dyna-style box two slides earlier is the same loop); the hand-on text is two lines.
+- PLATO's KL weight is written β so that no gloss is needed to tell it from GPS's λ.
+
+Result: the densest slide 279 → 174 visible words (ICNN, with its two-line derivation), card
+slides near 110, the mean 88 words per slide over 78 slides; walk clean, wrap detector at zero.
+Nothing a student needs was deleted: every removed sentence is in the slide's note. Ch 10's card
+slides still carry the "What breaks / The change" block; if the professor wants the same cut
+there, the rules above apply unchanged.
+
