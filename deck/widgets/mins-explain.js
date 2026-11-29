@@ -23,14 +23,15 @@
                       3  w = p / p_D for two bins of the toy: a middling bin
                          (p_D 0.20, p 0.07, w 0.35) and the top bin
                          (p_D 0.02, p 0.15, w 7.6)
-   mode "query"     Q2, which score to ask for. An illustrative curve: the
-                    forward model's prediction for the design generated at
-                    request y is y inside the data (y ≤ 2.85), and
+   mode "query"     Q2, which score to ask for. A round trip: request y ->
+                    g makes a design -> f̂ scores it. An illustrative curve:
+                    the round trip returns y inside the data (y ≤ 2.85), and
                     2.85 + 0.6 (1 − e^(−(y − 2.85)/0.6)) beyond it. With
-                    (y − prediction)² ≤ 0.01, the largest consistent request
-                    is y ≈ 3.24.
-                      0  axes and the line "delivers what is asked"
-                      1  the curve   2  the check, and the request it allows
+                    (y − f̂)² ≤ 0.01, the highest request that still closes
+                    is y ≈ 3.24; asking 4.3 returns 3.4, a gap of 0.9.
+                      0  axes and the line "the round trip closes"
+                      1  the curve   2  the agreement band, the request it
+                         allows, and the gap at 4.3
    ============================================================ */
 IE437.widget('mins-explain', function (host, opts) {
   var E = IE437.el, INK = '#16181D', BLUE = '#2563EB', GREEN = '#16A34A', RED = '#D64545', AMBER = '#B45309', SLATE = '#64748B';
@@ -191,7 +192,7 @@ IE437.widget('mins-explain', function (host, opts) {
   var YT = YB2; for (var yy = YB2; yy <= 4.5; yy += 0.001) { if (yy - pred(yy) <= EPS) YT = yy; }
   host.innerHTML =
     '<div class="wbar"><span class="wt">Q2 · which score to ask for?</span><span class="wspacer"></span>' +
-    '<span class="wlabel">check</span><span class="wnum">does the design made deliver the score asked?</span></div>' +
+    '<span class="wlabel">round trip</span><span class="wnum">y → g → design → f̂ → score</span></div>' +
     '<div class="wbody" style="flex-direction:row;gap:18px;align-items:center;justify-content:center;padding:8px 12px 6px">' +
     '<div data-c></div><div data-note style="width:300px;font:400 13px/1.6 var(--sans);color:var(--ink2)"></div></div>';
   var sv3 = IE437.svg(470, 232); host.querySelector('[data-c]').appendChild(sv3);
@@ -209,9 +210,9 @@ IE437.widget('mins-explain', function (host, opts) {
       t3(L - 6, PY(v) + 4, String(v), { 'text-anchor': 'end', 'font-size': 10, 'font-family': MONO, 'fill-opacity': .55 });
     });
     t3((L + R) / 2, B + 32, 'y — the score we ask for', { 'text-anchor': 'middle', 'font-size': 11, 'font-style': 'italic', 'fill-opacity': .7 });
-    t3(14, (T + B) / 2, 'predicted score of the design made', { 'text-anchor': 'middle', 'font-size': 11, 'font-style': 'italic', 'fill-opacity': .7, transform: 'rotate(-90 14 ' + (T + B) / 2 + ')' });
+    t3(14, (T + B) / 2, 'f̂’s score for the design g made', { 'text-anchor': 'middle', 'font-size': 11, 'font-style': 'italic', 'fill-opacity': .7, transform: 'rotate(-90 14 ' + (T + B) / 2 + ')' });
     E('line', { x1: PX(0), y1: PY(0), x2: PX(MX), y2: PY(MX), stroke: INK, 'stroke-opacity': .45, 'stroke-dasharray': '5 4' }, sv3);
-    t3(PX(4.45), PY(4.45) + 2, 'asked = delivered', { 'text-anchor': 'end', 'font-size': 10.5, 'fill-opacity': .6 });
+    t3(PX(4.45), PY(4.45) + 2, 'round trip closes', { 'text-anchor': 'end', 'font-size': 10.5, 'fill-opacity': .6 });
     if (qs >= 2) {
       var band = 'M' + PX(0) + ' ' + PY(0) + 'L' + PX(MX) + ' ' + PY(MX) + 'L' + PX(MX) + ' ' + PY(MX - EPS) + 'L' + PX(EPS) + ' ' + PY(0) + 'Z';
       E('path', { d: band, fill: GREEN, 'fill-opacity': .14 }, sv3);
@@ -219,19 +220,20 @@ IE437.widget('mins-explain', function (host, opts) {
     if (qs >= 1) {
       var pts = []; for (var i = 0; i <= 200; i++) { var y = MX * i / 200; pts.push(PX(y).toFixed(1) + ' ' + PY(pred(y)).toFixed(1)); }
       E('path', { d: 'M' + pts.join('L'), fill: 'none', stroke: BLUE, 'stroke-width': 2.4 }, sv3);
-      t3(PX(3.75), PY(pred(3.75)) + 20, 'what g delivers', { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: BLUE });
+      t3(PX(1.25), PY(1.25) + 22, 'the round trip, f̂(g(y, z))', { 'text-anchor': 'start', 'font-size': 11, 'font-weight': 700, fill: BLUE });
     }
     if (qs >= 2) {
       E('line', { x1: PX(YT), x2: PX(YT), y1: B, y2: PY(pred(YT)), stroke: GREEN, 'stroke-width': 1.6 }, sv3);
       E('circle', { cx: PX(YT), cy: PY(pred(YT)), r: 5.5, fill: GREEN }, sv3);
       t3(PX(YT) - 6, PY(pred(YT)) - 10, 'ask for ỹ ≈ ' + YT.toFixed(1), { 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: GREEN });
+      E('line', { x1: PX(4.3), x2: PX(4.3), y1: PY(4.3), y2: PY(pred(4.3)), stroke: RED, 'stroke-width': 2 }, sv3);
       E('circle', { cx: PX(4.3), cy: PY(pred(4.3)), r: 4.5, fill: 'none', stroke: RED, 'stroke-width': 1.8 }, sv3);
-      t3(PX(4.3) - 8, PY(pred(4.3)) - 10, 'ask 4.3, get ' + pred(4.3).toFixed(1), { 'text-anchor': 'end', 'font-size': 11, 'font-weight': 700, fill: RED });
+      t3(PX(4.4), PY(pred(4.3)) + 20, 'they disagree', { 'text-anchor': 'end', 'font-size': 11, 'font-weight': 700, fill: RED });
     }
     host.querySelector('[data-note]').innerHTML = hl([
-      'Ask g for a score y, and check the design it makes with a ==forward model f̂== trained separately — Lecture 5’s surrogate. On the dashed line, the design delivers exactly what was asked.',
-      'Inside the data, it does. Beyond the data’s best score (2.85), ==it delivers less and less==: the generator has never seen such designs.',
-      'MINs asks for the ==largest score that still passes the check==, (y − f̂)² ≤ ε₁ — here about ' + YT.toFixed(1) + ', a little past the data’s best. Asking 4.3 would get a design worth ' + pred(4.3).toFixed(1) + '.'
+      'Ask g for a score y, then hand the design it makes to ==f̂, a forward model trained separately==. On the dashed line the round trip closes: f̂ gives back the score asked.',
+      'Inside the data it closes: ask 2, get 2. Past the data’s best score (2.85) ==a gap opens==: g has never made such designs, so at least one model is guessing.',
+      'MINs raises y ==while the gap stays inside the band==, (y − f̂)² ≤ ε₁: up to about ' + YT.toFixed(1) + '.<br>Ask 4.3 and f̂ answers ' + pred(4.3).toFixed(1) + '. The models disagree, so ==trust neither number==.'
     ][qs]);
   }
   var show3 = function (k) { qs = Math.max(0, Math.min(2, k)); draw3(); };
