@@ -624,3 +624,38 @@ Nothing a student needs was deleted: every removed sentence is in the slide's no
 slides still carry the "What breaks / The change" block; if the professor wants the same cut
 there, the rules above apply unchanged.
 
+## The third student's read, on the trimmed deck (2026-11-29, sixth pass)
+
+The professor asked for the student read a third time, after the density pass. A fresh agent
+read the trimmed markdown cold (presenter notes only to check what had moved there) and returned
+38 findings; 36 were applied within the density rule (at most one line added to a slide), two
+went to the notes (the identity behind the KKT slide's second pair, written out for the board;
+the ICNN layer letters). A diff of visible text before and after the trim found one definition
+that had left the slides, the "next state or its change" convention, now back in six words.
+
+- **Facts a slide leaned on that lived only in a note.** B = 1.2 and c = 0.35 are on the
+  learning-route slide; the base policy's reset to the origin is in the identification caption;
+  the plan-twice rule is named the one-step rule and its cost the last-stage cost; J_t and β are
+  glossed on the PLATO slide; V, μ, P on the NAF formula; the one-number planner's model is
+  written (x′ = u − φ); "non-realisable" is spelled out; the task-fit demo names its expert and
+  where it predicts worse; the ICNN input is y = (x, u).
+- **Symbols.** The ensemble size is E (B is the heater's band edge); GPS's penalty weight is κ_t
+  (μ was PILCO's mean, the GP's mean and NAF's action); the controller is written −K_t(x_t − x̂_t)
+  so that it reads as u = −Kx; the σ_m slide uses (s, a) in both columns; ρ is called open loop on
+  the bound and the table says "open or closed"; x̂_t, û_t, k_t, Σ_t, J, T are in the table.
+- **Claims corrected.** The plan "started outside the band", not "sent toward a target" (the cost
+  regulates to the origin); the rollout "past the band's edge"; a line is wrong too, not only a
+  freer class; Way 2's caption no longer blames model error for the plan-versus-policy gap; MBPO's
+  dial balances η̂ rising with imagined data against C rising with h; the hazard slide says which
+  repair lasted; row 3 names both routes (fitted through the decision, or structure by
+  construction); MPC maps a state to a plan whose first action is executed; the ledger's middle
+  column is Act 1's form; the bilevel outer level has a design cost, so the argmin derivative is
+  needed; Dreamer is in row 3 by simultaneity and R2-Dreamer moved to its slide; "Questions?"
+  asks which lecture each way continues.
+- **Wording.** "A full transition table" for "kernel"; "each way's flaw motivates the next" with
+  the three verdicts labelled; the pathwise gradient named on the chain-rule slide; DAgger glossed
+  on the PLATO card; "window" explained on the staircase.
+
+Still 74 markdown slides, 78 built; density unchanged (mean 90 visible words); wrap detector at
+zero. Not committed as of this pass.
+
