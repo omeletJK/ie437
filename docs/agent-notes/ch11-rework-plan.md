@@ -485,4 +485,52 @@ it, the unclear points listed, and fixed. What was unclear, by kind, and the fix
   opener is the source's phrase and the keypoint explains it.
 
 Still 74 markdown slides, 78 built; the walk is clean (no overflow, overlap, wide maths or
-shrunk box, 0 console errors), the wrap detector at zero. Not committed as of this pass.
+shrunk box, 0 console errors), the wrap detector at zero. Committed and pushed as bcf9d14.
+
+## A second student's read, by a fresh agent (2026-11-29, fourth pass)
+
+The professor asked for the student read again. To avoid reading past my own earlier fixes, a
+fresh agent read the markdown cold as a student of Lectures 1–10 (presenter notes excluded) and
+returned 46 findings; 44 were applied, two dropped (iLQR is taught in Ch 9, so "Lecture 9's iLQR"
+stands; "Lecture 0" exists and made the aleatoric/epistemic split). The rendered widget slides
+were re-read alongside. What changed, by kind:
+
+- **The frame.** "The source" is named once on the second slide (this course's original Lecture
+  11 deck) and the page numbers left the visible text. "Two halves" became Acts 1 and 2 with Act 3
+  named. The bill's card now carries its number. The heater's bend is said honestly: each demo
+  draws its own, and the plan-twice caption no longer attributes the measured 1.5 to a bend the
+  other pictures draw the other way, nor claims the two-step plan is optimal.
+- **Two reorders.** PILCO and the model-bias picture now come before the heater's exploding
+  gradient, so that "What goes wrong with Way 1" follows the slide that shows it. The 2016 hazard
+  (Gu et al.) now precedes the short-rollout recipe and MBPO, so that Way 3 too is introduced by
+  its failure; its keypoint hands on to the repair, and the act's hand-off line moved to the
+  dyna-gain slide.
+- **Derivations and claims tightened.** The error bound names the ρ = 1 case as Hε and says the
+  heater has ρ = 1 inside the band; σ_m² is said to need the truth, with the posterior as its
+  estimate; the staircase formula has its actions back and calls the predictions guesses until a
+  spread exists; the fan names its two compounding spreads; V-JEPA 2 has no fan; E2C is locally
+  linear; ICNN's convexity claim is conditional on the slide itself; the Dyna footer counts its
+  lines correctly and the counted model's return is said; MBPO's "what breaks" no longer says
+  Dyna imagines from one state; the limits slide no longer blames compounding on networks; the
+  ladder caption lists five seams for six plates; the hand-on box executes once, after training.
+- **Symbols.** The ensemble size is B and the refit period n (N was both); GPS's penalty weight
+  is μ_t and its radius δ (Lecture 10's letter), so ρ and ε keep Act 1's meanings; the one-number
+  planner's parameter is φ, in the widget too (route-pictures `onenum`); the ICNN layers are h_i;
+  the bilevel stage cost is c; the KKT slide says its Q is not NAF's; the notation table lists
+  every visible meaning in seven rows.
+- **Definitions and plain words.** DAgger defined at Version 2; moment matching and model bias
+  defined where they appear; the task loss of Act 3 said to be imitation, on the first slide and
+  in the ledger; the GP's window L; the BNN on its own line; "inductive bias" glossed; the KKT
+  slide gained a bridge from the one-number slide, a line on "partially", and a label for the
+  second pair (d_z, d_ν); the GPS "what makes it work" slide says why the local controller comes
+  free; GPS refits its dynamics inside the loop; the PETS footer gives the mechanism; the TD-MPC2
+  card says what is new after V-JEPA 2; Dreamer's card admits its loss is Version 4's.
+- **Quizzes.** Check 1's four options share one two-part shape; Check 3's distractors are reasons.
+- Left open, worth a task of its own: the heater's non-linearity differs between widgets
+  (`plan-pictures` cluster/fan and `rollout-drift` bend the drift toward the origin,
+  `task-vs-prediction` bends the control gain, the Ch 9 `heater-pictures` feedback picture lands
+  above the prediction, `heater-model` and `dyna-gain` are linear). The slides are now honest
+  about this; unifying the bend and writing it once on the learning-route slide would let a
+  student check every demo number.
+
+Still 74 markdown slides, 78 built; walk clean, wrap detector at zero. Not committed as of this pass.

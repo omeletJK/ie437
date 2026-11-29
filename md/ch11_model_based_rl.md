@@ -32,7 +32,7 @@ questions:
 {layout: title}
 
 ### The two detours, set aside twice
-::: block Lecture 8, the first idea | the counted model, p. 15 of that deck
+::: block Lecture 8, the first idea | the counted model
 *Count how often each transition happened and the model is a table of fractions; then value iteration.*\
 *Errors in the model compound through planning, and a full kernel has far more numbers than the thing we act on.*
 :::
@@ -47,6 +47,7 @@ questions:
 ::: keypoint
 Both lectures set the model aside for the same reason: it is a detour, and a wrong one compounds.
 ==Neither said the detour was worthless; today asks what it is worth.==
+These slides follow this course's original Lecture 11 deck, called "the source" below; its figures are redrawn here.
 :::
 :::
 
@@ -58,7 +59,7 @@ The first quotation is the verdict of Lecture 8's counting-model slide, which en
 {sub: Nagabandi, Kahn, Fearing and Levine, "Neural Network Dynamics for Model-Based Deep RL with Model-Free Fine-Tuning" · ICRA 2018}
 
 ::: paper
-- Why it is here | The one number that justifies the lecture.
+- Why it is here | The one number that justifies the lecture: ten minutes against ten days, drawn next.
 - What it is | A Berkeley robotics paper: a network dynamics model, MPC on it, then model-free fine-tuning.
 - Why it matters | The hybrid reaches the model-free score about ten times sooner; the pure model-based part takes minutes.
 :::
@@ -73,6 +74,7 @@ $$\min_\phi\ \sum_{\mathcal D}\tfrac12\big\lVert(s_{t+1}-s_t)-\red{\hat f_\phi(s
 ::: reveal
 ::: keypoint
 The model predicts the change of state, and the plan is the model composed with itself.
+Writing $\hat f$ for the next state or for its change is the same model; the deck follows each paper.
 ==Every transition the model-free learner needs is paid for in real time; when real time is what is scarce, a model is worth estimating, wrong or not.==
 :::
 :::
@@ -103,7 +105,7 @@ A simulator is the dynamics.
 ::: reveal
 ::: keypoint
 A known model serves two consumers: it can ==plan a sequence of actions==, and it can ==derive a policy.==
-Both are on the next slide, and they are the two halves of this lecture.
+Both are on the next slide; they are Acts 1 and 2, and Act 3 asks how the model should be fitted for either.
 :::
 :::
 
@@ -112,7 +114,7 @@ Source p. 13, verbatim in its three examples of a known model and its two ways o
 :::
 
 ### The map of model use — four rows
-::: widget model-use-ladder {"lit":["oc","mf"],"tag":"Lectures 9, 8 and 10"}
+::: widget model-use-ladder {"lit":["oc","mf"]}
 Four rows from data to a decision, in the source's own figure.
 Row 1 is Lecture 9, the model handed to us; ==row 4 is Lectures 8 and 10, the model deleted and data wired to a policy.==
 :::
@@ -148,7 +150,7 @@ The heater of Lectures 9 and 10 runs through all three acts, with its model now 
 $x_{t+1}=x_t+u_t$, cost $x^2+u^2$, Riccati gain $0.618$.
 Every demo fits the heater's model from transitions and is read against that gain.
 Today's heater is Lecture 9's only near the origin, where its data will be collected.
-Further out the true heater bends, and nothing in the data tells the fitted model so.
+Further out the true heater bends; each demo draws its own bend, and nothing in the data tells the fitted model so.
 :::
 :::
 
@@ -175,7 +177,7 @@ What goes wrong, and what does each repair cost?\
 [plan] through $\hat f(s,a)$ to choose the actions $a_{0:H}$, $H$ the planning horizon // model-based planning
 [execute] those actions
 ---
-the plan is Lecture 9's problem with $f$ in place of the given dynamics; the four lines are the source's, p. 18
+the plan is Lecture 9's problem with $\hat f$ in place of the given dynamics; the four lines are the source's
 :::
 
 ::: reveal
@@ -208,7 +210,7 @@ Source pp. 19–21. System identification excites the system, measures the respo
 ### No — the plan goes where the data is not
 ::: widget plan-pictures {"mode":"cluster"}
 The true next-state map in red, the data in green where the base policy went, the fitted line in blue.
-Inside the cluster the line is excellent; ==the plan walks along the line, out of the cluster, where the truth has left it.==
+Inside the cluster the line is excellent; ==a plan sent toward a target beyond the band walks along the line, out of the cluster, where the truth has left it.==
 :::
 
 ::: reveal
@@ -231,12 +233,12 @@ Source p. 16 ("works for only exceptionally simple cases, only when the construc
   [execute] those actions
   ! [append] $\red{\{(s,a,s')_j\}\ \text{to } \mathcal D}$ // collecting data: one line added, and the loop closes on the fit
 ---
-the model is wrong where the plan goes, so go there and bring the transitions back; data aggregation, for dynamics
+the model is wrong where the plan goes, so go there and bring the transitions back; data aggregation, DAgger: let the learner drive and add what it meets to the training set, here for dynamics
 :::
 
 ::: reveal
 ::: keypoint
-The training distribution now follows the plan: after a few rounds, $p_{\pi_f}$ is what $f$ was fitted on.
+The training distribution now follows the plan: after a few rounds, $p_{\pi_f}$ is what $\hat f$ was fitted on.
 ==And it still executes a whole plan before it looks.==
 :::
 :::
@@ -266,14 +268,14 @@ Source pp. 25–26, the two car pictures: the green arrows leaving the lane thro
 ### Version 3 — execute the first action, measure, re-plan
 ::: algorithm Version 3, iterative model building and MPC | input a base policy $\pi_0$; output actions, one at a time
 [run] $\pi_0$ to collect $\mathcal D=\{(s,a,s')_i\}$ // experiencing
-[repeat] every $N$ steps
+[repeat] every $n$ steps
   [fit] $\hat f(s,a)$ to minimise $\sum_i\lVert\hat f(s_i,a_i)-s'_i\rVert^2$ // model fitting
   [repeat]
     [plan] through $\hat f(s,a)$ to choose the actions $a_{t:t+H}$ // model-based planning
     ! [execute] $\red{\text{the first planned action only}}$, observe $s'$ // MPC
     [append] $(s,a,s')$ to $\mathcal D$ // collecting data
 ---
-two loops, as the source draws two arrows: the inner one re-plans at every step, the outer one refits the model every $N$ steps
+two loops, as the source draws two arrows: the inner one re-plans at every step, the outer one refits the model every $n$ steps
 :::
 
 ::: reveal
@@ -291,7 +293,7 @@ Source p. 26: the box with its two loop arrows, the blue inner one back to step 
 
 ### Plan twice — first from a prediction, then from a measurement
 ::: widget heater-pictures {"mode":"feedback"}
-The fitted model says $x'=x+u$; from $x_0=2$ the plan applies $u_0=-1$ and predicts $x_1=1$, and the real heater, which bends, lands at $1.5$.
+The fitted model says $x'=x+u$; from $x_0=2$ a two-step plan applies $u_0=-1$, predicts $x_1=1$ and holds $u_1=-0.5$ ready; the real heater, which the line mis-states at $x=2$, lands at $1.5$.
 Reusing the plan's second action ignores the measurement; ==re-planning from $1.5$ with one stage left, Lecture 9's $u=-x/2$, reads $u_1=-0.75$ and lands closer.==
 :::
 
@@ -308,10 +310,10 @@ Ask for the prediction before pressing: should the next plan start from the pred
 
 ### What "plan through the model" computes
 At the measured state $s_t$, compare candidate action sequences on the learned dynamics and the same objective.\
-A reward is paid after the action, Lecture 8's $r_{t+1}$; it is written $r(s,a)$ when the state and action name it.\
+A reward is paid after the action, Lecture 8's $r_{t+1}$; it is written $r(s,a)$ when the state and action name it, $\hat r$ if it too is learned.\
 Reward is minus Lecture 9's cost $c$, so maximising $\hat J$ and minimising $\sum_t c$ are the same search.
 
-$$\hat J(a_{t:t+H-1})=\sum_{j=0}^{H-1}\gamma^j\,\hat r(\hat s_{t+j},a_{t+j}),\qquad \hat s_t=s_t,\quad \hat s_{t+j+1}=\hat f(\hat s_{t+j},a_{t+j})$$
+$$\hat J(a_{t:t+H-1})=\sum_{j=0}^{H-1}\hat r(\hat s_{t+j},a_{t+j}),\qquad \hat s_t=s_t,\quad \hat s_{t+j+1}=\hat f(\hat s_{t+j},a_{t+j})$$
 
 ::: table center
 | the inner search | what it does |
@@ -340,9 +342,9 @@ Row by row the blue data boxes are replaced by green predicted ones, until ==the
 
 ::: reveal
 ::: keypoint
-The $k$-th prediction is $\hat x_{t+k}=\hat f(\hat x_{t+k-1},\dots,\hat x_{t+1},\,x_t,\dots)$: ==the first group is random variables, the second is data.==
+The $k$-th prediction is $\hat x_{t+k}=\hat f(\hat x_{t+k-1},\dots,\hat x_{t+1},\,x_t,\dots;\ u_{t+k-1},\dots)$: ==the first group is the model's own guesses, the second is data.==
 The source's model reads a window of five past values; a one-step model reads one, and the replacement is the same.
-Every step along the horizon trades one measurement for one prediction.
+The guesses are numbers carrying an error for now, and random variables once the model carries a spread, four slides on.
 :::
 :::
 
@@ -375,8 +377,9 @@ e_{t+1}&\le \rho\,e_t+\epsilon &&\red{\scriptstyle\text{last step's error, ampli
 
 ::: reveal
 ::: keypoint
-With $\rho>1$ the bound grows geometrically in the horizon; with $\rho=1$ linearly; with $\rho<1$ it stays bounded.
+With $\rho>1$ the bound grows geometrically in the horizon; with $\rho=1$ linearly, $e_H\le H\epsilon$; with $\rho<1$ it stays bounded.
 ==Exponential growth is not universal; it is what an unstable or expansive system does to a small error.==
+On the heater $\rho=1$ inside the band; the bend outside, where $\epsilon$ stops being small, is what drove the previous slide's error up.
 :::
 :::
 
@@ -395,13 +398,13 @@ Split the error of predicting the next state $Y$ from $X=(s,a)$, as Lecture 0 sp
 $$\begin{aligned}
 \E\lVert Y-\hat f(X)\rVert^2&=\E\lVert Y-f(X)+f(X)-\hat f(X)\rVert^2 &&\red{\scriptstyle Y=f(X)+\varepsilon,\ \text{add and subtract the truth}}\\
 \step{1}{}&\step{1}{=\E\lVert Y-f(X)\rVert^2+\E\lVert f(X)-\hat f(X)\rVert^2} &&\step{1}{\red{\scriptstyle\text{the cross term vanishes: } \E[\varepsilon\mid X]=0}}\\
-\step{2}{}&\step{2}{=\sigma_s^2+\sigma_m^2} &&\step{2}{\red{\scriptstyle\text{systemic noise, and model uncertainty}}}
+\step{2}{}&\step{2}{=\sigma_s^2+\sigma_m^2} &&\step{2}{\red{\scriptstyle\text{the system's own noise, and the model's uncertainty}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
 $\sigma_s^2$ is aleatoric, the world's own noise, and no model removes it; $\sigma_m^2$ is epistemic, the model's ignorance, ==large exactly where the data is sparse.==
-A planner that could see $\sigma_m$ would stop walking out of the cluster.
+As written $\sigma_m^2$ needs the truth $f$; the next slide estimates it from a posterior, and a planner that could see it would stop walking out of the cluster.
 :::
 :::
 
@@ -415,19 +418,23 @@ Source p. 30 (the issue in Version 3: "only take actions that are believed to gi
 ::: cols
 ::: col An ensemble, the cheap posterior
 $$\begin{aligned}
-p(\phi\mid\mathcal D)&\approx\tfrac1N\textstyle\sum_i\delta_{\phi_i}(\phi)\\
-\step{1}{}&\step{1}{\;\Rightarrow\ p(s'\mid s,a,\mathcal D)\approx\tfrac1N\textstyle\sum_i p(s'\mid s,a,\phi_i)}
+p(\phi\mid\mathcal D)&\approx\tfrac1B\textstyle\sum_i\delta_{\phi_i}(\phi)\\
+\step{1}{}&\step{1}{\;\Rightarrow\ p(s'\mid s,a,\mathcal D)\approx\tfrac1B\textstyle\sum_i p(s'\mid s,a,\phi_i)}
 \end{aligned}$$
 
 Each $\phi_i$ is trained on $\mathcal D_i$, drawn from $\mathcal D$ with replacement: a bootstrap resample, not Lecture 8's bootstrapping.\
-Their disagreement far from the data is Lecture 5's `ensemble-alarm`, in dynamics.
+Their disagreement far from the data is Lecture 5's ensemble alarm, in dynamics.
 :::
 ::: col.accent A Gaussian process, Lecture 4's posterior
 $$x_{t+1}=f(x_{t-L:t},u_{t-L:t})+\varepsilon_t,\qquad p(f\mid\mathcal D)=\mathcal N\big(\mu(\cdot\mid\mathcal D),\sigma^2(\cdot\mid\mathcal D)\big)$$
 
-Non-parametric, so non-linear; Bayesian, so updated with the latest data; probabilistic, so $\sigma_m$ comes free.\
-The third way is a Bayesian neural network: a distribution on the weights, predictions averaged over it.
+Non-parametric, so it can be non-linear; Bayesian, so updated with the latest data; probabilistic, so $\sigma_m$ comes free.\
+$L$ is the window: the last $L$ states and controls are the input.
 :::
+:::
+
+::: small
+The third way is a Bayesian neural network: a distribution on the weights, predictions averaged over it.
 :::
 
 ::: reveal
@@ -466,6 +473,7 @@ Source pp. 39–40: the integral, the GP predictive mean and variance written ou
 ### The fan — compounding uncertainty, drawn
 ::: widget plan-pictures {"mode":"fan"}
 A measured trajectory on the heater, then the ensemble's rollouts from its last point, fanning as the state leaves the data.
+Two spreads compound here: the state carried in from the last step, and which member predicts the next.
 The three green slices are the spread at three horizons, ==each wider than the last.==
 :::
 
@@ -507,15 +515,15 @@ The plan is scored on the average over particles, each a sampled future under a 
 :::
 
 ### Algorithm — PETS, Version 3's loop with the fan inside the search
-::: algorithm PETS, probabilistic ensembles with trajectory sampling | input $N$ networks, horizon $H$, particles $P$; output actions, one at a time
+::: algorithm PETS, probabilistic ensembles with trajectory sampling | input $B$ networks, horizon $H$, particles $P$; output actions, one at a time
 [run] a base policy and collect $\mathcal D$
 [repeat]
-  [fit] $N$ models $p(s'\mid s,a,\phi_i)$, each on a bootstrap resample // the ensemble's disagreement is $\sigma_m$, each member's variance is $\sigma_s$
+  [fit] $B$ models $p(s'\mid s,a,\phi_i)$, each on a bootstrap resample // the ensemble's disagreement is $\sigma_m$, each member's variance is $\sigma_s$
   [repeat] at each step $t$
     ! [plan] by CEM over $a_{t:t+H}$, scoring each sequence by $P$ particles, sampled trajectories that $\red{\text{re-sample a model } \phi_i \text{ at every step}}$ // trajectory sampling: the fan, inside the search
     [execute] the first action, observe $s'$, append to $\mathcal D$
 ---
-the plan is judged on the average over particles, so a sequence that looks good under one member alone loses: Lecture 5's rule, score on the whole ensemble
+one member per particle per step, so no particle can stay inside the member that flatters the plan; the average over particles is what the search sees
 :::
 
 ::: note
@@ -525,6 +533,7 @@ Source pp. 42–43: Figure 1's caption, "a probabilistic ensemble whose disagree
 ### Version 4 — the same loop over observations
 ::: lede
 The observation may be an image: high-dimensional, redundant, partially observed.
+One frame stands in for the state for now; Dreamer will read the history, Lecture 3's filtering.
 Three models are then learned at once, and only one of them is dynamic.
 :::
 
@@ -537,7 +546,7 @@ Three models are then learned at once, and only one of them is dynamic.
 ::: reveal
 With a deterministic encoder $s_t=g_\psi(o_t)$ the three fit together as one objective, Lecture 6's reconstruction plus prediction:
 
-$$\max_{\phi,\psi}\ \frac1N\sum_{i,t}\Big[\log p_\phi\big(g_\psi(o_{t+1,i})\mid g_\psi(o_{t,i}),a_{t,i}\big)+\log p_\phi\big(o_{t,i}\mid g_\psi(o_{t,i})\big)+\log p_\phi\big(r_{t,i}\mid g_\psi(o_{t,i})\big)\Big]$$
+$$\max_{\phi,\psi}\ \frac1N\sum_{i,t}\Big[\log p_\phi\big(g_\psi(o_{t+1,i})\mid g_\psi(o_{t,i}),a_{t,i}\big)+\log p_\phi\big(o_{t,i}\mid g_\psi(o_{t,i})\big)+\log p_\phi\big(r_{t,i}\mid g_\psi(o_{t,i}),a_{t,i}\big)\Big]$$
 :::
 
 ::: reveal
@@ -557,12 +566,12 @@ Source pp. 44–47: the graphical model a_t → s_t → s_{t+1}, s_t → o_t, (s
 ::: paper
 - Why it is here | Version 4 with the latent space shaped for its planner: Act 1's first sight of Act 3's question.
 - What it is | A Freiburg paper: an encoder from images to a latent $z$, and a transition network that outputs local matrices $A_t,B_t$ at every step.
-- Why it matters | The latent dynamics are linear by construction, so Lecture 9's LQR plans for a robot seen through a camera.
+- Why it matters | The latent dynamics are locally linear, so each plan along a trajectory is Lecture 9's LQR, from camera images.
 :::
 
 ::: small
 **What breaks** — Version 4's latent model is whatever the three log-likelihoods make it, and the planner inside it faces a non-linear program.
-**The change** — make the transition locally linear in the latent, so that each plan is an LQR problem.
+**The change** — make the transition locally linear in the latent $z$, with $u$ the action from here on, so that each plan along a trajectory is an LQR problem.
 :::
 
 $$\hat z_{t+1}=\red{A_t}\,z_t+\red{B_t}\,u_t,\qquad (A_t,B_t)=h_\phi(z_t),\quad z_t=g_\psi(o_t)$$
@@ -589,7 +598,7 @@ Source p. 48 (Watter et al., 2015, E2C: Figure 1's encoder, transition net produ
 
 ::: small
 **What changed** — the data (video of the world, not one robot's transitions), the model (a latent predictor $\hat z_{t+1}=f_\phi(z_t,a_t)$, no decoder, no pixels), the scale.
-**What did not** — the staircase, the fan, and the re-plan: the actions are chosen by CEM in the latent space and ==only the first one is executed.==
+**What did not** — the staircase and the re-plan, one predictor and so no fan: CEM chooses the actions in the latent space and ==only the first one is executed.==
 :::
 
 $$a_{t:t+H}=\argmin_{a}\ \big\lVert \hat z_{t+H}(a)-z_{\text{goal}}\big\rVert,\qquad \hat z_{t+j+1}=f_\phi(\hat z_{t+j},a_{t+j}),\quad z_t=\red{\text{enc}_\phi(o_t)}$$
@@ -610,10 +619,10 @@ Not in the source deck, which ends around 2020; added 2026-11-28 so that the cha
 {q: 1}
 
 ::: quiz Version 3 executes only the first action of each plan and re-plans from the measured state.<br>Which error does this correct, and which does it leave?
-- The model's parameters $(\hat a,\hat b)$, and leaves the plan's horizon too short
-- =The plan's starting state, after each measurement; the model's error stays until the refit
-- It corrects both the model and the plan, which is why MPC needs no refitting
-- It corrects nothing: the plan is the same whether executed in full or one step at a time
+- The model's parameters $(\hat a,\hat b)$ at each step; it leaves the plan's starting state as predicted
+- =The plan's starting state at each step; it leaves the model's error until the outer loop refits
+- Both the starting state and the model at each step; it leaves nothing for the outer loop to do
+- Neither, since the actions are the same either way; it leaves the horizon as the only dial
 MPC reads the true state at every step, so the next plan begins from where the system actually is, not where the model said it would be. The model itself is unchanged until the outer loop refits it, which is why the source draws two arrows. Re-planning also shortens the horizon over which the model is trusted, which is the real reason it tolerates a poor model: each plan is only ever followed for one step.
 :::
 
@@ -705,28 +714,11 @@ D_\theta a_t&=\partial_\theta\pi_\theta(s_t)+\partial_s\pi_\theta(s_t)\,D_\theta
   ! [learn] $\theta\leftarrow\theta+\alpha\,\nabla_\theta J$, the gradient $\red{\text{through } \hat f}$ along imagined rollouts // the chain rule above
   [run] $\pi_\theta$, appending the visited $(s,a,s')$ to $\mathcal D$
 ---
-the source's p. 61 box; the lit line is the only one Lecture 10 could not write
+the source's box; the lit line is the only one Lecture 10 could not write
 :::
 
 ::: note
-The two-line recursion is the chain rule of Lecture 10's actor continued through the dynamics, with the model's Jacobians f_s and f_a supplied by the fit (the pathwise, or reparameterised, gradient); the source writes it on p. 97 as a product of ds_{t'}/da_{t'−1} · da_{t'−1}/ds_{t'−1} factors. Discounting multiplies each term by γ^t. The next slide runs it on the heater, where the product of Jacobians is a power of one number.
-:::
-
-### Way 1 on the heater — the gradient through the fitted model
-::: widget heater-model {"mode":"backprop"}
-The cost of the gain $k$ under the fitted heater over a horizon $T$, and the size of its gradient against $T$.
-Under $u=-kx$ the fitted model steps $x_{t+1}=(\hat a-\hat b k)\,x_t$; while that factor is inside $(-1,1)$ the gradient stays bounded, ==outside it grows like a power of the horizon.==
-:::
-
-::: reveal
-::: keypoint
-The product of Jacobians is $(\hat a-\hat b k)^t$ on the heater: a geometric series that explodes exactly where the policy is bad.
-==The gradient is largest where it is least trustworthy, which is what makes shooting through a policy hard.==
-:::
-:::
-
-::: note
-The widget fixes the fitted model at (â, b̂) = (1.02, 0.95) and computes dJ/dk in closed form and by the recursion of the previous slide, which agree (see its header). The window of stable gains is (â − 1)/b̂ < k < (â + 1)/b̂, about 0.02 to 2.1. The minimum of J over k moves toward the Riccati gain as T grows. Press through T = 5, 10, 20, 40, 80 at a gain outside the window and the gradient's magnitude climbs a decade at a time.
+The two-line recursion is the chain rule of Lecture 10's actor continued through the dynamics, with the model's Jacobians f_s and f_a supplied by the fit (the pathwise, or reparameterised, gradient); the source writes it on p. 97 as a product of ds_{t'}/da_{t'−1} · da_{t'−1}/ds_{t'−1} factors. Discounting multiplies each term by γ^t. Two slides on it runs on the heater, where the product of Jacobians is a power of one number.
 :::
 
 ### PILCO — Way 1, with the model's uncertainty carried along
@@ -740,7 +732,7 @@ The widget fixes the fitted model at (â, b̂) = (1.02, 0.95) and computes dJ/dk
 
 ::: small
 **What breaks** — a point-estimate model is one of many functions through the data, and Way 1 differentiates whichever one it got.
-**The change** — a GP over the dynamics, its mean and covariance pushed through the horizon exactly (moment matching, where the fan sampled), the gradient taken of the expected cost.
+**The change** — a GP over the dynamics; after each step only the mean and covariance of $x_t$ are kept, computed exactly for a GP (moment matching, where the fan sampled); the gradient is taken of the expected cost.
 :::
 
 $$J^\pi(\theta)=\sum_{t=0}^{T}\E_{x_t}\big[c(x_t)\big],\qquad p(x_t)\approx\mathcal N(\mu_t,\Sigma_t)\ \text{by moment matching through}\ \red{p(f\mid\mathcal D)}$$
@@ -748,18 +740,35 @@ $$J^\pi(\theta)=\sum_{t=0}^{T}\E_{x_t}\big[c(x_t)\big],\qquad p(x_t)\approx\math
 ::: reveal
 ::: keypoint
 Way 1 kept, with the model's uncertainty carried through every step of the chain rule.
-==The cost is an expectation over what the model does not know, so a plan that relies on the model's guesses is charged for them.==
+==The cost is an expectation over what the model does not know==; with a cost that rises away from the goal, a wider $p(x_t)$ is charged more, so a plan that relies on the model's guesses pays for them.
 :::
 :::
 
 ### Model bias — three models through nine points, and one band
 ::: widget route-pictures {"mode":"bias"}
 Nine observed transitions; three different models that all pass through them and disagree everywhere else; one probabilistic model whose band is the disagreement.
-==Model bias is what a point estimate hides; the band is what PILCO plans with.==
+==Model bias, PILCO's name for trusting one of the many functions that fit the data, is what a point estimate hides; the band is what PILCO plans with.==
 :::
 
 ::: note
 Source pp. 62–68. The model-bias figure is PILCO's Figure 1 (p. 63): "model-based methods inherently assume that the learned dynamics model sufficiently accurately resembles the real environment; model bias is especially an issue when only a few samples and no informative prior knowledge about the task are available". The model (p. 65) is a GP with input (x_{t−1}, u_{t−1}) and target the difference Δ_t = x_t − x_{t−1}; long-term prediction (p. 66) maps an uncertain input through the GP by exact moment matching, μ_t = μ_{t−1} + μ_Δ, Σ_t = Σ_{t−1} + Σ_Δ + the two cross-covariances; policy improvement (p. 67) is the full chain rule of dE_t/dθ with CG or L-BFGS. Numbers (p. 68): cart-pole from 17.5 s of interaction, at most ten trials in R^4; cart-double-pole 20 to 30 trials in R^6; unicycle about 20 trials in R^12 with 28 policy parameters; Figure 5's log-scale bar chart against eight methods from 1999 to 2010. The GP band is the σ_m of Act 1, carried through the horizon analytically rather than by particles.
+:::
+
+### Way 1 on the heater — the gradient through the fitted model
+::: widget heater-model {"mode":"backprop"}
+The cost of the gain $k$ under the fitted heater over a horizon $T$, and the size of its gradient against $T$.
+Under $u=-kx$ the fitted model steps $x_{t+1}=\rho\,x_t$ with $\rho=\hat a-\hat b k$; while $\rho$ is inside $(-1,1)$ the gradient stays bounded, ==outside it grows geometrically with the horizon.==
+:::
+
+::: reveal
+::: keypoint
+The product of Jacobians is $(\hat a-\hat b k)^t$ on the heater: a geometric series that explodes exactly where the policy is bad.
+==The gradient is largest where it is least trustworthy==, since an unstable closed loop has long left the data; that is what makes shooting through a policy hard.
+:::
+:::
+
+::: note
+The widget fixes the fitted model at (â, b̂) = (1.02, 0.95) and computes dJ/dk in closed form and by the recursion of the previous slide, which agree (see its header). The window of stable gains is (â − 1)/b̂ < k < (â + 1)/b̂, about 0.02 to 2.1. The minimum of J over k moves toward the Riccati gain as T grows. Press through T = 5, 10, 20, 40, 80 at a gain outside the window and the gradient's magnitude climbs a decade at a time.
 :::
 
 ### What goes wrong with Way 1
@@ -859,19 +868,19 @@ Source p. 75, the professor's own recap of dual gradient descent before GPS, wit
 
 The Lagrangian of the previous slide with a quadratic penalty added, which is what "augmented" means:
 
-$$\bar{\mathcal L}(\tau,\theta,\lambda)=c(\tau)+\sum_t\lambda_t^{\top}\big(\pi_\theta(x_t)-u_t\big)+\red{\sum_t\rho_t\big\lVert\pi_\theta(x_t)-u_t\big\rVert^2}$$
+$$\bar{\mathcal L}(\tau,\theta,\lambda)=c(\tau)+\sum_t\lambda_t^{\top}\big(\pi_\theta(x_t)-u_t\big)+\red{\sum_t\mu_t\big\lVert\pi_\theta(x_t)-u_t\big\rVert^2}$$
 
 ::: reveal
 ::: keypoint
-The multipliers $\lambda_t$ price the disagreement between the plan and the policy; the penalty $\rho_t$ keeps the alternation stable.
-==Minimise it by turns, as the dual-descent slide did: over the trajectory, over the policy, then raise the price.==
+The multipliers $\lambda_t$ price the disagreement between the plan and the policy; the penalty weight $\mu_t$ keeps the alternation stable.
+==Minimise it by turns, as the dual-ascent slide did: over the trajectory, over the policy, then raise the price.==
 :::
 :::
 
 ### Algorithm — guided policy search, the alternation
 ::: algorithm Guided policy search | input $\bar{\mathcal L}$; output $\theta$
-[run] the current controller on the robot, collect $\{\tau_i\}$; fit local dynamics $p(x_{t+1}\mid x_t,u_t)$ // learning dynamics
 [repeat]
+  [run] the current controller on the robot, collect $\{\tau_i\}$; fit local dynamics $p(x_{t+1}\mid x_t,u_t)$ // learning dynamics, refitted every round
   [plan] $\tau^*\leftarrow\min_\tau\bar{\mathcal L}(\tau,\theta,\lambda)$, by iLQR // trajectory optimisation, Lecture 9
   ! [learn] $\theta^*\leftarrow\min_\theta\bar{\mathcal L}(\tau^*,\theta,\lambda)$, by SGD, $\red{\text{supervised learning}}$ // the policy imitates the plan
   [move] $\lambda\leftarrow\lambda+\alpha\,\partial\bar{\mathcal L}/\partial\lambda\,(\tau^*,\theta^*,\lambda)$ // the dual step; the previous slide's line 3
@@ -881,7 +890,7 @@ read as constrained trajectory optimisation, or as imitation of an optimal-contr
 
 ::: reveal
 ::: keypoint
-The loop's three lines: plan is Lecture 9, learn is supervised learning, move is the dual step.
+The loop's lines: run and fit are Version 2, plan is Lecture 9, learn is supervised learning, move is the dual step.
 ==The optimal-control teacher adapts to the learner and avoids actions the learner cannot mimic.==
 :::
 :::
@@ -893,7 +902,7 @@ Source pp. 76–78: the Lagrangian and its augmented form, the three steps (τ* 
 ### What makes it work — the local controller is Lecture 9's, and the step is bounded
 In GPS's stochastic form the local controller is kept near the previous one and made to agree with the policy:
 
-$$\min_p\ \sum_t\E_{p(x_t,u_t)}\big[c(x_t,u_t)\big]\quad\text{s.t.}\quad \hl{D_{\mathrm{KL}}\big(p(\tau)\,\|\,\bar p(\tau)\big)\le\epsilon},\qquad p(u_t\mid x_t)=\pi_\theta(u_t\mid x_t)$$
+$$\min_p\ \sum_t\E_{p(x_t,u_t)}\big[c(x_t,u_t)\big]\quad\text{s.t.}\quad \hl{D_{\mathrm{KL}}\big(p(\tau)\,\|\,\bar p(\tau)\big)\le\delta},\qquad p(u_t\mid x_t)=\pi_\theta(u_t\mid x_t)$$
 
 $\bar p(\tau)$ is the previous round's trajectory distribution and $(\hat x_t,\hat u_t)$ the nominal trajectory.
 
@@ -904,7 +913,8 @@ $k_t$ is a feed-forward offset, not the heater's gain.
 
 ::: reveal
 ::: keypoint
-The second line ==is Lecture 9's $u=-Kx$ with a Gaussian around it==, the sign folded into $K_t$; optimising the trajectory hands over the local controller for free.
+The second line ==is Lecture 9's $u=-Kx$ with a Gaussian around it==, the sign folded into $K_t$.
+An LQR on linear-Gaussian dynamics returns that very form, so the plan hands the local controller over for free.
 The first line's ball is ==Lecture 10's trust region, in trajectory space==: each step stays where the local linear model is believable.
 :::
 :::
@@ -923,7 +933,7 @@ Source p. 81, the stochastic case: the objective, the KL constraint D_KL(p(τ) �
 :::
 
 ::: small
-**What breaks** — fit the policy to an MPC expert's dataset and the teacher's states are not the learner's; DAgger's remedy, the learner drives and the expert labels where it goes, is Version 2's.
+**What breaks** — the expert's states are not the learner's; DAgger, Version 2's remedy, lets the learner drive and the expert label, and a half-trained learner crashes the quadrotor while doing so.
 **The change** — a KL term pulls the teacher toward the half-trained student; the teacher sees the full state and the student only its sensors: input remapping.
 :::
 
@@ -1007,13 +1017,13 @@ Source p. 98: Sutton and Barto's Figure 8.1 (the triangle with acting, direct RL
 ::: algorithm Dyna-Q | input a learner $Q$, a model $\hat p,\hat r$, $K$ imagined updates per real step; output $Q$
 [repeat]
   [act] at $s$ pick $a$ by an exploration policy; observe $r$, $s'$ // one real transition
-  [fit] update the model $\hat p(s'\mid s,a)$ and $\hat r(s,a)$ with $(s,a,s',r)$ // model learning, Lecture 8's counting
+  [fit] update the model $\hat p(s'\mid s,a)$ and $\hat r(s,a)$ with $(s,a,s',r)$ // Lecture 8's counted model, back: its backups are cheap and local here
   [learn] $Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\big]$ // Lecture 8, from real experience
   [repeat] $K$ times
     [sample] $(s,a)$ from the buffer of past states and actions
     ! [learn] $Q(s,a)\leftarrow Q(s,a)+\alpha\big[\red{\hat r(s,a)+\gamma\max_{a'}Q(\hat s',a')}-Q(s,a)\big],\quad \hat s'\sim\hat p(\cdot\mid s,a)$ // the same update, from the model
 ---
-line 4 is Lecture 8 untouched; the lit line is Lecture 7's sampled backup on an estimated model; the two lineages meet four lines apart
+line 3 is Lecture 8 untouched; the lit line, three below it, is Lecture 7's sampled backup on an estimated model; the two lineages meet in one box
 :::
 
 ::: reveal
@@ -1025,6 +1035,34 @@ The update cannot tell whether its target came from the world or from the model.
 
 ::: note
 Source p. 99, the box verbatim (the source writes the expectation E_{s',r} in both Q-updates and labels line 4 "model-based backup + planning" and line 5.2 "model-free RL"). Numbers for the board: Q(s,a) = 2, α = 0.2, γ = 0.9, next maximum 5; a real transition with r = 1 and a correct imagined one both target 5.5 and move Q to 2.70; an optimistic model with r̂ = 3 targets 7.5 and moves it to 3.10. Lecture 8's counting-model detour returns here with its verdict answered: the model carries its weight when the imagined backups are cheap and nearly right.
+:::
+
+### The hazard, admitted by the authors of imagination rollouts
+{sub: Gu, Lillicrap, Sutskever and Levine, "Continuous Deep Q-Learning with Model-Based Acceleration" · ICML 2016}
+
+::: cols
+::: col.red What breaks
+Imagination rollouts "can suffer from ==severe bias when the learned model is inaccurate==".\
+In continuous control it proved "very difficult to train non-linear neural network models for the dynamics that would actually improve the efficiency of Q-learning".\
+The fix that worked gave up expressiveness: ==iteratively refitted time-varying linear dynamics.==
+:::
+::: col What is worth keeping
+The same paper answers Lecture 8's wall from the other side.
+$$Q(x,u)=V(x)-\tfrac12\big(u-\mu(x)\big)^{\!\top}P(x)\big(u-\mu(x)\big)$$
+
+With $P(x)\succ0$ the maximising action is ==$\mu(x)$, analytically==: the continuous $\argmax$ solved by assuming LQR structure.
+:::
+:::
+
+::: reveal
+::: keypoint
+The 2016 verdict on Way 3 was simple but not as sample-efficient as the others.
+==Keeping the rollouts short and starting them from real states is the repair, next.==
+:::
+:::
+
+::: note
+Source pp. 102–109 (Gu, Lillicrap, Sutskever and Levine, 2016, "Continuous deep Q-learning with model-based acceleration"): NAF's Q = A + V with A = −½(u − μ)ᵀP(u − μ), P = LLᵀ, "guarantees that the action that maximises the Q-function is always given by μ(x)"; model-guided exploration with iLQG, which "often does not result in significant improvement for Q-learning"; imagination rollouts and the two quotations on the slide; Table 1's honestly mixed results (DDPG against NAF, e.g. peg insertion within 5% of best in 130 episodes against 690, cheetah 2390 against 1590). Page 110's summary of the three ways: backprop "simple but potentially unstable"; imitation needs "an effective planning method: iLQR, MCTS, MPC"; simulated data "simple but not as sample-efficient as other methods". The keypoint's last line is the chain's next link, p. 126's "independent of task, dependent on dataset".
 :::
 
 ### The Dyna-style recipe — short rollouts from real states
@@ -1066,7 +1104,7 @@ Source pp. 100–101: the recipe (collect; learn p̂; repeat K times: sample s f
 :::
 
 ::: small
-**What breaks** — Dyna imagines from one state; a long imagined rollout compounds the model's error, as Act 1 showed.
+**What breaks** — a long imagined rollout compounds the model's error, as Act 1 showed; Dyna's one step is safe but adds little.
 **The change** — branch short rollouts from many real states, with the branch length set by how wrong the model is.
 :::
 
@@ -1100,6 +1138,7 @@ Raise $K$ and ==the real steps needed to reach that gain collapse==; bias the mo
 ::: reveal
 ::: keypoint
 What the model buys is ==more updates per real step, on transitions that look like real ones rather than the same real one replayed==; what it costs is the model's error, carried into the learner $K$ times per real step.
+Every way so far fitted the model on a prediction loss; the next act asks whether that was the right loss.
 :::
 :::
 
@@ -1107,42 +1146,14 @@ What the model buys is ==more updates per real step, on transitions that look li
 The widget's header records, for seeds 1 to 3, the real steps to reach the discounted Riccati gain 0.588 within 0.04 for K = 0, 1, 2, 5, 10, 20 with an unbiased model (a twenty-fold fall from K = 0 to K = 20), and where the gain settles when b̂ is biased by 0.3 (towards the biased model's own Riccati gain 0.659, further the larger K); read the numbers off the screen. An honest control, also in the header: on this linear heater a learner given the same 1 + K update passes with no imagined data settles equally fast, and a learner given the imagined data but one pass per update gains nothing. So the slide claims what the demo shows, that the model makes the extra updates legitimate; on the maze and on the robots of the papers the imagined transitions also reach states the real data did not. The learner is ddpg-gain's quadratic critic and gain actor, unchanged; only the buffer's contents differ.
 :::
 
-### The hazard, admitted by the method's own authors
-{sub: Gu, Lillicrap, Sutskever and Levine, "Continuous Deep Q-Learning with Model-Based Acceleration" · ICML 2016}
-
-::: cols
-::: col.red What breaks
-Imagination rollouts "can suffer from ==severe bias when the learned model is inaccurate==".\
-In continuous control it proved "very difficult to train non-linear neural network models for the dynamics that would actually improve the efficiency of Q-learning".\
-The fix that worked gave up expressiveness: ==iteratively refitted time-varying linear dynamics.==
-:::
-::: col What is worth keeping
-The same paper answers Lecture 8's wall from the other side.
-$$Q(x,u)=V(x)-\tfrac12\big(u-\mu(x)\big)^{\!\top}P(x)\big(u-\mu(x)\big)$$
-
-With $P(x)\succ0$ the maximising action is ==$\mu(x)$, analytically==: the continuous $\argmax$ solved by assuming LQR structure.
-:::
-:::
-
-::: reveal
-::: keypoint
-The 2016 verdict on Way 3 was simple but not as sample-efficient as the others; MBPO's short branches are the repair.
-==Every way so far fitted the model on a prediction loss; the next act asks whether that was the right loss.==
-:::
-:::
-
-::: note
-Source pp. 102–109 (Gu, Lillicrap, Sutskever and Levine, 2016, "Continuous deep Q-learning with model-based acceleration"): NAF's Q = A + V with A = −½(u − μ)ᵀP(u − μ), P = LLᵀ, "guarantees that the action that maximises the Q-function is always given by μ(x)"; model-guided exploration with iLQG, which "often does not result in significant improvement for Q-learning"; imagination rollouts and the two quotations on the slide; Table 1's honestly mixed results (DDPG against NAF, e.g. peg insertion within 5% of best in 130 episodes against 690, cheetah 2390 against 1590). Page 110's summary of the three ways: backprop "simple but potentially unstable"; imitation needs "an effective planning method: iLQR, MCTS, MPC"; simulated data "simple but not as sample-efficient as other methods". The keypoint's last line is the chain's next link, p. 126's "independent of task, dependent on dataset".
-:::
-
 ### Check — the same prediction score, different policies
 {q: 3}
 
 ::: quiz Two learned models have the same average one-step prediction error on the data.<br>Why can the policies learned from them perform differently?
-- Equal average prediction error guarantees equal control quality
-- Only the number of training epochs, with $\sum_i\lVert\hat f(s_i,a_i)-s'_i\rVert^2$ equal, can explain it
-- =Their errors sit in different states, and some states decide the action
-- A probabilistic model always produces a better policy than a deterministic one
+- Because equal average error on the data guarantees equal control, so the difference is noise in training
+- Because only the number of training epochs can differ once $\sum_i\lVert\hat f(s_i,a_i)-s'_i\rVert^2$ is equal
+- =Because their errors sit in different states, and some states decide the action
+- Because a probabilistic model always produces a better policy than a deterministic one
 An aggregate prediction score hides where the errors are. Way 1 multiplies the model's Jacobians, so an error in a slope matters; Way 2 plans in the model, so an error near the planned trajectory matters; Way 3 trains on imagined targets, so an error that changes the argmax matters. None of the three fitted the model to care about any of this, which is the problem Act 3 takes up.
 :::
 
@@ -1159,7 +1170,7 @@ What if the model were fitted for the decision it has to support?
 :::
 
 ::: widget model-use-ladder {"lit":["e2e"],"tag":"Act 3"}
-Row 3: the dynamics enter as an inductive bias on the planner or the policy, ==learned implicitly while the planning strategy is derived.==
+Row 3: the model is built into the planner or the policy and fitted while the decision is learned; ==an inductive bias, a structure the model is forced to have.==
 :::
 
 ::: reveal
@@ -1182,7 +1193,7 @@ $$\tau^*_{1:T}=\mathrm{MPC}(x_{\text{init}};\,C_t,f_\phi)=\argmin_{x_{1:T},u_{1:
 ::: reveal
 ::: keypoint
 The model is usually learned by the predictive loss $L\big(x_{t+1},f_\phi(x_t,u_t)\big)$: ==independent of the task, dependent on the dataset.==
-$\mathrm{MPC}(\cdot)$ maps a state to an action, which is what a policy is: treat it as a policy class and fit $\phi$ by a task loss $\ell$, what the planner did against what it should have done.
+$\mathrm{MPC}(\cdot)$ maps a state to an action, which is what a policy is: treat it as a policy class and fit $\phi$ by a task loss $\ell$, what the planner did against what it should have done; here an expert's actions are available, so $\ell$ is imitation.
 :::
 :::
 
@@ -1196,7 +1207,7 @@ Source pp. 125–126 (the second author's deck): the two loop pictures with thei
 |---|---|---|---|
 | a model? | no | yes | yes |
 | the thing trained | the policy $\pi(\cdot)$ | the model $f(\cdot)$ | the model $f(\cdot)$, and perhaps the cost $c(\cdot)$ |
-| the loss | task loss | ==model prediction loss== | ==task loss== |
+| the loss | task loss: the return | ==model prediction loss== | ==task loss: here, imitation of the expert== |
 | execution | policy | planning | planning |
 :::
 
@@ -1212,33 +1223,34 @@ Source p. 127, the three-column table verbatim. Read against the ladder: column 
 :::
 
 ### Differentiate a solution — first with one number
-::: widget route-pictures {"mode":"onenum","try":"Drag θ","tryAt":"bar"}
-A one-step planner chooses $u^*$ by minimising $\tfrac12(u-\theta)^2+\tfrac12u^2$; the answer is $u^*=\theta/2$.
-Slide $\theta$ and ==the minimiser moves at slope one half==, so a loss on $u^*$ has a derivative in $\theta$.
+::: widget route-pictures {"mode":"onenum","try":"Drag φ","tryAt":"bar"}
+A one-step planner chooses $u^*$ by minimising $\tfrac12(u-\phi)^2+\tfrac12u^2$, $\phi$ the one number its model has; the answer is $u^*=\phi/2$.
+Slide $\phi$ and ==the minimiser moves at slope one half==, so a loss on $u^*$ has a derivative in $\phi$.
 :::
 
 ::: reveal
 ::: keypoint
-We never differentiated $u^*$ directly; we differentiated the condition it satisfies, $2u^*-\theta=0$, to get $du^*/d\theta=\tfrac12$.
+We never differentiated $u^*$ directly; we differentiated the condition it satisfies, $2u^*-\phi=0$, to get $du^*/d\phi=\tfrac12$.
 ==The KKT method is this calculation with several variables and constraints.==
 :::
 :::
 
 ::: note
-At θ = 0 the planner outputs 0; with the expert action 1 and ℓ = ½(u* − 1)², dℓ/dθ = (u* − 1)·½ = −0.5, so θ should increase. The widget prints both derivatives as θ moves. This slide is the course's own on-ramp to the paper's derivation, which the next slide gives in the paper's notation.
+At φ = 0 the planner outputs 0; with the expert action 1 and ℓ = ½(u* − 1)², dℓ/dφ = (u* − 1)·½ = −0.5, so φ should increase. The widget prints both derivatives as φ moves. This slide is the course's own on-ramp to the paper's derivation, which the next slide gives in the paper's notation.
 :::
 
 ### Is the $\argmin$ differentiable? Partially, yes — differentiate the KKT conditions
 {math: compact}
 
-For the convex planning subproblem, an LQR or a QP, $\min_z\tfrac12z^\top Qz+q^\top z$ subject to $Az=b$.\
-$z$ stacks the states and controls, $Q$ and $q$ are the cost, $A$ and $b$ the dynamics constraint, $\nu$ its multiplier:
+The last slide differentiated the condition $2u^*-\phi=0$; now the condition is a linear system, treated the same way.\
+The subproblem, an LQR or a QP: $\min_z\tfrac12z^\top Qz+q^\top z$ subject to $Az=b$, $z$ the stacked states and controls, $\nu$ the multiplier.\
+$Q,q$ the cost (not NAF's $Q$), $A,b$ the dynamics; partially: a locally unique optimum and an invertible KKT matrix.
 
 $$\begin{aligned}
 Qz^*+q+A^\top\nu^*&=0,\qquad Az^*-b=0 &&\red{\scriptstyle\text{Lecture 1's KKT conditions}}\\
 \step{1}{}&\step{1}{dQ\,z^*+Q\,dz+dq+dA^\top\nu^*+A^\top d\nu=0,\qquad dA\,z^*+A\,dz-db=0} &&\step{1}{\red{\scriptstyle\text{take differentials of both}}}\\
 \step{2}{}&\step{2}{\begin{bmatrix}Q&A^\top\\A&0\end{bmatrix}\begin{bmatrix}dz\\d\nu\end{bmatrix}=-\begin{bmatrix}dQ\,z^*+dq+dA^\top\nu^*\\dA\,z^*-db\end{bmatrix}} &&\step{2}{\red{\scriptstyle\text{linear in } (dz,d\nu)\text{; the forward pass's matrix}}}\\
-\step{3}{}&\step{3}{\begin{bmatrix}Q&A^\top\\A&0\end{bmatrix}\begin{bmatrix}d_z\\d_\nu\end{bmatrix}=-\begin{bmatrix}\nabla_{z^*}\ell\\0\end{bmatrix}} &&\step{3}{\red{\scriptstyle\text{one more solve, the loss's gradient on the right}}}\\
+\step{3}{}&\step{3}{\begin{bmatrix}Q&A^\top\\A&0\end{bmatrix}\begin{bmatrix}d_z\\d_\nu\end{bmatrix}=-\begin{bmatrix}\nabla_{z^*}\ell\\0\end{bmatrix}} &&\step{3}{\red{\scriptstyle\text{a second pair } (d_z,d_\nu)\text{, solved against the loss's gradient}}}\\
 \step{4}{}&\step{4}{\nabla_q\ell=d_z,\quad\nabla_b\ell=-d_\nu,\quad\nabla_Q\ell=\tfrac12\big(d_zz^{*\top}+z^*d_z^\top\big)} &&\step{4}{\red{\scriptstyle\text{the parameters' gradients, from the same pair}}}\\
 \step{4}{}&\step{4}{\nabla_A\ell=d_\nu z^{*\top}+\nu^*d_z^\top} &&\step{4}{\red{\scriptstyle\text{the chain rule, once}}}
 \end{aligned}$$
@@ -1246,7 +1258,7 @@ Qz^*+q+A^\top\nu^*&=0,\qquad Az^*-b=0 &&\red{\scriptstyle\text{Lecture 1's KKT c
 ::: reveal
 ::: keypoint
 The backward pass is one more solve of the same structure as the forward pass.
-==For an LQR that solve is itself an LQR==, because an LQR's KKT system is the banded one a Riccati sweep solves; the loss's gradient is its linear cost.
+==For an LQR that solve is itself an LQR==, its KKT system being the banded one a Riccati sweep solves.
 :::
 :::
 
@@ -1280,7 +1292,7 @@ The loss is on the actions the planner produces, and the gradient reaches $\phi$
 ### The same, on the heater — fit to predict or fit to control
 ::: widget task-vs-prediction {"seed":5}
 The heater with a bend the model class cannot express, fitted twice: once to minimise prediction error, once to minimise the task loss through the planner.
-Move the task away from the data and ==the task-fitted model becomes a worse predictor and a better controller.==
+Widen the spread of states the task starts from, the slider, so that it leaves the data, and ==the task-fitted model becomes a worse predictor and a better controller.==
 :::
 
 ::: note
@@ -1298,14 +1310,14 @@ Source pp. 135–136: the two imitation losses (trajectory matching for LQR, act
 
 ::: small
 **What breaks** — an ordinary network fits the plant as well, but the planner inside it solves a non-convex program and its decisions "vary dramatically".
-**The change** — constrain the network to be convex in its input, so that the predictive-control problem is a convex program.
+**The change** — constrain the network to be convex in its input and put it into a cost that is convex and non-decreasing in the predicted states; then the problem is convex in the actions.
 :::
 
 An input-convex network is convex in its input by construction:
 
 $$\begin{aligned}
-z_{i+1}&=g_i\big(W_i^{(z)}z_i+W_i^{(y)}y+b_i\big),\qquad f(y;\phi)=z_k &&\red{\scriptstyle\text{the input passed through to every layer}}\\
-\step{1}{}&\step{1}{f \text{ convex in } y\ \text{ if }\ W^{(z)}\ge0,\ g_i \text{ convex and non-decreasing}} &&\step{1}{\red{\scriptstyle\text{a convex non-decreasing function of a convex function is convex}}}
+h_{i+1}&=g_i\big(W_i^{(h)}h_i+W_i^{(y)}y+b_i\big),\qquad f(y;\phi)=h_k &&\red{\scriptstyle\text{layers } h_i\text{; the input } y \text{ passed through to every layer}}\\
+\step{1}{}&\step{1}{f \text{ convex in } y\ \text{ if }\ W^{(h)}\ge0,\ g_i \text{ convex and non-decreasing}} &&\step{1}{\red{\scriptstyle\text{a convex non-decreasing function of a convex function is convex}}}
 \end{aligned}$$
 
 ::: reveal
@@ -1329,8 +1341,8 @@ Source pp. 51–56: p. 51 is the professor's inductive-bias taxonomy (representa
 :::
 
 ::: small
-**What breaks** — Version 4's objective spends the model's capacity on reconstructing pixels the planner never looks at.
-**The change** — drop the decoder; fit the latent model by predicting the reward, the value and the next latent, and plan in it.
+**What breaks** — V-JEPA 2 dropped the decoder but still fits its latent for prediction alone, whatever the task.
+**The change** — fit the latent model on the planner's own quantities, the reward, the value and the next latent, and plan in it.
 :::
 
 $$\mathcal L(\phi)=\sum_{t}\Big[\big\lVert \hat z_{t+1}-\text{sg}\big(\text{enc}_\phi(o_{t+1})\big)\big\rVert^2+\big(\hat r_t-r_t\big)^2+\big(\hat Q_t-y_t\big)^2\Big],\qquad \red{\text{no }\lVert \hat o_t-o_t\rVert^2}$$
@@ -1340,8 +1352,8 @@ $\hat z_{t+1}$ is the latent model's prediction, sg stops the gradient through t
 
 ::: reveal
 ::: keypoint
-MuZero (2020) and EfficientZero (2021, 2024) did the same for tree search: a model trained to predict reward, value and policy, never the observation, and Atari learned in a hundred thousand frames.
 ==A model is fitted for its use when its loss is the use's own quantities: value and reward, or the task loss through the planner.==
+MuZero (2020) and EfficientZero (2021, 2024) did the same for tree search: a model trained to predict reward, value and policy, never the observation, and Atari learned in a hundred thousand frames.
 :::
 :::
 
@@ -1353,7 +1365,7 @@ Not in the source deck; added 2026-11-28. TD-MPC2 (Hansen, Su and Wang, ICLR 202
 {sub: Hafner, Lillicrap, Ba and Norouzi, "Dream to Control: Learning Behaviors by Latent Imagination" · ICLR 2020}
 
 ::: paper
-- Why it is here | Model and policy learned together: Way 1's chain in a latent space, cut by a critic.
+- Why it is here | The model still fitted on Version 4's objective; row 3 because the actor is trained inside it, by imagination, as the model trains.
 - What it is | A Google Brain paper: a latent world model from images, an actor trained by backpropagating imagined returns, a critic for the tail.
 - Why it matters | Its third version learned 150 tasks in eight domains with one configuration, and Minecraft diamonds from scratch; Nature, 2025.
 :::
@@ -1400,7 +1412,7 @@ Sometimes it is harder to learn than the policy.
 ::: cols
 ::: col Learning the model takes time and data
 Expressibility against tractability: ==expressive model classes are not fast==, and fast model classes are not expressive.\
-A linear model fits in a line and plans in a Riccati sweep; a network fits anything and compounds its error.
+A linear model fits in a line and plans in a Riccati sweep; a network fits anything and extrapolates anywhere, and a rollout compounds either's error.
 :::
 ::: col.accent Learning a model relies on assumptions
 Linearisability, continuity, smoothness, a Markov state.\
@@ -1436,8 +1448,8 @@ The same figure as the opening with every row lit, as Lecture 9 and 10 closed on
 :::
 
 ### One loop, the use of the model changed
-::: widget mdp-pictures {"mode":"ladder","start":0,"upto":5,"plates":[{"title":"Version 1","line":"collect D under π₀; fit the model; then:","formula":"\\text{plan } u_{0:H} \\text{ through } f_φ,\\ \\red{\\text{execute all of it}}","note":"the plan goes where the data is not","loop":"once"},{"title":"Version 2","line":"collect, fit, plan, execute, and:","formula":"\\red{\\text{append } (s,a,s') \\text{ to } D} \\text{ and refit}","note":"the training distribution follows the plan","loop":"refit each round"},{"title":"Version 3, MPC","line":"at every step t:","formula":"\\text{plan } u_{t:t+H} \\text{ through } f_φ,\\ \\red{\\text{execute } u_t \\text{ only}},\\ \\text{measure}","note":"re-planning helps with model errors","loop":"every step; refit every N"},{"title":"Version 3+, PETS","line":"at every step t, with an ensemble:","formula":"\\text{plan against } \\red{\\{f_{φ_i}\\}_{i=1}^N} \\text{ by particles},\\ \\text{execute } u_t","note":"the fan inside the search","loop":"every step"},{"title":"Dyna, MBPO","line":"for each real step, K times:","formula":"s ∼ B,\\ \\red{s' ∼ p̂_φ(·|s,a) \\text{ for } h \\text{ steps}},\\ \\text{learn on } (s,a,s',r)","note":"the model makes data for Lecture 8's or 10's learner","loop":"K imagined per real"},{"title":"End to end","line":"fit the model through the planner:","formula":"φ ← φ − α\\,\\red{∇_φ\\, ℓ(\\text{MPC}(x; f_φ))}","note":"the loss moves from prediction to task","loop":"per batch"}]}
-Each plate fixes what the one above it broke: ==the plan off the data, the uncorrected mistake, the compounding rollout, the trusted mean, the search at every step, the wrong loss.==
+::: widget mdp-pictures {"mode":"ladder","start":0,"upto":5,"plates":[{"title":"Version 1","line":"collect D under π₀; fit the model; then:","formula":"\\text{plan } u_{0:H} \\text{ through } f_φ,\\ \\red{\\text{execute all of it}}","note":"the plan goes where the data is not","loop":"once"},{"title":"Version 2","line":"collect, fit, plan, execute, and:","formula":"\\red{\\text{append } (s,a,s') \\text{ to } D} \\text{ and refit}","note":"the training distribution follows the plan","loop":"refit each round"},{"title":"Version 3, MPC","line":"at every step t:","formula":"\\text{plan } u_{t:t+H} \\text{ through } f_φ,\\ \\red{\\text{execute } u_t \\text{ only}},\\ \\text{measure}","note":"re-planning helps with model errors","loop":"every step; refit every n"},{"title":"Version 3+, PETS","line":"at every step t, with an ensemble:","formula":"\\text{plan against } \\red{\\{f_{φ_i}\\}_{i=1}^B} \\text{ by particles},\\ \\text{execute } u_t","note":"the fan inside the search","loop":"every step"},{"title":"Dyna, MBPO","line":"for each real step, K times:","formula":"s ∼ B,\\ \\red{s' ∼ p̂_φ(·|s,a) \\text{ for } h \\text{ steps}},\\ \\text{learn on } (s,a,s',r)","note":"the model makes data for Lecture 8's or 10's learner","loop":"K imagined per real"},{"title":"End to end","line":"fit the model through the planner:","formula":"φ ← φ − α\\,\\red{∇_φ\\, ℓ(\\text{MPC}(x; f_φ))}","note":"the loss moves from prediction to task","loop":"per batch"}]}
+Each plate fixes what the one above it broke: ==the plan off the data; the uncorrected mistake and the compounding rollout; the trusted mean; the search at every step; the wrong loss.==
 Six plates; Ways 1 and 2 stand beside them, one differentiating the rollout, the other copying Version 3's plans.
 :::
 
@@ -1451,7 +1463,7 @@ Lecture 1 optimised a wind-farm layout with a trust region and the controller he
 Neither could touch the controller.
 :::
 
-$$\min_{p}\ \sum_t\mathcal L\big(x_{t+1},u^*_t;p\big)\quad\text{s.t.}\quad u^*_{0:T-1}=\argmin_u\sum_t\mathcal L\big(x_{t+1},u_t;p\big),\quad x_{t+1}=f(x_t,u_t;p)$$
+$$\min_{p}\ \sum_t c\big(x_{t+1},u^*_t;p\big)\quad\text{s.t.}\quad u^*_{0:T-1}=\argmin_u\sum_t c\big(x_{t+1},u_t;p\big),\quad x_{t+1}=f(x_t,u_t;p)$$
 
 ::: reveal
 ::: keypoint
@@ -1466,13 +1478,13 @@ This slide is the course's own, not the source deck's; the source supports it wi
 :::
 
 ### What we hand on
-::: algorithm Version 2, with one line removed | what Lecture 12 inherits
+::: algorithm Version 2, with one line struck and one moved to the end | what Lecture 12 inherits
 [run] a behaviour policy to collect $\mathcal D=\{(s,a,r,s')_i\}$ // a fixed log, collected by someone else
 [repeat]
   [fit] a model, a value or a policy on $\mathcal D$
   [plan] or improve the policy
-  [execute] on the real system
   ! [append] $\red{\cancel{\{(s,a,s')_j\}\ \text{to } \mathcal D}}$ // struck out: no new transitions during training
+[execute] on the real system, once, after training // deploy
 ---
 every method today appended to $\mathcal D$ and let the world correct the model; Lecture 12 removes that line and asks what survives
 :::
@@ -1494,16 +1506,17 @@ Lecture 12's opening says "Lectures 8–11 could collect new transitions during 
 ::: table center
 | Symbol | Meaning | Symbol | Meaning |
 |---|---|---|---|
-| $f$, $\hat f$, $f_\phi$ | true, fitted, parameterised dynamics | $x,u,k$ and $\hat a,\hat b$ | the heater's state, control, gain; the fitted model |
-| $\pi_0$, $\pi_f$ | base policy; the plan's induced policy | $\sigma_s^2$, $\sigma_m^2$ | systemic noise; model uncertainty |
-| $\mathcal D$, $\mathcal B$ | the transition dataset; the replay buffer | $H$, $h$, $K$, $N$ | horizon; branch; imagined updates; refit period |
-| $p(\tau)$, $\bar p(\tau)$ | a trajectory distribution; the previous one | $\rho$; $\lambda$, $\rho_t$ | Act 1's per-step amplification; GPS's multipliers and penalty |
+| $f$, $\hat f$, $f_\phi$ | true, fitted, parameterised dynamics | $x,u,k$, $\hat a,\hat b$ | the heater's state, control, gain; its fitted model |
+| $\pi_0$, $\pi_f$ | base policy; the plan's induced policy | $\sigma_s^2$, $\sigma_m^2$ | the system's noise; model uncertainty |
+| $\mathcal D$, $\mathcal B$ | the transition dataset; the replay buffer | $H$, $h$, $K$ | horizon; branch length; imagined updates per step |
+| $B$, $n$, $L$, $M$ | ensemble size; refit period; GP window; samples | $\rho$, $\epsilon$ | the closed-loop factor; the one-step error |
+| $p(\tau)$, $\bar p(\tau)$ | a trajectory distribution; the previous one | $\lambda$, $\mu_t$, $\delta$ | GPS's multipliers, penalty weight, radius |
 | $\mathrm{MPC}(x;C,f_\phi)$ | the planner as a function of the state | $\ell$, $L$ | the task loss; the prediction loss |
-| $z$, $o$, $g_\psi$ | latent state; observation; encoder | $Q$, $A$, $P$ | NAF's value, advantage and curvature |
+| $z$, $o$, $g_\psi$ | latent (and the QP's variable); observation; encoder | $Q,q$, $A,b$; $P$ | the QP's cost and constraint; NAF's curvature |
 :::
 
 ::: note
-Two clashes to say aloud: the source writes θ for the model and the policy alike, this deck writes φ for every model and θ for every policy, and the one-number planner's θ in Act 3 is the widget's letter for the planner's own parameter; N is the refit period in Version 3 and the ensemble size in PETS; k is the heater's gain and k_t GPS's feed-forward offset; λ is GPS's multiplier and PLATO's fixed weight; L is the prediction loss in Act 3 and the GP's window in Act 1. The ensemble's σ_m is Lecture 5's; the GP's is Lecture 4's.
+Clashes to say aloud: the source writes θ for the model and the policy alike, this deck writes φ for every model, the one-number planner's parameter included, and θ for every policy; k is the heater's gain and k_t GPS's feed-forward offset; λ is GPS's multiplier and PLATO's fixed weight; L is the prediction loss in Act 3 and the GP's window in Act 1; z is the latent state and the QP's stacked variable; Q is NAF's value on the hazard slide and the QP's cost matrix in Act 3. The ensemble size is B and the refit period n since this pass, so N is free for sample counts. The ensemble's σ_m is Lecture 5's; the GP's is Lecture 4's.
 :::
 
 ### Reading guide — choose how much of the learned model to trust

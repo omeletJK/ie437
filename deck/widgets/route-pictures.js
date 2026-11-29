@@ -40,12 +40,12 @@
                     each dot an imagined rollout of h blue arrow segments
                     leaving the curve at a slight angle. Slider "branch
                     length h", 1…5, default 1. Not stepped.  620 × 300.
-   mode "onenum"    the one-number planner u*(θ) = arg min ½(u − θ)² + ½u²,
-                    whose answer is θ/2. Left: the cost in u for the current
-                    θ with its minimum marked. Right: u* against θ, slope ½,
+   mode "onenum"    the one-number planner u*(φ) = arg min ½(u − φ)² + ½u²,
+                    whose answer is φ/2. Left: the cost in u for the current
+                    φ with its minimum marked. Right: u* against φ, slope ½,
                     the expert action 1 dashed, the loss ℓ = ½(u* − 1)² and
                     the two derivatives printed with their values. Slider
-                    "θ", −2…3, default 0. Not stepped.  760 × 290.
+                    "φ", −2…3, default 0. Not stepped.  760 × 290.
    ============================================================ */
 IE437.widget('route-pictures', function (host, opts) {
   var E = IE437.el;
@@ -391,11 +391,11 @@ IE437.widget('route-pictures', function (host, opts) {
     var W = 760, H = 290, s = svg(W, H), g = layer(s);
     var us = theta / 2, loss = 0.5 * (us - 1) * (us - 1), dl = (us - 1) * 0.5;
     function f3(v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
-    /* left: the cost in u for this θ */
+    /* left: the cost in u for this φ */
     var lx = 46, lw = 300, ly = 38, lh = 160;
     function X(u) { return lx + (u + 3) / 7 * lw; }
     function Y(J) { return ly + lh - J / 12 * lh; }
-    mt(g, lx, 24, '\\text{the planner’s cost } ½(u − \\theta)^2 + ½u^2 \\text{ for this } \\theta', { 'font-size': 10.5 });
+    mt(g, lx, 24, '\\text{the planner’s cost } ½(u − \\phi)^2 + ½u^2 \\text{ for this } \\phi', { 'font-size': 10.5 });
     E('rect', { x: lx, y: ly, width: lw, height: lh, fill: PANEL, stroke: PANEL2 }, g);
     E('line', { x1: X(0), x2: X(0), y1: ly, y2: ly + lh, stroke: INK, 'stroke-opacity': .18 }, g);
     [-3, -2, -1, 0, 1, 2, 3, 4].forEach(function (t) { tx(g, X(t), ly + lh + 13, String(t).replace('-', '−'), { 'text-anchor': 'middle', 'font-size': 9.5, fill: SLATE }); });
@@ -407,18 +407,18 @@ IE437.widget('route-pictures', function (host, opts) {
     var Jm = 0.5 * (us - theta) * (us - theta) + 0.5 * us * us;
     E('line', { x1: X(us), x2: X(us), y1: Y(Jm), y2: ly + lh, stroke: BLUE, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, g);
     E('circle', { cx: X(us), cy: Y(Jm), r: 5.5, fill: BLUE }, g);
-    mt(g, X(us) + 9, Y(Jm) - 8, 'u^* = \\theta/2', { fill: BLUE, 'font-size': 11 });
-    /* right: u* against θ */
+    mt(g, X(us) + 9, Y(Jm) - 8, 'u^* = \\phi/2', { fill: BLUE, 'font-size': 11 });
+    /* right: u* against φ */
     var rx = 420, rw = 300, ry = 38, rh = 160;
     function TX(t) { return rx + (t + 2) / 5 * rw; }
     function TY(v) { return ry + rh - (v + 1.5) / 3.5 * rh; }
-    mt(g, rx, 24, '\\text{the planner’s answer } u^*(\\theta) = \\theta/2 \\text{ against } \\theta', { 'font-size': 10.5 });
+    mt(g, rx, 24, '\\text{the planner’s answer } u^*(\\phi) = \\phi/2 \\text{ against } \\phi', { 'font-size': 10.5 });
     E('rect', { x: rx, y: ry, width: rw, height: rh, fill: PANEL, stroke: PANEL2 }, g);
     E('line', { x1: rx, x2: rx + rw, y1: TY(0), y2: TY(0), stroke: INK, 'stroke-opacity': .18 }, g);
     E('line', { x1: TX(0), x2: TX(0), y1: ry, y2: ry + rh, stroke: INK, 'stroke-opacity': .18 }, g);
     [-2, -1, 0, 1, 2, 3].forEach(function (t) { tx(g, TX(t), ry + rh + 13, String(t).replace('-', '−'), { 'text-anchor': 'middle', 'font-size': 9.5, fill: SLATE }); });
     [-1, 0, 1, 2].forEach(function (t) { tx(g, rx - 5, TY(t) + 3.5, String(t).replace('-', '−'), { 'text-anchor': 'end', 'font-size': 9.5, fill: SLATE }); });
-    mt(g, rx + rw + 10, ry + rh + 13, '\\theta', { 'font-size': 11 });
+    mt(g, rx + rw + 10, ry + rh + 13, '\\phi', { 'font-size': 11 });
     E('line', { x1: TX(-2), x2: TX(3), y1: TY(1), y2: TY(1), stroke: AMBER, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
     tx(g, TX(-2) + 5, TY(1) - 5, 'expert action 1', { fill: AMBER, 'font-size': 10 });
     path(g, 'M' + TX(-2) + ' ' + TY(-1) + 'L' + TX(3) + ' ' + TY(1.5), INK, 1.8);
@@ -428,11 +428,11 @@ IE437.widget('route-pictures', function (host, opts) {
     mt(g, TX(theta) + (left ? -9 : 9), TY(us) - 7, 'u^*', { fill: BLUE, 'font-size': 11, 'text-anchor': left ? 'end' : 'start' });
     mt(g, rx + 6, ry + rh - 6, '\\text{red: the gap } u^* − 1 \\text{ the loss measures}', { fill: RED, 'font-size': 9.5 });
     /* the four numbers, left column for the planner, right column for the loss */
-    mt(g, lx, 232, '\\theta = \\text{' + f3(theta) + '}, \\quad u^* = \\theta/2 = \\text{' + f3(us) + '}', { 'font-size': 11.5 });
-    mt(g, lx, 254, 'du^*/d\\theta = ½', { 'font-size': 11.5, fill: BLUE });
+    mt(g, lx, 232, '\\phi = \\text{' + f3(theta) + '}, \\quad u^* = \\phi/2 = \\text{' + f3(us) + '}', { 'font-size': 11.5 });
+    mt(g, lx, 254, 'du^*/d\\phi = ½', { 'font-size': 11.5, fill: BLUE });
     mt(g, rx, 232, 'ℓ = ½(u^* − 1)^2 = \\text{' + loss.toFixed(3) + '}', { 'font-size': 11.5, fill: RED });
-    mt(g, rx, 254, 'dℓ/d\\theta = (u^* − 1)·½ = \\text{' + f3(dl) + '}', { 'font-size': 11.5, fill: RED });
-    tx(g, W / 2, H - 8, 'the loss moves with θ only because the planner’s answer does: the gradient passes through the arg min', { fill: SLATE, 'font-size': 10.5, 'text-anchor': 'middle' });
+    mt(g, rx, 254, 'dℓ/d\\phi = (u^* − 1)·½ = \\text{' + f3(dl) + '}', { 'font-size': 11.5, fill: RED });
+    tx(g, W / 2, H - 8, 'the loss moves with φ only because the planner’s answer does: the gradient passes through the arg min', { fill: SLATE, 'font-size': 10.5, 'text-anchor': 'middle' });
   }
 
   var DRAW = { chain: drawChain, bias: drawBias, stages: drawStages, rows: drawRows, triangle: drawTriangle, arrows: drawArrows, onenum: drawOnenum };
@@ -445,7 +445,7 @@ IE437.widget('route-pictures', function (host, opts) {
     dial = IE437.slider(host.querySelector('[data-sl]'), { label: 'branch length h', min: 1, max: 5, step: 1, value: hLen,
       fmt: function (v) { return String(v); }, on: function (v) { hLen = v; render(0); } });
   } else if (MODE === 'onenum') {
-    dial = IE437.slider(host.querySelector('[data-sl]'), { label: 'θ', min: -2, max: 3, step: 0.1, value: theta,
+    dial = IE437.slider(host.querySelector('[data-sl]'), { label: 'φ', min: -2, max: 3, step: 0.1, value: theta,
       fmt: function (v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(1); }, on: function (v) { theta = v; render(0); } });
   }
   render(0);
