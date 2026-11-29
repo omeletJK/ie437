@@ -1,6 +1,6 @@
 # IE437 final project · Choose a decision and design a synthetic input
 
-Choose any recurring decision that matters to someone in an industry or in everyday life. Start with a person and an action they could take. “Every ___, this person uses ___ to decide ___, aiming to improve ___ under ___ constraints.” Which part of their current practice would a better decision improve? [Project brief](assignment.md)
+Choose any recurring decision that matters to someone in an industry or in everyday life. Start with a person and an action they could take. “Every ___, this person uses ___ to decide ___, aiming to improve ___ under ___ constraints.” Which part of their current practice would a better decision improve? [Project brief](IE437-Final-Project.md)
 
 ## Work from the decision to the data
 

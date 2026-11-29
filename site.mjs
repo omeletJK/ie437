@@ -27,6 +27,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const MD = path.join(ROOT, 'md');
 const DECK = path.join(ROOT, 'deck');
 const OUT = path.join(ROOT, 'html');
+const BRIEF_NAME = 'IE437-Final-Project.md';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
   .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -81,7 +82,7 @@ function chapters() {
 /* ---------------- announcements -----------------------------------
    ## 2026-09-01 · Title      one entry; `{pin}` on the next line
    pins it above the rest and never expires.                        */
-function announcements() {
+function announcements(brief) {
   const file = path.join(MD, '_ANNOUNCEMENTS.md');
   if (!fs.existsSync(file)) return [];
   const { body } = readFm(file);
@@ -97,7 +98,13 @@ function announcements() {
     if (!cur) continue;
     if (/^\{pin\}\s*$/.test(line.trim())) { cur.pin = true; continue; }
     if (line.trim() === '{feature}') { cur.featured = true; continue; }
-    cur.lines.push(line);
+    if (line.trim() === '{final-project-faq}') {
+      const faq = brief.split('\n## OCP runtime FAQ\n')[1]?.split('\n## ')[0].trim();
+      if (!faq) throw new Error('The final project notice needs the OCP runtime FAQ from the student brief.');
+      cur.lines.push(faq);
+    } else {
+      cur.lines.push(line);
+    }
   }
   if (cur) out.push(cur);
 
@@ -290,13 +297,10 @@ function projectBlock(p) {
   </div>`;
 }
 
-function writeFinalProject(styles) {
-  const filename = 'IE437-Final-Project.md';
-  const source = path.join(ROOT, 'teaching', 'final-project-ocp', 'student', filename);
-  const markdown = fs.readFileSync(source, 'utf8');
+function writeFinalProject(styles, markdown) {
   const output = path.join(OUT, 'final-project');
   fs.mkdirSync(output, { recursive: true });
-  fs.writeFileSync(path.join(output, filename), markdown);
+  fs.writeFileSync(path.join(output, BRIEF_NAME), markdown);
   fs.writeFileSync(path.join(output, 'index.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -305,7 +309,7 @@ ${styles}
 </head><body>
 <header class="briefbar"><nav class="briefwrap" aria-label="Project navigation">
   <a href="../#notices">&larr; IE437 course home</a>
-  <a class="btn ghost" href="${filename}" download="${filename}">Download Markdown</a>
+  <a class="btn ghost" href="${BRIEF_NAME}" download="${BRIEF_NAME}">Download Markdown</a>
 </nav></header>
 <main class="briefwrap project-brief">${mdBlock(markdown)}</main>
 </body></html>\n`);
@@ -352,7 +356,8 @@ export function writeSite() {
   const { fm, body } = readFm(path.join(MD, '_SITE.md'));
   const chs = chapters();
   const byCh = new Map(chs.map(c => [c.ch, c]));
-  const news = announcements();
+  const brief = fs.readFileSync(path.join(ROOT, 'teaching', 'final-project-ocp', 'student', BRIEF_NAME), 'utf8');
+  const news = announcements(brief);
   const featured = news.find(notice => notice.featured);
   const syl = syllabus();
   const assignments = publishAssignments(ROOT);
@@ -415,7 +420,7 @@ export function writeSite() {
 
   const styles = `<style>${faceCSS('fonts.css', 'display.css')}</style>
 <style>${fs.readFileSync(path.join(DECK, 'site.css'), 'utf8')}</style>`;
-  writeFinalProject(styles);
+  writeFinalProject(styles, brief);
   const doc = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

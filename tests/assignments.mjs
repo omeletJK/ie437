@@ -46,6 +46,16 @@ assert.match(briefPage, /<h2>Final submission<\/h2>/);
 assert.deepEqual(fs.readFileSync(path.join(briefDir, briefName)),
   fs.readFileSync(path.join(root, 'teaching/final-project-ocp/student', briefName)));
 
+// Both ways to reach the FAQ must show every answer from the downloadable brief.
+const faqURL = 'final-project/#ocp-runtime-faq';
+const faqNotice = landing.split('<article class="notice"').find(row => row.includes('<h3><a href="' + faqURL + '">'));
+assert.ok(faqNotice, 'The FAQ notice title must open the FAQ in the brief');
+assert.ok(briefPage.includes('id="ocp-runtime-faq"'));
+const faqOnHome = faqNotice.match(/<div class="body">([\s\S]*?)<\/div>/)[1].trim();
+const faqInBrief = briefPage.match(/<h2>OCP runtime FAQ<\/h2>([\s\S]*?)<h2>/)[1].trim();
+assert.equal(faqOnHome, faqInBrief);
+assert.deepEqual([...faqInBrief.matchAll(/<strong>(\d+)\./g)].map(match => Number(match[1])), [1, 2, 3, 4, 5, 6]);
+
 const { publishAssignments } = await import('../assignments.mjs');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'ie437-assignments-'));
 const catalog = path.join(temp, 'md/_ASSIGNMENTS.md');

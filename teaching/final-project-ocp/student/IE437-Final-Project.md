@@ -43,7 +43,7 @@ For example, a one-hour job can start at 09:00 for KRW 6,000 or at 10:00 for KRW
 
 1. **Propose the problem.** Describe the user, decision variables, data and units, objective, hard constraints and supported size in about one page. Start your API Spec with this material. Have one tiny input and a prediction you can explain. **Suggested checkpoint on 4 December.**
 2. **Implement the model, algorithm and checker.** Use an appropriate course method or optimisation library. Compare your method with the current rule. From the original input and the returned decision, independently recompute every hard constraint and the objective. Test the checker against a hand calculation or enumeration.
-3. **Package the engine locally.** Follow the public OCP server format. Start your service, discover its capabilities, submit your own data and use the returned job ID to retrieve the result and checks.
+3. **Package the engine locally.** Follow the public OCP server format. Start your service, discover its capabilities, submit your own data and use the returned job ID to retrieve the result and checks. [OCP runtime FAQ](#ocp-runtime-faq)
 4. **Deploy the OCP server first.** Push or merge into the deployment branch specified by the TA. The first Render service runs your algorithm API, checker and OCP wrapper together. At the midpoint, the teaching team will try a new remote job before opening the app. **Suggested checkpoint on 11 December.**
 5. **Build the customer application.** Use an LLM to help implement customer A's workflow and adapt it for B. Let the LLM read the discovered contract when mapping each customer's input to the server. The second Render service hosts the app. Try both workflows with a classmate. **Suggested peer trial on 18 December.**
 6. **Hand in the three items below.** Open the app in a fresh browser, change an input and reopen the resulting job. Check that your deployed server version agrees with your API Spec.
@@ -73,6 +73,28 @@ The course checkout includes the descriptor reference in `spec/server-package/RE
 Make both customer workflows reachable from one app home page. For each, show the user what to enter, the units, the action to take, the objective value and a relevant constraint. Show the remote job ID and let the user reopen the result. If the server cannot produce a plan, explain what the user can check or change.
 
 Run A and B on the **same base data, same remote endpoint and same released API version**. Let B change a meaningful objective or constraint through the API. Show the effective settings so a peer can explain why the decision, cost or feasibility changed. During a checkpoint, be ready to explain one LLM suggestion you adopted or corrected and the run you used to verify it.
+
+For example, customer A can dispatch all available boxes. Customer B reserves two for walk-in orders. Give both customers the same stock and orders, expose the reserve as an API setting, and show which deliveries B can still make. A classmate should be able to explain the cost of keeping those two boxes.
+
+<a id="ocp-runtime-faq"></a>
+
+## OCP runtime FAQ
+
+These six questions came up when building a local HTTP server and a two-customer app with the course version of OCP. Use them during stage 3.
+
+**1. What goes in `effective_configuration`?** Return the configuration your connector received. The runtime has already merged `configuration_defaults` with the requested settings. Changing or adding a field in that object fails the job with `EFFECTIVE_CONFIGURATION_DRIFT`. Put quantities the solver derives, such as the number of sites actually used, in a declared result field.
+
+**2. How does `ocp_describe` find my API?** Call `ocp_context` first. Pass the discovered `server_id` and digest (as `expected_digest`) to `ocp_describe`, and choose a `section`. The `api` section with `item_id` set to `contract` returns the API identity and version. Omit `item_id` to list a section such as `input`, `objectives`, `constraints`, `metrics` or `interpretation`.
+
+**3. Why did a returned plan fail with `RESULT_SCHEMA_INVALID`?** The runtime checks the plan against your result schema. With `additionalProperties: false`, every returned key must be declared. To allow a field to be omitted, leave it out of `required`. To allow a *present* field to contain a JSON null, include `"null"` in its type, for example `["integer", "null"]`. Submit a small case after changing the schema and reopen the result.
+
+**4. Where do extra Python packages go?** In the course team layout, declare solver dependencies in `server/content/python-dependencies.json`, for example `{"schema": "ocp-python-dependencies/v1", "requires": ["scipy>=1.13,<2"]}`. If you edit the existing team package, add the same requirement to `server/pyproject.toml` so the Render build installs it. If you use `python -m ocp_runtime.authoring init` to generate a package from your content, give it a new output directory. It writes the requirements into the generated `pyproject.toml`.
+
+**5. How do I continue if Python 3.12 reports an `ensurepip` error?** If you installed Python with uv, run `uv venv --python 3.12 --seed .harness/work/cutplan-demo/venv` from the public checkout. Then run `. .harness/work/cutplan-demo/venv/bin/activate` and continue with the walkthrough's `python -m pip install` line. Both commands use the same environment as the cutting-stock lab.
+
+**6. How do I tell invalid input, infeasibility and a time limit apart?** A schema error from `ocp_validate` or `ocp_submit` gives `SCHEMA_INVALID` and a path, without creating a job. For a valid but impossible cutting order, the job has an ID and returns `solution_status: "infeasible"`, `result: null` and a proof, for example that a 101 cm piece cannot fit a 100 cm bar. At a solver time limit, report `feasible` if you have a verified feasible plan, or `unknown` if you have none. Set `termination_reason` to `time_limit`. In the app, tell the user whether to correct a field, change a constraint or try a longer solve.
+
+**Reopening a job on Render.** A free web service spins down after 15 minutes without traffic. Its local files are lost on spin-down, restart or redeploy. A job ID stored only on that filesystem may stop resolving. For local runs, reuse the same state directory and identity. The teaching team configures storage for the grading period. [Render free web services](https://render.com/docs/free)
 
 ## How your work will be assessed
 
