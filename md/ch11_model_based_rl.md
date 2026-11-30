@@ -257,7 +257,13 @@ The training distribution now follows the plan: after a few rounds, $p_{\pi_f}$ 
 :::
 
 ::: note
-Source p. 24: the Version 1 box with line 5 added and a loop arrow from it back to line 2, "can we make p_{π_f}(s_t) = p_{π_0}(s_t)? We need to collect data from p_{π_f}(s_t) that describes how the system actually moves". The idea is DAgger's, applied to the dynamics rather than to a policy. The next slide is p. 25's question, "what if we make a mistake?".
+Source p. 24: the Version 1 box with line 5 added and a loop arrow from it back to line 2, "can we make p_{π_f}(s_t) = p_{π_0}(s_t)? We need to collect data from p_{π_f}(s_t) that describes how the system actually moves". The idea is DAgger's, applied to the dynamics rather than to a policy.
+
+How the loop runs, in case the class asks. One round is: fit f̂ on everything in D, optimise a whole action sequence u_{0:H} inside f̂ with Lecture 9's planner, execute that sequence on the system to the end, and append every transition met on the way; then fit again. The system can be the real plant or a simulator; anything that returns (s, a, s') will do. On a robot: optimise one task trajectory in the model, let the robot run it through, keep what it saw, refit, optimise the next trajectory.
+
+There are two optimisations here and they are not the same. The inner one, plan, is trajectory optimisation on a fixed f̂, Lecture 9 unchanged. The outer loop does not optimise the plan: each round solves the planning problem afresh, from scratch. What the rounds improve is the model's training distribution. Version 1 fitted on p_{π_0} and was scored on p_{π_f}; the one added line brings back the transitions from where the plan actually went, so after a few rounds f̂ is fitted on p_{π_f} and the planner can no longer exploit a model that has never seen the states it steers into. Say it as: the plan is re-solved every round, and what gets better is the model under it.
+
+The border with Version 3 is the keypoint's second line. Within a round the plan is executed to the end, so an error that accumulates mid-execution cannot be corrected until the next round. Version 3 keeps this outer refit loop and changes only the inner step: re-plan at every t and execute u_t alone. The next slide is p. 25's question, "what if we make a mistake?".
 :::
 
 ### What if we make a mistake in the middle of the plan?
@@ -355,7 +361,7 @@ For ε = 0.1: ρ = 1 gives 0.1, 0.3, 0.5 after 1, 3, 5 steps; ρ = 2 gives 0.1, 
 :::
 
 ### The flaw that is left — the plan acts on the model's mean
-{q: 2}
+{q: 2, math: compact}
 
 ::: qstrip
 :::
@@ -364,12 +370,15 @@ For ε = 0.1: ρ = 1 gives 0.1, 0.3, 0.5 after 1, 3, 5 steps; ρ = 2 gives 0.1, 
 Version 3 trusts the model's one answer, and has no reason to doubt it where the model has never seen data.
 :::
 
-Split the error of predicting the next state $Y$ from $X=(s,a)$, as Lecture 0 did:
-
 $$\begin{aligned}
-\E\lVert Y-\hat f(X)\rVert^2&=\E\lVert Y-f(X)+f(X)-\hat f(X)\rVert^2 &&\red{\scriptstyle\text{add and subtract the truth } f}\\
-\step{1}{}&\step{1}{=\E\lVert Y-f(X)\rVert^2+\E\lVert f(X)-\hat f(X)\rVert^2} &&\step{1}{\red{\scriptstyle\text{cross term vanishes, } \E[Y-f(X)\mid X]=0}}\\
-\step{2}{}&\step{2}{=\sigma_s^2+\sigma_m^2} &&\step{2}{\red{\scriptstyle\text{the system's noise; the model's uncertainty}}}
+&\mathrlap{\scriptstyle\text{the error of predicting the next state, split in two as Lecture 0 did; the second part is what the next slide estimates}}\\[1pt]
+&\mathrlap{\scriptstyle X=(s,a)\ \text{the input};\quad Y=s'\ \text{the next state};\quad f(X)=\E[Y\mid X]\ \text{the truth, the mean next state};\quad \hat f(X)\ \text{the fitted model};\quad \E\ \text{over the data } (X,Y)}\\[5pt]
+\E\lVert Y-\hat f(X)\rVert^2&=\E\big\lVert (Y-f(X))+(f(X)-\hat f(X))\big\rVert^2 &&\red{\scriptstyle\text{add and subtract the truth } f(X)}\\
+\step{1}{}&\step{1}{=\E\lVert Y-f(X)\rVert^2+2\,\E\big\langle Y-f(X),\,f(X)-\hat f(X)\big\rangle+\E\lVert f(X)-\hat f(X)\rVert^2} &&\step{1}{\red{\scriptstyle\text{expand the square}}}\\
+\step{2}{}&\step{2}{\phantom{=}\ \text{write } \varepsilon=Y-f(X)\text{, the noise, and } \delta=f(X)-\hat f(X)\text{, the model's miss:}} &&\step{2}{\red{\scriptstyle\text{two differences, named}}}\\
+\step{2}{}&\step{2}{=\E\lVert\varepsilon\rVert^2+2\,\E\langle\varepsilon,\delta\rangle+\E\lVert\delta\rVert^2} &&\step{2}{\red{\scriptstyle\text{the same line, shorter}}}\\
+\step{3}{}&\step{3}{\phantom{=}\ \text{the cross term: }\ \E\langle\varepsilon,\delta\rangle=\E\big[\langle \E[\varepsilon\mid X],\,\delta\rangle\big]=0} &&\step{3}{\red{\scriptstyle\text{condition on } X\text{: } \delta \text{ is fixed, } \E[\varepsilon\mid X]=0}}\\
+\step{4}{}&\step{4}{=\E\lVert\varepsilon\rVert^2+\E\lVert\delta\rVert^2=\sigma_s^2+\sigma_m^2} &&\step{4}{\red{\scriptstyle\text{the system's noise; the model's miss}}}
 \end{aligned}$$
 
 ::: reveal
@@ -380,7 +389,7 @@ As written it needs the truth; the next slide estimates it from a posterior, and
 :::
 
 ::: note
-Source p. 30 (the issue in Version 3: "only take actions that are believed to give high reward in expectation; this avoids exploring the world; we need to take into account the model uncertainty") and p. 31, the decomposition verbatim, with its figure of a shaded manifold and a red ellipse "model uncertainty is high due to the lack of training data". The decomposition assumes f(X) = E[Y|X] and zero-mean conditional noise on the evaluation data. This is Lecture 0's aleatoric and epistemic split and Lecture 2's predictive variance, arriving in dynamics.
+Source p. 30 (the issue in Version 3: "only take actions that are believed to give high reward in expectation; this avoids exploring the world; we need to take into account the model uncertainty") and p. 31, the decomposition verbatim, with its figure of a shaded manifold and a red ellipse "model uncertainty is high due to the lack of training data". The decomposition assumes f(X) = E[Y|X] and zero-mean conditional noise on the evaluation data. Walk the presses in the textbook order, every symbol in full until the moment it is abbreviated: the first line only inserts and removes f(X), so nothing changes; the second expands the square of a sum into three terms, still in Y, f and f̂; the third press names the two differences that keep recurring, ε = Y − f(X) the world rolling its dice and δ = f(X) − f̂(X) the model being wrong, and rewrites the same three terms in those letters; the fourth is the one step students miss, the cross term goes to zero by the tower rule, condition on X, δ is a fixed number given X and comes out of the inner expectation, and what is left, E[ε | X], is zero because f is the conditional mean; the fifth drops it and names the two terms. The two letters are the slide's own and appear nowhere else in the chapter. This is Lecture 0's aleatoric and epistemic split and Lecture 2's predictive variance, arriving in dynamics.
 :::
 
 ### $\sigma_m$ from an ensemble — the cheap posterior
@@ -1131,6 +1140,7 @@ Source pp. 135–136: the two imitation losses (trajectory matching for LQR, act
 
 ### The planner's search on a non-convex and on a convex landscape
 ::: widget convex-watershed
+Lecture 1's descent demo, read for the planner: here $x$ is the plan and $f$ the cost the model gives it; twelve starts, one descent rule.
 :::
 
 ::: reveal
@@ -1140,7 +1150,6 @@ On a wave the planner's descent stops in the nearest dip; on a bowl every start 
 :::
 :::
 
-Lecture 1's descent demo, read for the planner: here $x$ is the plan and $f$ the cost the model gives it; twelve starts, one descent rule.
 ::: note
 Lecture 1's watershed demo, reused: twelve starts under the same descent rule on a convex and on a non-convex objective. Here the objective is the planner's, the cost of the predicted states as a function of the actions, and the "wrong dip" is Lecture 5's optimiser exploiting the model's fit. Added 2026-11-29 so that the convex-network paper arrives with its picture.
 :::

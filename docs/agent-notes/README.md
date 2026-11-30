@@ -26,6 +26,7 @@ note in the same commit as the change, so a clone always carries the current rul
 
 ## Decisions about the course, the repository and the packages
 
+- [The whole-course pass — every rule applied to all chapters](whole-course-pass.md) — planned 2026-11-30 for after the Ch 11 lecture: the twelve rules A1–A12 with their origins, each chapter measured against them (wrap, density, cards, boxes, appendix, figurative titles), the backlog in order (Ch 12 first), the per-chapter procedure
 - [IE437 HTML lecture notes — plan](html-lecture-notes-plan.md) — the four authoring decisions, pilot-then-rollout status, and the lecture-numbering drift to watch
 - [IE437 distribution site](landing-site.md) — the landing-page decisions, and what still blocks going live
 - [IE437 git identity: noreply address](git-identity.md) — the repo commits as the GitHub noreply email because the account blocks private-email pushes; never switch it back
@@ -38,9 +39,9 @@ note in the same commit as the change, so a clone always carries the current rul
 - [Ch 9 rework plan — the Ch 7 and Ch 8 rules applied](ch09-rework-plan.md) — approved and applied 2026-11-15: discrete-time LQR derived from Act 1, the Riccati recursion as value iteration on the heater, one running system, four algorithm boxes, a five-rung ladder, the control grid as tracker, the field-against-trajectory picture, the appendix dissolved
 - [Ch 10 rework plan — the Ch 7–9 rules, the theorem derived in Lecture 9's order, then the flow as a chain of problems](ch10-rework-plan.md) — applied 2026-11-21 to 23: Route 1 then Route 2 one source page per slide, the scored-trajectory figures, the Ψ_t ladder, the heater through all four acts, six algorithms in one format; on 2026-11-23 the acts were re-cut so that each is forced by the problem the previous one leaves (the wall opens the chapter, Act 3 is data reuse, no map openers, no imposed scheme)
 - [Ch 11 rework plan — the Ch 7–10 rules, the loop and what goes wrong with it at every step](ch11-rework-plan.md) — written and applied 2026-11-28 with the recommended option on every decision: three acts as a chain (plan in the learned model, learn a policy from it, fit it for the task), the source's own figures restored, eight boxes, the lit ladder as tracker, the heater with its model unknown, the appendix and the two extension sections dissolved
-- [Midterm project — a two-week take-home in the Assignment 1 form](midterm-project.md) — what it asks, the decisions behind v2.0–2.2, due 2026-11-02 10:00 KST, and the rules for editing it before the deadline
 - [Ch 11 widget review — what each experiment is for, and how to make it sayable](ch11-widget-review.md) — 2026-11-30, proposals only: the six computed demos each cut to one message, one panel, one dial, one number; one heater slide up front; the cluster picture as Act 1's one figure format; two honesty fixes (slide 16's "re-planned" is one step from the measured state; slide 50's speed-up is extra updates unless the learner goes online)
 - [One colour code for the heater pictures](figure-colour-code.md) — green the data, blue the model and its plan, red the truth and the gap; 2026-11-30, from the cluster slide's green-then-red p_{π_f}
+- [Midterm project — a two-week take-home in the Assignment 1 form](midterm-project.md) — what it asks, the decisions behind v2.0–2.2, due 2026-11-02 10:00 KST, and the rules for editing it before the deadline
 
 The agent brief for building a whole chapter is `md/_AGENT_BRIEF.md`; the handoff chain is
 `md/_CHAIN.md`; the markdown schema is `md/_SCHEMA.md`. Start from `CLAUDE.md` at the repository

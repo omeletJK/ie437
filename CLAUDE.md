@@ -131,8 +131,11 @@ against an installed Google Chrome. See `docs/agent-notes/qa-visual-pass.md`.
   Act 2 with every rung derived in the body, DPG on the collapsed backup, four algorithm boxes,
   eight paper cards, the heater through all four acts (`ddpg-gain`, `ppo-gain`), the appendix
   dissolved; 81 slides after the comprehension pass, the one-format pass, the acts re-cut, both routes of the theorem rewritten one source page per slide and TD3 split into a picture and its box (2026-11-22 to 25), walk clean.
-  Ch 11–12 are still figure-free; re-authoring them from their source decks needs the original
-  PDFs, which are not in the repository.
+  Ch 11 followed on 2026-11-28 to 30 (`docs/agent-notes/ch11-rework-plan.md`). Ch 12 is still
+  figure-free; re-authoring it from its source deck needs the original PDF, which is not in the
+  repository. A whole-course pass applying every settled rule to every chapter is planned for
+  after the Ch 11 lecture: `docs/agent-notes/whole-course-pass.md` holds the rules, the
+  measurements and the backlog (Ch 12 first).
 - Assignment 1 (Movie Programming, due 2026-10-09) is closed and graded. Nothing of the grading
   is here; do not look for it.
 - The **midterm project** (30%, v2.2) was released 2026-10-19 and is **due Mon 2026-11-02 10:00
