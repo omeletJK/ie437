@@ -267,37 +267,48 @@ IE437.widget('route-pictures', function (host, opts) {
     /* pol: what the current policy would do from the same start; it leaves the plan and returns to it */
     function pol(t) { return tru(t) - 30 * Math.sin(Math.PI * t) * Math.sin(2 * Math.PI * t + 0.4); }
     var T = [0, 0.13, 0.27, 0.41, 0.55, 0.68, 0.84, 1];
-    if (k === 0) {
+    /* press 0: the planner's trajectory alone; press 1: the policy's trajectory beside it and the gap; press 2: one trajectory */
+    if (k === 1) {
       path(g, poly(pol, 0, 1, 140, X, function (v) { return v; }), GREY, 2.2);
       T.forEach(function (t) { E('circle', { cx: X(t), cy: pol(t), r: 5, fill: GREY }, g); });
+      var tg = 0.75;
+      E('line', { x1: X(tg), y1: tru(tg), x2: X(tg), y2: pol(tg), stroke: RED, 'stroke-width': 1.6 }, g);
+      E('line', { x1: X(tg) - 5, y1: tru(tg), x2: X(tg) + 5, y2: tru(tg), stroke: RED, 'stroke-width': 1.6 }, g);
+      E('line', { x1: X(tg) - 5, y1: pol(tg), x2: X(tg) + 5, y2: pol(tg), stroke: RED, 'stroke-width': 1.6 }, g);
+      tx(g, X(tg) + 9, (tru(tg) + pol(tg)) / 2 + 4, 'the gap', { fill: RED, 'font-size': 10.5, 'font-weight': 600 });
+      tx(g, X(0.55) - 4, pol(0.55) + 18, 'the policy’s trajectory', { fill: GREY, 'font-size': 10.5, 'text-anchor': 'middle' });
+    }
+    if (k <= 1) {
       path(g, poly(tru, 0, 1, 140, X, function (v) { return v; }), INK, 1.8, { 'stroke-dasharray': '5 4' });
       T.forEach(function (t) { E('circle', { cx: X(t), cy: tru(t), r: 5, fill: INK }, g); });
+      if (k === 0) tx(g, X(0.27), tru(0.27) - 14, 'the planner’s trajectory', { fill: INK, 'font-size': 10.5, 'text-anchor': 'middle' });
+      else tx(g, X(0.08), tru(0.08) + 22, 'the planner’s trajectory', { fill: INK, 'font-size': 10.5 });
     } else {
-      var col = k === 2 ? RED : GREY;
-      path(g, poly(tru, 0, 1, 140, X, function (v) { return v; }), col, 2.2);
-      T.forEach(function (t) { E('circle', { cx: X(t), cy: tru(t), r: 5, fill: col }, g); });
+      path(g, poly(tru, 0, 1, 140, X, function (v) { return v; }), RED, 2.2);
+      T.forEach(function (t) { E('circle', { cx: X(t), cy: tru(t), r: 5, fill: RED }, g); });
+      tx(g, X(0.27), tru(0.27) - 14, 'one trajectory: the planner’s, which the policy reproduces', { fill: RED, 'font-size': 10.5, 'text-anchor': 'middle' });
     }
     /* the problem, top right */
     var px = 445, py = 38;
     if (k === 0) {
       mt(g, px, py, '\\min_{u, x} \\sum_t c(x_t, u_t)', { 'font-size': 13 });
       mt(g, px + 16, py + 28, '\\hl{\\text{s.t. } x_{t+1} = f(x_t, u_t)}', { 'font-size': 13 });
-      tx(g, 50, H - 8, 'dashed, dark dots: the planner’s trajectory; grey: the trajectory the current policy would produce', { fill: SLATE, 'font-size': 10.5 });
-      tx(g, 50, 36, 'Lecture 9’s problem: plan the actions under the dynamics', { fill: INK, 'font-size': 11.5, 'font-weight': 600 });
-      tx(g, 50, 52, 'the policy is not in the problem, so what it would do is a different curve', { fill: SLATE, 'font-size': 10.5 });
+      tx(g, 50, 36, 'Lecture 9’s planner picks every action freely', { fill: INK, 'font-size': 11.5, 'font-weight': 600 });
+      tx(g, 50, 52, 'the only constraint is the dynamics; no policy is in the problem', { fill: SLATE, 'font-size': 10.5 });
+      tx(g, 50, H - 8, 'dashed, dark dots: the trajectory the planner chose', { fill: SLATE, 'font-size': 10.5 });
     } else if (k === 1) {
       mt(g, px, py, '\\min_{u, x, \\theta} \\sum_t c(x_t, u_t)', { 'font-size': 13 });
       mt(g, px + 16, py + 28, '\\hl{\\text{s.t. } x_{t+1} = f(x_t, u_t)}', { 'font-size': 13 });
       mt(g, px + 44, py + 54, 'u_t = \\pi_\\theta(x_t)', { 'font-size': 13, fill: GREEN });
-      tx(g, 50, H - 8, 'one grey curve: the planner’s trajectory and the policy’s are now the same trajectory', { fill: SLATE, 'font-size': 10.5 });
-      tx(g, 50, 36, 'add the policy as a second constraint', { fill: INK, 'font-size': 11.5, 'font-weight': 600 });
-      mt(g, 50, 52, '\\theta \\text{ joins the minimisers; the actions must be what } \\pi_\\theta \\text{ would do}', { fill: SLATE, 'font-size': 10.5 });
+      tx(g, 50, 36, 'a policy is a different rule for the actions, so a different curve', { fill: INK, 'font-size': 11.5, 'font-weight': 600 });
+      mt(g, 50, 52, '\\text{the planner picks } u_t \\text{ freely; a policy computes } u_t = \\pi_\\theta(x_t)', { fill: SLATE, 'font-size': 10.5 });
+      tx(g, 50, H - 8, 'grey: the trajectory the policy would produce; red: the gap the new constraint must close', { fill: SLATE, 'font-size': 10.5 });
     } else {
       mt(g, px, py, '\\min_{\\red{\\tau}, \\theta} \\sum_t c(\\tau)', { 'font-size': 13 });
       mt(g, px + 16, py + 28, '\\text{s.t. } u_t = \\pi_\\theta(x_t)', { 'font-size': 13, fill: GREEN });
-      tx(g, 50, H - 8, 'red: the trajectory τ as one object; the dynamics now live inside it', { fill: SLATE, 'font-size': 10.5 });
-      tx(g, 50, 36, 'fold the dynamics into the trajectory', { fill: INK, 'font-size': 11.5, 'font-weight': 600 });
-      tx(g, 50, 52, 'trajectory optimisation on one side, imitation of it on the other', { fill: SLATE, 'font-size': 10.5 });
+      tx(g, 50, 36, 'the constraint leaves one trajectory', { fill: INK, 'font-size': 11.5, 'font-weight': 600 });
+      tx(g, 50, 52, 'the planner finds it on the model; the policy is trained to copy it', { fill: SLATE, 'font-size': 10.5 });
+      tx(g, 50, H - 8, 'red: the one trajectory, written as τ with the dynamics folded inside it', { fill: SLATE, 'font-size': 10.5 });
     }
   }
 

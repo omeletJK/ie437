@@ -711,19 +711,19 @@ Source p. 69, verbatim in its two headings and four sub-points; p. 110's summary
 
 ### Way 2 — one constraint added to Lecture 9's problem
 ::: widget route-pictures {"mode":"stages"}
-The dashed curve is the planner's trajectory under the fitted dynamics; the grey curve is what the current policy would do from the same start.
-Add one constraint, that the actions come from a policy, and ==the planner and the policy are made to agree on one trajectory.==
+Two curves appear because two different rules choose the actions: the planner picks each $u_t$ freely, a policy computes $u_t=\pi_\theta(x_t)$ from the state.
+==Way 2 adds the constraint $u_t=\pi_\theta(x_t)$: the planner may only use a trajectory the policy can reproduce, and the policy is trained to copy it.==
 :::
 
 ::: reveal
 ::: keypoint
-Way 2 is Way 1 with one change: ==the policy leaves the gradient and becomes a constraint==; the planner does the hard part and the policy copies it.
-Supervised learning works very well, planning with a model works very well; the combination works very well.
+Way 2 is Way 1 with one change: ==the policy leaves the gradient and becomes a constraint.==
+The planner does the hard part on the model and the policy copies it; planning works well, supervised learning works well, so their combination does.
 :::
 :::
 
 ::: note
-Source pp. 70–72, the three-stage build-up: min over u and x of Σc subject to x = f(x,u); then u_t = π_θ(x_t) added, with θ among the minimisers (one grey curve); then written over τ and θ (the same curve in red). The source's first picture is collocation's: the dashed states the optimiser chose against the grey motion the dynamics give them, a gap the dynamics constraint closes. Lecture 9 taught shooting only, so here the first picture's gap is the planner's trajectory against the policy's, which is the constraint this slide adds; the dynamics hold along both curves. The keypoint is p. 74's "why use imitation learning", nearly verbatim. The input-remapping trick from the same page, extra information at training time to learn a policy from raw observations, returns on the PLATO slide.
+Source pp. 70–72, the three-stage build-up: min over u and x of Σc subject to x = f(x,u); then u_t = π_θ(x_t) added, with θ among the minimisers (one grey curve); then written over τ and θ (the same curve in red). The source's first picture is collocation's: the dashed states the optimiser chose against the grey motion the dynamics give them, a gap the dynamics constraint closes. Lecture 9 taught shooting only, so here the gap is the planner's trajectory against the policy's, which is the constraint this slide adds; the dynamics hold along both curves. Presses (2026-11-30, after the professor asked why there are two trajectories): press 0 shows the planner's dashed trajectory alone, Lecture 9's problem with no policy in it; press 1 adds the grey curve a policy would trace from the same start, the red gap between them, and the green constraint; press 2 shows the one trajectory the constraint leaves, red, written as τ. Say it in one breath: two curves because two rules choose the actions; one constraint makes them one curve. The keypoint is p. 74's "why use imitation learning", nearly verbatim. The input-remapping trick from the same page, extra information at training time to learn a policy from raw observations, returns on the PLATO slide.
 :::
 
 ### Three rows, three lectures
@@ -916,17 +916,18 @@ Lecture 8 is the direct arc; ==the way round through the model is Lecture 7's ba
 Source p. 98: Sutton and Barto's Figure 8.1 (the triangle with acting, direct RL, model learning and planning on the arcs) and Figure 8.2 (the Dyna architecture: real experience → direct RL update and model learning; model → simulated experience → planning update; search control). "Dyna-Q integrates both direct RL and model learning, where planning is one-step tabular Q-planning and learning is one-step tabular Q-learning; potentially suitable for applications where real or historical data is insufficient to produce good models."
 :::
 
-### Algorithm — Dyna, online Q-learning that performs model-free RL with a model
+### Algorithm — Dyna-Q, one learner fed by the world and by the model
 ::: algorithm Dyna-Q | input a learner $Q$, a model $\hat p,\hat r$, $K$ imagined updates per real step; output $Q$
 [repeat]
   [act] at $s$ pick $a$ by an exploration policy; observe $r$, $s'$ // one real transition
   [fit] update the model $\hat p(s'\mid s,a)$ and $\hat r(s,a)$ with $(s,a,s',r)$ // Lecture 8's counted model, back
-  [learn] $Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\big]$ // Lecture 8, from real experience
+  [learn] $Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\big]$ // Lecture 8, on the real transition
   [repeat] $K$ times
     [sample] $(s,a)$ from the buffer of past states and actions
-    ! [learn] $Q(s,a)\leftarrow Q(s,a)+\alpha\big[\red{\hat r(s,a)+\gamma\max_{a'}Q(\hat s',a')}-Q(s,a)\big],\quad \hat s'\sim\hat p(\cdot\mid s,a)$ // the same update, from the model
+    ! [imagine] $\red{\hat r\leftarrow\hat r(s,a),\quad \hat s'\sim\hat p(\cdot\mid s,a)}$ // the model makes the transition the world did not
+    [learn] $Q(s,a)\leftarrow Q(s,a)+\alpha\big[\hat r+\gamma\max_{a'}Q(\hat s',a')-Q(s,a)\big]$ // the same update, on the imagined transition
 ---
-the first learn line is Lecture 8 untouched; the lit one is Lecture 7's sampled backup on an estimated model
+the two learn lines are the same; the one new line is imagine, and that is where the model makes data
 :::
 
 ::: reveal

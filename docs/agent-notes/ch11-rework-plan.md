@@ -897,3 +897,29 @@ heater). The card slide also stood before the problem it repairs. The two slides
 figure and a one-line hand-off; the objective, moment matching and the cart-pole numbers are
 in the note. Rule applied: a paper stays only where its picture or step carries the argument,
 and a repair never precedes the failure it repairs.
+
+## Way 2's two trajectories, explained in press order (2026-11-30, afternoon)
+
+The professor, on the Way 2 slide after the trajectory recolouring: why are there two
+trajectories; the slide does not say. Press 0 had drawn both curves with "the current policy"
+in the legend while the problem on the slide had no policy in it. The `stages` presses now
+follow the argument: press 0 the planner's dashed trajectory alone, Lecture 9's problem,
+"picks every action freely, no policy is in the problem"; press 1 the grey curve a policy would
+trace from the same start, "a different rule for the actions, so a different curve", the red
+gap between them and the green constraint u_t = π_θ(x_t); press 2 the one red trajectory,
+"the constraint leaves one trajectory; the planner finds it on the model, the policy is trained
+to copy it". The caption says it in two sentences (two curves because two rules choose the
+actions; Way 2 adds the constraint and the planner may only use a trajectory the policy can
+reproduce). In-figure headlines must stay under about 55 characters, or they run into the
+problem written at the top right.
+
+## Dyna-Q box: the imagine line (2026-11-30)
+
+The professor could not see which part of Dyna generates data. The model's two outputs,
+r̂(s,a) and ŝ' ~ p̂, were written inside the lit learn line, one red and one trailing after a
+comma, so no line read "make a transition" and the two learn lines no longer looked the same.
+The inner loop is now sample, imagine (red, lit: the model makes the transition the world did
+not), learn (identical to the outer learn line, on the imagined transition), as the Dyna-style
+recipe box already had it; footer "the two learn lines are the same; the one new line is
+imagine". Rule: the red token marks where the data comes from when that is what changed, not
+the update that consumes it.
