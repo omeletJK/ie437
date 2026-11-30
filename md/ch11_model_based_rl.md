@@ -33,7 +33,7 @@ questions:
 
 ### Lectures 8 and 10 each built a model, then set it aside
 ::: widget plan-pictures {"mode":"detours"}
-From experience to a policy there is the direct road, and the detour through a model.
+Experience reaches a policy by the direct road or by the detour through a model.
 Lecture 8 met the detour as a counted table and Lecture 10 as system identification; ==both set it aside.==
 :::
 
@@ -78,7 +78,7 @@ What breaks: a model-free learner pays for every transition in real time, and a 
 
 ### The real experience each learner needs, measured
 ::: widget plan-pictures {"mode":"bill"}
-The cheetah's cumulative reward against environment steps, on a log axis.
+The chart plots the cheetah's cumulative reward against environment steps on a log axis.
 The model-based learner reaches a modest score in about ten minutes of real time; ==the model-free one needs about ten days to reach its best.==
 :::
 
@@ -113,13 +113,13 @@ Source p. 13, verbatim in its three examples of a known model and its two ways o
 
 ### The map of model use — four rows
 ::: widget model-use-ladder {"lit":["oc","mf"]}
-Four rows from data to a decision, in the source's own figure.
+The source's own figure draws four rows from data to a decision.
 Row 1 is Lecture 9, the model handed to us; ==row 4 is Lectures 8 and 10, the model deleted and data wired to a policy.==
 :::
 
 ::: reveal
 ::: keypoint
-Today lives on rows 2 and 3: a model fitted to data, then planned in or turned into a policy; then a model built into the learner itself.
+Today lives on rows 2 and 3: a model is fitted to data and then planned in or turned into a policy, and then a model is built into the learner itself.
 ==The right-hand column is the point: a model can produce a plan or a policy, and a policy alone cannot plan.==
 :::
 :::
@@ -142,7 +142,7 @@ Four questions, and each opens on the failure the one before it leaves.
 
 ::: reveal
 ::: keypoint
-The heater of Lectures 9 and 10 runs through all four questions, its model now ==unknown==: $x_{t+1}=x_t+u_t$, cost $x^2+u^2$, gain $0.618$.
+The heater runs through all four questions, and its model is now ==unknown==: $x_{t+1}=x_t+u_t$, cost $x^2+u^2$, gain $0.618$.
 ==Q1 opens by drawing it: a band where the data is, and a bend past it that no data describes.==
 :::
 :::
@@ -164,8 +164,8 @@ What goes wrong, and what does each repair cost?
 
 ### The heater, with its model unknown — the band and the bend
 ::: widget plan-pictures {"mode":"cluster","intro":true}
-The heater of Lectures 9 and 10, its next state against its state, with the model now unknown.
-Inside the ==band== a base policy collects the data and the heater is exactly Lecture 9's, $x'=x+u$; past it the ==bend== pulls the state back.
+The chart plots the next state of the heater of Lectures 9 and 10 against its state, and the model is now unknown.
+Inside the ==band== the heater is exactly Lecture 9's, $x'=x+u$, and the base policy collects its data there; past the band the ==bend== pulls the state back.
 :::
 
 ::: reveal
@@ -191,7 +191,7 @@ the plan is Lecture 9's problem with $\hat f$ in place of the given dynamics; th
 
 ::: reveal
 ::: keypoint
-Four lines, and the question the source asks under them: ==does it work?==
+The box has four lines, and the source asks one question under them: ==does it work?==
 :::
 :::
 
@@ -201,8 +201,8 @@ Source p. 18, the box verbatim with its four margin labels. The source then answ
 
 ### Yes — this is system identification, and Lecture 9 applies
 ::: widget heater-model {"mode":"fit"}
-A random base policy, reset to the origin when it leaves the band, excites the heater; least squares fits $x'=\hat a x+\hat b u$ and Riccati turns the fit into a gain.
-==With a handful of noisy transitions the gain wanders; with enough it settles at $0.618$, the truth being $a=b=1$ near the origin.==
+A random base policy excites the heater and is reset to the origin whenever it leaves the band; least squares fits $x'=\hat a x+\hat b u$, and Riccati turns the fit into a gain.
+==The gain wanders with a handful of noisy transitions and settles at $0.618$ with enough of them==, which is the true gain because $a=b=1$ near the origin.
 :::
 
 ::: reveal
@@ -267,15 +267,15 @@ The border with Version 3 is the keypoint's second line. Within a round the plan
 
 ### What if we make a mistake in the middle of the plan?
 ::: widget plan-pictures {"mode":"lane"}
-A car on a road, and the plan computed once from the fitted model.
-The plan veers, and because it is executed to the end ==nothing in it can notice the lane going by.==
+A car drives on a road, and its plan was computed once from the fitted model.
+The plan veers, and it is executed to the end, so ==nothing in it can notice the lane going by.==
 Replan after each step and one small correction brings the car back.
 :::
 
 ::: reveal
 ::: keypoint
 Open-loop execution has no channel through which a measurement can change anything.
-==Lecture 9's plan-against-feedback picture, with the error now coming from the model rather than from a disturbance.==
+==This is Lecture 9's plan-against-feedback picture, and the error now comes from the model rather than from a disturbance.==
 :::
 :::
 
@@ -298,7 +298,7 @@ two loops: the inner re-plans from the measured state at every step and corrects
 
 ::: reveal
 ::: keypoint
-MPC: plan a short horizon, apply the first action, measure, plan again; Lecture 9's optimal control on a learned model.
+MPC plans a short horizon, applies the first action, measures and plans again; it is Lecture 9's optimal control on a learned model.
 The more you re-plan, ==the less perfect each plan needs to be==: short horizons, even a random search over action sequences.
 :::
 :::
@@ -313,7 +313,7 @@ Source p. 26: the box with its two loop arrows, the blue inner one back to step 
 $$\hat J(a_{t:t+H-1})=\sum_{j=0}^{H-1}\hat r(\hat s_{t+j},a_{t+j}),\qquad \hat s_t=s_t,\quad \hat s_{t+j+1}=\hat f(\hat s_{t+j},a_{t+j})\qquad\red{\scriptstyle\text{the plan's score, whatever the search: } \hat f \text{ composed with its own output}}$$
 
 ::: widget plan-pictures {"mode":"staircase","scale":0.75}
-To predict $k$ steps ahead, apply the model to its own outputs; the source's model looks five values back, ours looks one, and the mechanism is the same.
+The model predicts $k$ steps ahead by feeding on its own outputs; the source's model looks five values back, ours looks one, and the mechanism is the same.
 Row by row the blue data boxes are replaced by green predicted ones, until ==the input is made of guesses and almost no data.==
 :::
 
@@ -329,8 +329,8 @@ Source p. 28 reproduces Nagabandi's Algorithm 1 and equation (4): the model pred
 
 ### Why Version 3 can plan short — a rollout's error on the heater
 ::: widget rollout-drift {"seed":17}
-The fitted line, exact in the band, rolled out past the band's edge on a fixed plan: fed its own output, its error climbs two decades.
-==Fed the measured state at every step instead, the same model's error stays at one step's worth==, and that is all the inner loop of Version 3 changes.
+A fixed plan rolls the fitted line past the band's edge, and its error climbs two decades because the model is fed its own output.
+==The same model's error stays at one step's worth when it is fed the measured state at every step==, and that is all the inner loop of Version 3 changes.
 :::
 
 ::: note
@@ -486,8 +486,8 @@ Source pp. 42–43: Figure 1's caption, "a probabilistic ensemble whose disagree
 
 ### Four versions, one line changed each
 ::: widget mdp-pictures {"mode":"ladder","start":0,"upto":3,"plates":[{"title":"Version 1","line":"collect D under π₀; fit the model; then:","formula":"\\text{plan } u_{0:H} \\text{ through } f_φ,\\ \\red{\\text{execute all of it}}","note":"the plan goes where the data is not","loop":"once"},{"title":"Version 2","line":"collect, fit, plan, execute, and:","formula":"\\red{\\text{append } (s,a,s') \\text{ to } D} \\text{ and refit}","note":"the training distribution follows the plan","loop":"refit each round"},{"title":"Version 3, MPC","line":"at every step t:","formula":"\\text{plan } u_{t:t+H} \\text{ through } f_φ,\\ \\red{\\text{execute } u_t \\text{ only}},\\ \\text{measure}","note":"re-planning helps with model errors","loop":"every step; refit every n"},{"title":"Version 3+, PETS","line":"at every step t, with an ensemble:","formula":"\\text{plan against } \\red{\\{f_{φ_i}\\}_{i=1}^E} \\text{ by particles},\\ \\text{execute } u_t","note":"the fan inside the search","loop":"every step"}]}
-Each plate fixes what the one above it broke: ==the plan off the data; the uncorrected mistake; the trusted mean.==
-Every version still plans at every step, ==a search at deployment==; the map's right column had a second consumer.
+Each plate fixes what the one above it broke: ==the plan left the data, the mistake went uncorrected, the mean was trusted.==
+Every version still plans at every step, ==a search at deployment==, and the map's right column had a second consumer.
 :::
 
 ::: note
@@ -525,7 +525,7 @@ Can the model teach a policy instead, and what does each way of teaching break?
 
 ### The second consumer — model to policy
 ::: widget model-use-ladder {"lit":["two-policy"],"tag":"Q3"}
-Row 2's other arrow: the fitted model handed to a policy learner rather than to a planner.
+Row 2's other arrow hands the fitted model to a policy learner instead of a planner.
 :::
 
 ::: reveal
@@ -548,7 +548,7 @@ In the source's order; Lecture 10's Routes were two proofs of one theorem, today
 ::: reveal
 ::: keypoint
 Each way's flaw motivates the next, which is how the source orders them.
-==Way 1 simple but unstable; Way 2 needs a planner inside the model; Way 3 simple but not as sample-efficient.==
+==Way 1 is simple but unstable, Way 2 needs a planner inside the model, and Way 3 is simple but less sample-efficient.==
 :::
 :::
 
@@ -558,7 +558,7 @@ Source p. 60: "ways to learn a policy using the learned dynamic model", the thre
 
 ### Way 1 — the model is differentiable, so differentiate through it
 ::: widget route-pictures {"mode":"chain"}
-The policy and the model composed along the horizon; press once and ==the red backprop arrows run back through every edge, the model included.==
+The policy and the model are composed along the horizon; press once and ==the red backprop arrows run back through every edge, the model included.==
 Press again and the model's trajectory drifts from the true one; the arrows run along the wrong curve.
 :::
 
@@ -609,7 +609,7 @@ $$J^\pi(\theta)=\sum_{t=0}^{T}\E_{x_t}\big[c(x_t)\big],\qquad p(x_t)\approx\math
 
 ::: reveal
 ::: keypoint
-Way 1 kept, with the GP's mean and covariance pushed through every step exactly: moment matching, where the fan sampled.
+PILCO keeps Way 1 and moves the GP's mean and covariance through each step by moment matching, not by sampling.
 ==The cost is an expectation over what the model does not know==, so a policy that leans on the model's guesses pays for them.
 :::
 :::
@@ -620,8 +620,8 @@ What breaks: a point-estimate model is one of many functions through the data, a
 
 ### Model bias — three models through nine points, and one band
 ::: widget route-pictures {"mode":"bias"}
-Nine observed transitions; three different models that all pass through them and disagree everywhere else; one probabilistic model whose band is the disagreement.
-==Model bias, PILCO's name for trusting one of the many functions that fit the data, is what a point estimate hides; the band is what PILCO plans with.==
+Three different models pass through the same nine transitions and disagree everywhere else; one probabilistic model draws that disagreement as a band.
+==PILCO calls it model bias when one of the many functions that fit the data is trusted; a point estimate hides it, and the band is what PILCO plans with.==
 :::
 
 ::: note
@@ -630,14 +630,14 @@ Source pp. 62–68. The model-bias figure is PILCO's Figure 1 (p. 63): "model-ba
 
 ### Way 1 on the heater — the gradient through the fitted model
 ::: widget heater-model {"mode":"backprop"}
-The cost of the gain $k$ (Lecture 9's $K$) under the fitted heater over a horizon $T$, and the size of its gradient against $T$.
-Under $u=-kx$ the model steps $x_{t+1}=\rho x_t$, $\rho=\hat a-\hat bk$; inside $(-1,1)$ the gradient stays bounded, ==outside it grows geometrically with the horizon.==
+The chart draws the cost of the gain $k$ (Lecture 9's $K$) under the fitted heater over a horizon $T$, with the size of its gradient against $T$.
+Under $u=-kx$ the model steps $x_{t+1}=\rho x_t$ with $\rho=\hat a-\hat bk$; the gradient stays bounded while $\rho$ is inside $(-1,1)$ and ==grows geometrically with the horizon outside it.==
 :::
 
 ::: reveal
 ::: keypoint
 The product of Jacobians is $\rho^t$ on the heater: a geometric series that explodes exactly where the policy is bad.
-==The gradient is largest where it is least trustworthy==, an unstable loop having left the data; that is what makes shooting through a policy hard.
+==The gradient is largest where it is least trustworthy==, because an unstable loop has left the data, and that is what makes shooting through a policy hard.
 :::
 :::
 
@@ -670,7 +670,7 @@ Source p. 69, verbatim in its two headings and four sub-points; p. 110's summary
 
 ### Way 2 — one constraint added to Lecture 9's problem
 ::: widget route-pictures {"mode":"stages"}
-The dashed curve is the optimiser's trajectory under the fitted dynamics, a sequence of actions; the grey one is a trajectory a policy could reproduce.
+The dashed curve is the optimiser's trajectory under the fitted dynamics, a bare sequence of actions; the grey curve is a trajectory that a policy could reproduce.
 Add one constraint, that the actions come from a policy, and ==the optimiser and the policy are made to agree on one trajectory.==
 :::
 
@@ -762,7 +762,7 @@ constrained trajectory optimisation, or imitation of an expert whose plan is pen
 
 ::: reveal
 ::: keypoint
-The loop's lines: run and fit are Version 2, plan is Lecture 9, learn is supervised learning, move is the dual step.
+Line by line, run and fit are Version 2, plan is Lecture 9, learn is supervised learning, and move is the dual step.
 ==The optimal-control teacher adapts to the learner and avoids actions the learner cannot mimic.==
 :::
 :::
@@ -807,7 +807,7 @@ $J_t$ is the MPC cost from $x_t$ and $\beta$ a fixed weight.
 ::: reveal
 ::: keypoint
 ==The only difference from ordinary MPC is the KL term==: the teacher stays near what the student would do, yet still reacts to what the student could not survive.
-The teacher sees the full state, the student only its sensors: input remapping, extra information at training time only.
+The teacher sees the full state and the student only its sensors; this is input remapping, extra information at training time only.
 :::
 :::
 
@@ -856,7 +856,7 @@ $$Q(s,a)\leftarrow Q(s,a)+\alpha\Big[\red{\hat r(s,a)+\gamma\max_{a'}Q(\hat s',a
 
 ::: reveal
 ::: keypoint
-Lecture 8's Q-update with the world's $(r,s')$ replaced by the model's.
+This is Lecture 8's Q-update with the world's $(r,s')$ replaced by the model's.
 ==One update rule, two sources; the learner cannot tell them apart.==
 :::
 :::
@@ -867,7 +867,7 @@ What breaks: Lecture 8's learner updates once per real transition and throws the
 
 ### Sutton's triangle — learning, planning and acting
 ::: widget route-pictures {"mode":"triangle"}
-Value or policy, experience, model, and the four arcs between them.
+The triangle joins value or policy, experience and the model with four arcs.
 Lecture 8 is the direct arc; ==the way round through the model is Lecture 7's backup on a learned model.==
 :::
 
@@ -929,7 +929,7 @@ Source pp. 102–109 (Gu, Lillicrap, Sutskever and Levine, 2016, "Continuous dee
 
 ### The Dyna-style recipe — short rollouts from real states
 ::: widget route-pictures {"mode":"arrows","try":"Drag h","tryAt":"bar"}
-Real trajectories with the states the buffer holds; from each, the model imagines a few steps under the current policy.
+The buffer holds the states of real trajectories, and from each state the model imagines a few steps under the current policy.
 At branch length one the model is barely trusted; ==lengthen the branch and more of each imagined transition is the model's own invention.==
 :::
 
@@ -980,7 +980,7 @@ What breaks: a long imagined rollout compounds the model's error, as Q1 showed; 
 
 ### Way 3 on the heater — the gain from real and imagined steps
 ::: widget dyna-gain {"seed":2}
-Lecture 10's actor and critic on the heater, Dyna's way: each real transition is learned from once, then $K$ imagined ones from the fitted model; the target is the discounted gain $0.588$.
+Lecture 10's actor and critic learn the heater Dyna's way: each real transition is learned from once, then $K$ imagined ones from the fitted model.
 Raise $K$ and ==the real steps to reach it collapse==; bias the model and the gain settles at the model's optimum instead, however large $K$.
 :::
 
@@ -1016,7 +1016,7 @@ What if the model were fitted for the decision it has to support?
 
 ### Row 3 of the map — the model inside the learner
 ::: widget model-use-ladder {"lit":["e2e"],"tag":"Q4"}
-Row 3: the model is fitted while the decision is learned, ==or given by construction the structure the planner needs, an inductive bias.==
+In row 3 the model is fitted while the decision is learned, ==or it is built with the structure the planner needs, an inductive bias.==
 :::
 
 ::: reveal
@@ -1031,7 +1031,7 @@ Source pp. 113–118, the two dividers "MBRL Lecture 4, end-to-end planning" and
 
 ### The loss moves from prediction to task
 ::: widget plan-pictures {"mode":"twoloss"}
-Two places to grade the same model: at its guess of the next state, as every version so far did, or ==at the plan it produced.==
+The same model can be graded in two places: at its guess of the next state, as every version so far did, or ==at the plan it produced.==
 :::
 
 ::: reveal
@@ -1074,7 +1074,7 @@ Source p. 127, the three-column table verbatim. Read against the ladder: column 
 
 ### Differentiate a solution — first with one number
 ::: widget route-pictures {"mode":"onenum","try":"Drag φ","tryAt":"bar"}
-A toy planner: the model is one number $\phi$, the plan one number $u^*$; slide $\phi$ and ==the plan moves at slope one half.==
+In this toy planner the model is one number $\phi$ and the plan is one number $u^*$; slide $\phi$ and ==the plan moves at slope one half.==
 :::
 
 ::: reveal
@@ -1103,7 +1103,7 @@ F(z^*,\phi)&=0 &&\red{\scriptstyle\text{the condition the plan satisfies}}\\
 ::: reveal
 ::: keypoint
 The backward pass is one more solve with the forward pass's matrix; ==for an LQR that solve is itself an LQR==, a Riccati sweep.
-Partially, because it needs one optimum and an invertible matrix, which a strictly convex problem gives.
+Yes only in part: it needs one optimum and an invertible matrix, which a strictly convex problem gives.
 :::
 :::
 
@@ -1148,7 +1148,7 @@ Source pp. 135–136: the two imitation losses (trajectory matching for LQR, act
 
 ### The planner's search on a non-convex and on a convex landscape
 ::: widget convex-watershed
-Lecture 1's descent demo, read for the planner: here $x$ is the plan and $f$ the cost the model gives it; twelve starts, one descent rule.
+This is Lecture 1's descent demo read for the planner: $x$ is the plan, $f$ is the cost the model gives it, and twelve starts follow one descent rule.
 :::
 
 ::: reveal
@@ -1178,7 +1178,7 @@ $$f(y;\phi)\ \text{is convex in } y\quad\text{if}\quad \red{W^{(h)}_i\ge0}\ \tex
 ::: reveal
 ::: keypoint
 With a cost convex and non-decreasing in the predicted states, ==the control problem is convex in the actions.==
-One bottom, nothing for the optimiser to exploit, and prediction as accurate as an ordinary network's.
+There is one bottom and nothing for the optimiser to exploit, and prediction stays as accurate as an ordinary network's.
 :::
 :::
 
@@ -1205,7 +1205,7 @@ $$\mathcal L=\underbrace{\log p_\phi\big(s_{t+1}\mid s_t,a_t\big)}_{\text{predic
 
 ::: reveal
 ::: keypoint
-Learn the state, then run Version 3 inside it: latent dynamics, image reconstruction, reward, ==three log-likelihoods, one encoder.==
+The encoder learns the state and Version 3 runs inside it; latent dynamics, image reconstruction and reward are ==three log-likelihoods on one encoder.==
 Every term is a prediction loss, and the red one asks for pixels the planner never scores.
 :::
 :::
@@ -1251,7 +1251,7 @@ $$\hat z_{t+1}=\red{A_t}\,z_t+\red{B_t}\,u_t,\qquad (A_t,B_t)=h_\phi(z_t),\quad 
 
 ::: reveal
 ::: keypoint
-Locally linear in the latent $z$, with $u$ the action wherever the planner is Lecture 9's.
+The model is locally linear in the latent $z$ and in the action $u$, so the planner can be Lecture 9's.
 ==The convex network's question, asked of the latent: what structure makes planning inside the model easy?==
 Here the answer is linearity.
 :::
@@ -1303,7 +1303,7 @@ What breaks: Version 4 spends its fit on reconstructing pixels the planner never
 ::: reveal
 ::: keypoint
 Way 1 failed on long chains of Jacobians; Dreamer keeps the chain short and lets Lecture 10's critic stand in for the rest.
-==Lecture 3's hidden state, Lecture 6's latent, Lecture 10's actor–critic: one loop, trained together==; R2-Dreamer (ICLR 2026) drops the decoder too.
+==One loop trains Lecture 3's hidden state, Lecture 6's latent and Lecture 10's actor–critic together==; R2-Dreamer (ICLR 2026) drops the decoder too.
 :::
 :::
 
@@ -1434,8 +1434,8 @@ The same figure as the opening with every row lit, as Lecture 9 and 10 closed on
 
 ### One loop, the use of the model changed
 ::: widget mdp-pictures {"mode":"ladder","start":0,"upto":5,"plates":[{"title":"Version 1","line":"collect D under π₀; fit the model; then:","formula":"\\text{plan } u_{0:H} \\text{ through } f_φ,\\ \\red{\\text{execute all of it}}","note":"the plan goes where the data is not","loop":"once"},{"title":"Version 2","line":"collect, fit, plan, execute, and:","formula":"\\red{\\text{append } (s,a,s') \\text{ to } D} \\text{ and refit}","note":"the training distribution follows the plan","loop":"refit each round"},{"title":"Version 3, MPC","line":"at every step t:","formula":"\\text{plan } u_{t:t+H} \\text{ through } f_φ,\\ \\red{\\text{execute } u_t \\text{ only}},\\ \\text{measure}","note":"re-planning helps with model errors","loop":"every step; refit every n"},{"title":"Version 3+, PETS","line":"at every step t, with an ensemble:","formula":"\\text{plan against } \\red{\\{f_{φ_i}\\}_{i=1}^E} \\text{ by particles},\\ \\text{execute } u_t","note":"the fan inside the search","loop":"every step"},{"title":"Dyna, MBPO","line":"for each real step, K times:","formula":"s ∼ B,\\ \\red{s' ∼ p̂_φ(·|s,a) \\text{ for } h \\text{ steps}},\\ \\text{learn on } (s,a,s',r)","note":"the model makes data for Lecture 8's or 10's learner","loop":"K imagined per real"},{"title":"End to end","line":"fit the model through the planner:","formula":"φ ← φ − α\\,\\red{∇_φ\\, ℓ(\\text{MPC}(x; f_φ))}","note":"the loss moves from prediction to task","loop":"per batch"}]}
-Each plate fixes what the one above it broke: ==the plan off the data; the uncorrected mistake and the compounding rollout; the trusted mean; the search at every step; the wrong loss.==
-Six plates; Ways 1 and 2 stand beside them, one differentiating the rollout, the other copying Version 3's plans.
+Each plate fixes what the one above it broke: ==the plan left the data, the mistake stood, the rollout compounded, the mean was trusted, the search ran every step, the loss was wrong.==
+Ways 1 and 2 stand beside the six plates: one differentiates the rollout, the other copies Version 3's plans.
 :::
 
 ::: note
