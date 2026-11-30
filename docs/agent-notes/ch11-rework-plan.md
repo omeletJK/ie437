@@ -833,3 +833,36 @@ strip into the section layout, which had been dropping it although the dark-them
 Q2 lights on "The flaw that is left", where the problem changes inside Act 1; the Version 1,
 second-consumer and row-3 slides lost the strip, and the Check slides their dead attribute.
 The strip now moves five times. Ch 10 mounts its strip the same old way and was not touched.
+
+## One spine: the four questions are the sections, the acts are gone (2026-11-30)
+
+The professor saw the Act 2 divider carrying "ACT 2", the title, and the strip lit at Q3, and
+asked why acts and questions were both there: "just Q1 to Q4 would be simpler and more intuitive".
+The acts had been cut where the source's map moves (row 2's two arrows, row 3), which gave three;
+the questions follow the problem, which gave four, and Act 1 held two of them, against the Ch 10
+rule that a section falls where the problem changes. Re-cut: four `##` sections, `Q1 — plan in the
+learned model`, `Q2 — trust the model's guess` (new, before "The flaw that is left"), `Q3 — learn a
+policy from the model`, `Q4 — fit the model for its use`, each `{short: Qn, num: Question n}` with
+`::: qstrip n` and the question in two plain lines (the bold `**Qn.**` prefix dropped, the strip
+marks it); the "flaw" slide lost its own strip. `build.mjs`'s `stripLead` also strips a `Qn —`
+lead, so the divider's title and the kicker read "Q2 TRUST THE MODEL'S GUESS". The strip is the
+tracker and moves five times (overview unlit, then Q1 to Q4); the `model-use-ladder` is now the
+source's map, shown where a row changes (opening, Q3, Q4, summary), its `tag` "Q3"/"Q4". Every
+"Act n" in slides and notes was rewritten by hand (52 asserted replacements): Act 1 → Q1 for the
+distribution-shift and open-loop material, Q2 for σ_m, the fan and PETS; Act 2 → Q3; Act 3 → Q4;
+"row 2 is Q1 to Q3, row 3 is Q4". 82 slides, walk clean (no overflow), the four dividers and the
+overview eyeballed. `tests/teaching-route.mjs` names the old act headings but was already stale
+and is not run by CI. Ch 10 keeps its acts (its four acts and four questions coincide).
+
+## The ensemble slide says what it is for (2026-11-30, afternoon)
+
+The professor on "σ_m from an ensemble — the cheap posterior": what does this slide explain; no
+symbols, no notation; write the message down. The slide had the sum of deltas and the averaged
+predictive, but never wrote σ_m, and E, φ_i, δ were undefined. Now: title "σ_m without the truth —
+the disagreement of E models trained on resamples"; a two-line lede (the last slide's σ_m needs
+the truth f(X); train E models on resamples and let their spread stand in); notation rows inside
+the panel (D, E, φ_i, f̂_{φ_i}, f̄); three presses, the members' average, σ_m²(s,a) as the members'
+spread, then the sum of deltas as the reason it is a belief; keypoint "where the data is the E
+models agree and σ_m is small … σ_m(s,a) tells the planner where the model does not know, without
+the truth". The GP and Bayesian-network alternatives went to the note. The notation row had to be
+split in two: one `\mathrlap` row ran past the panel (1152 against 1102 px).
