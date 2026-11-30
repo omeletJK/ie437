@@ -86,7 +86,12 @@ recommended.
 **44 · `triangle`**, **47 · `arrows`**: pictures, each with one message, all readable. One
 caption fix: `stages` step 0 calls the two curves "the plan" and "the model's motion", which
 does not say whose trajectory each is; write "the optimiser's trajectory" and "the trajectory
-a policy could reproduce".
+a policy could reproduce". (2026-11-30: that fix left the lede, the caption and the note
+reading the same two curves three ways. The source's step 0 is collocation's picture, the
+chosen states against the motion the dynamics give them; Lecture 9 taught shooting only, so
+the gap was an untaught concept. Redrawn: dashed dark dots are the planner's trajectory, grey
+is what the current policy would do from the same start, and the policy constraint of press 1
+makes them one curve, the planner's. See `docs/agent-notes/ch11-rework-plan.md` item 7(i).)
 
 **Slide 33 · `heater-model backprop`.** Experiment: the fitted model frozen at
 $(\hat a,\hat b)=(1.02,0.95)$; the policy $u=-kx$; $J(k)$ over a horizon $T$; $dJ/dk$ by a closed

@@ -221,8 +221,12 @@ hanging off each state, red backprop arrows on press one; press two adds p. 69's
 trajectory under it.
 (h) *model bias* — p. 63: nine crosses, then three different interpolants, then the GP band;
 computed, with `gp-posterior`'s algebra.
-(i) *the three stages* — pp. 70–72: the planned dashed trajectory above the true one, the two
-reconciled, the policy's trajectory in red; one press per stage, the problem beside each.
+(i) *the three stages* — pp. 70–72: one press per stage, the problem beside each. The source's
+first picture is collocation's (the optimiser's chosen states, dashed, against the grey motion
+the dynamics give them); Lecture 9 taught shooting only, so since 2026-11-30 press 0 draws the
+planner's trajectory (dashed, dark dots) against what the current policy would do from the same
+start (grey): the gap is the constraint this slide adds, and press 1 closes it into one grey
+curve, the planner's; press 2 is the same curve in red as τ.
 (j) *the three-row ladder* — p. 74 drawn with the source's colours: red objective, blue dynamics
 constraint, green policy constraint, one row per press.
 (k) *Sutton's triangle* — p. 98: value/policy, experience, model, with acting, direct RL, model

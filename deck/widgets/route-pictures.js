@@ -20,10 +20,15 @@
                     small noise) pinched at the crosses and wide between.
                     One panel per press. Stepped (2).  760 × 280.
    mode "stages"    source pp. 70–72 — the imitation route in three
-                    problems. Step 0: the plan (dashed, dark dots) and the
-                    model's motion (grey) disagree; min over u, x subject to
-                    the dynamics. Step 1: one reconciled grey curve; θ joins
-                    the minimisers and u_t = π_θ(x_t) joins the constraints.
+                    problems. Step 0: the planner's trajectory (dashed, dark
+                    dots) and the one the current policy would produce (grey)
+                    disagree; min over u, x subject to the dynamics, the
+                    policy not yet in the problem. (The source's step 0 draws
+                    collocation's unmet dynamics; Lecture 9 taught shooting
+                    only, so the gap here is planner against policy, the
+                    constraint this slide adds.) Step 1: one grey curve, the
+                    planner's; θ joins the minimisers and u_t = π_θ(x_t)
+                    joins the constraints.
                     Step 2: the same curve in red: min over τ, θ of c(τ)
                     subject to u_t = π_θ(x_t). Stepped (2).  760 × 300.
    mode "rows"      source p. 74 — the three problems as rows: label box,
@@ -259,28 +264,32 @@ IE437.widget('route-pictures', function (host, opts) {
     arrow(g, ax, ay, ax, ayt - 6, INK, { 'stroke-width': 1.1, 'stroke-opacity': .5 });
     function X(t) { return ax + 20 + t * (axr - ax - 50); }
     function tru(t) { return 200 - 26 * Math.sin(2 * Math.PI * 1.25 * t + 0.2) - 42 * t + 18 * Math.sin(2 * Math.PI * 0.5 * t); }
-    function plan(t) { return tru(t) - 30 * Math.sin(Math.PI * t) * Math.sin(2 * Math.PI * t + 0.4); }
+    /* pol: what the current policy would do from the same start; it leaves the plan and returns to it */
+    function pol(t) { return tru(t) - 30 * Math.sin(Math.PI * t) * Math.sin(2 * Math.PI * t + 0.4); }
     var T = [0, 0.13, 0.27, 0.41, 0.55, 0.68, 0.84, 1];
-    var col = k === 2 ? RED : GREY;
-    path(g, poly(tru, 0, 1, 140, X, function (v) { return v; }), col, 2.2);
-    T.forEach(function (t) { E('circle', { cx: X(t), cy: tru(t), r: 5, fill: col }, g); });
     if (k === 0) {
-      path(g, poly(plan, 0, 1, 140, X, function (v) { return v; }), INK, 1.8, { 'stroke-dasharray': '5 4' });
-      T.forEach(function (t) { E('circle', { cx: X(t), cy: plan(t), r: 5, fill: INK }, g); });
+      path(g, poly(pol, 0, 1, 140, X, function (v) { return v; }), GREY, 2.2);
+      T.forEach(function (t) { E('circle', { cx: X(t), cy: pol(t), r: 5, fill: GREY }, g); });
+      path(g, poly(tru, 0, 1, 140, X, function (v) { return v; }), INK, 1.8, { 'stroke-dasharray': '5 4' });
+      T.forEach(function (t) { E('circle', { cx: X(t), cy: tru(t), r: 5, fill: INK }, g); });
+    } else {
+      var col = k === 2 ? RED : GREY;
+      path(g, poly(tru, 0, 1, 140, X, function (v) { return v; }), col, 2.2);
+      T.forEach(function (t) { E('circle', { cx: X(t), cy: tru(t), r: 5, fill: col }, g); });
     }
     /* the problem, top right */
     var px = 445, py = 38;
     if (k === 0) {
       mt(g, px, py, '\\min_{u, x} \\sum_t c(x_t, u_t)', { 'font-size': 13 });
       mt(g, px + 16, py + 28, '\\hl{\\text{s.t. } x_{t+1} = f(x_t, u_t)}', { 'font-size': 13 });
-      tx(g, 50, H - 8, 'dashed, dark dots: the planned trajectory; grey: the motion the model’s dynamics give it', { fill: SLATE, 'font-size': 10.5 });
-      tx(g, 50, 36, 'optimise the actions and the states together', { fill: INK, 'font-size': 11.5, 'font-weight': 600 });
-      tx(g, 50, 52, 'the dynamics are a constraint the plan has not yet met', { fill: SLATE, 'font-size': 10.5 });
+      tx(g, 50, H - 8, 'dashed, dark dots: the planner’s trajectory; grey: the trajectory the current policy would produce', { fill: SLATE, 'font-size': 10.5 });
+      tx(g, 50, 36, 'Lecture 9’s problem: plan the actions under the dynamics', { fill: INK, 'font-size': 11.5, 'font-weight': 600 });
+      tx(g, 50, 52, 'the policy is not in the problem, so what it would do is a different curve', { fill: SLATE, 'font-size': 10.5 });
     } else if (k === 1) {
       mt(g, px, py, '\\min_{u, x, \\theta} \\sum_t c(x_t, u_t)', { 'font-size': 13 });
       mt(g, px + 16, py + 28, '\\hl{\\text{s.t. } x_{t+1} = f(x_t, u_t)}', { 'font-size': 13 });
       mt(g, px + 44, py + 54, 'u_t = \\pi_\\theta(x_t)', { 'font-size': 13, fill: GREEN });
-      tx(g, 50, H - 8, 'one grey curve: the plan and the model agree, and a policy must reproduce it', { fill: SLATE, 'font-size': 10.5 });
+      tx(g, 50, H - 8, 'one grey curve: the planner’s trajectory and the policy’s are now the same trajectory', { fill: SLATE, 'font-size': 10.5 });
       tx(g, 50, 36, 'add the policy as a second constraint', { fill: INK, 'font-size': 11.5, 'font-weight': 600 });
       mt(g, 50, 52, '\\theta \\text{ joins the minimisers; the actions must be what } \\pi_\\theta \\text{ would do}', { fill: SLATE, 'font-size': 10.5 });
     } else {

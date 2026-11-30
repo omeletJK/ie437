@@ -725,8 +725,8 @@ Source p. 69, verbatim in its two headings and four sub-points; p. 110's summary
 
 ### Way 2 — one constraint added to Lecture 9's problem
 ::: widget route-pictures {"mode":"stages"}
-The dashed curve is the optimiser's trajectory under the fitted dynamics, a bare sequence of actions; the grey curve is a trajectory that a policy could reproduce.
-Add one constraint, that the actions come from a policy, and ==the optimiser and the policy are made to agree on one trajectory.==
+The dashed curve is the planner's trajectory under the fitted dynamics; the grey curve is what the current policy would do from the same start.
+Add one constraint, that the actions come from a policy, and ==the planner and the policy are made to agree on one trajectory.==
 :::
 
 ::: reveal
@@ -737,7 +737,7 @@ Supervised learning works very well, planning with a model works very well; the 
 :::
 
 ::: note
-Source pp. 70–72, the three-stage build-up: min over u and x of Σc subject to x = f(x,u) (the dashed planned trajectory above the solid true one); then u_t = π_θ(x_t) added, with θ among the minimisers (one reconciled grey curve); then written over τ and θ (the same curve in red). The keypoint is p. 74's "why use imitation learning", nearly verbatim. The input-remapping trick from the same page, extra information at training time to learn a policy from raw observations, returns on the PLATO slide.
+Source pp. 70–72, the three-stage build-up: min over u and x of Σc subject to x = f(x,u); then u_t = π_θ(x_t) added, with θ among the minimisers (one grey curve); then written over τ and θ (the same curve in red). The source's first picture is collocation's: the dashed states the optimiser chose against the grey motion the dynamics give them, a gap the dynamics constraint closes. Lecture 9 taught shooting only, so here the first picture's gap is the planner's trajectory against the policy's, which is the constraint this slide adds; the dynamics hold along both curves. The keypoint is p. 74's "why use imitation learning", nearly verbatim. The input-remapping trick from the same page, extra information at training time to learn a policy from raw observations, returns on the PLATO slide.
 :::
 
 ### Three rows, three lectures
