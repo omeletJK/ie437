@@ -651,36 +651,22 @@ the source's box; the lit line is the only one Lecture 10 could not write
 Source p. 61's four-step box. Walk it as Version 2's loop with the plan replaced by a policy update: collect under a base policy, fit, improve θ by the pathwise gradient along rollouts imagined in f̂ from real starts, then run the new policy and append what it visits so the model is refitted where the policy now goes. The next slides say what goes wrong: PILCO carries the model's uncertainty along the same chain, and the model-bias slide shows three models through nine points.
 :::
 
-### PILCO — Way 1, with the model's uncertainty carried along
+### Model bias — three models through nine points, and one band
 {sub: Deisenroth and Rasmussen, "PILCO: A Model-Based and Data-Efficient Approach to Policy Search" · ICML 2011}
 
 ::: paper
-- Why it is here | Way 1 done properly: a probabilistic model, the gradient taken through it analytically.
-- What it is | A GP on the state difference, moment matching along the horizon, the analytic policy gradient.
-- Why it matters | A real cart-pole swung up from 17.5 seconds of interaction, a thousandth of what came before.
+- Why it is here | Way 1 inherits Q2's problem: the point estimate it differentiates is one fit among many.
+- What it is | A GP dynamics model, the cost taken in expectation over it, and the policy gradient of that expectation, analytically.
+- Why it matters | This paper's Figure 1 is the course's picture of model bias; PILCO plans with its band.
 :::
 
-$$J^\pi(\theta)=\sum_{t=0}^{T}\E_{x_t}\big[c(x_t)\big],\qquad p(x_t)\approx\mathcal N(\mu_t,\Sigma_t)\ \text{by moment matching through}\ \red{p(f\mid\mathcal D)}$$
-
-::: reveal
-::: keypoint
-PILCO keeps Way 1 and moves the GP's mean and covariance through each step by moment matching, not by sampling.
-==The cost is an expectation over what the model does not know==, so a policy that leans on the model's guesses pays for them.
-:::
-:::
-
-::: note
-What breaks: a point-estimate model is one of many functions through the data, and Way 1 differentiates whichever one it got. The change: a GP over the dynamics; after each step only the mean and covariance of x_t are kept, computed exactly for a GP; the gradient is taken of the expected cost, and with a cost that rises away from the goal a wider p(x_t) is charged more.
-:::
-
-### Model bias — three models through nine points, and one band
 ::: widget route-pictures {"mode":"bias"}
 Three different models pass through the same nine transitions and disagree everywhere else; one probabilistic model draws that disagreement as a band.
-==PILCO calls it model bias when one of the many functions that fit the data is trusted; a point estimate hides it, and the band is what PILCO plans with.==
+==A point estimate is one of the many fits, and Way 1 differentiates whichever it got; PILCO carries the band and lets the cost pay for it.==
 :::
 
 ::: note
-Source pp. 62–68. The model-bias figure is PILCO's Figure 1 (p. 63): "model-based methods inherently assume that the learned dynamics model sufficiently accurately resembles the real environment; model bias is especially an issue when only a few samples and no informative prior knowledge about the task are available". The model (p. 65) is a GP with input (x_{t−1}, u_{t−1}) and target the difference Δ_t = x_t − x_{t−1}; long-term prediction (p. 66) maps an uncertain input through the GP by exact moment matching, μ_t = μ_{t−1} + μ_Δ, Σ_t = Σ_{t−1} + Σ_Δ + the two cross-covariances; policy improvement (p. 67) is the full chain rule of dE_t/dθ with CG or L-BFGS. Numbers (p. 68): cart-pole from 17.5 s of interaction, at most ten trials in R^4; cart-double-pole 20 to 30 trials in R^6; unicycle about 20 trials in R^12 with 28 policy parameters; Figure 5's log-scale bar chart against eight methods from 1999 to 2010. The GP band is the σ_m of Q2, carried through the horizon analytically rather than by particles.
+Source pp. 62–68, formerly two slides (2026-11-30): the PILCO card with its objective and the model-bias figure. The objective is J^π(θ) = Σ_{t=0}^{T} E_{x_t}[c(x_t)] with p(x_t) ≈ N(μ_t, Σ_t) by moment matching through p(f | D): the GP's mean and covariance are pushed through each step exactly, where the fan of Q2 sampled; with a cost that rises away from the goal, a wider p(x_t) is charged more, so a policy that leans on the model's guesses pays for them. The model-bias figure is PILCO's Figure 1 (p. 63): "model-based methods inherently assume that the learned dynamics model sufficiently accurately resembles the real environment; model bias is especially an issue when only a few samples and no informative prior knowledge about the task are available". The model (p. 65) is a GP with input (x_{t−1}, u_{t−1}) and target the difference Δ_t = x_t − x_{t−1}; long-term prediction (p. 66) maps an uncertain input through the GP by exact moment matching, μ_t = μ_{t−1} + μ_Δ, Σ_t = Σ_{t−1} + Σ_Δ + the two cross-covariances; policy improvement (p. 67) is the full chain rule of dE_t/dθ with CG or L-BFGS. Numbers (p. 68): cart-pole from 17.5 s of interaction, at most ten trials in R^4; cart-double-pole 20 to 30 trials in R^6; unicycle about 20 trials in R^12 with 28 policy parameters; Figure 5's log-scale bar chart against eight methods from 1999 to 2010. The GP band is the σ_m of Q2, carried through the horizon analytically rather than by particles. Say in one breath that this closes Q2 for Way 1 and does not touch Way 1's own failure, which the heater shows next.
 :::
 
 ### Way 1 on the heater — the gradient through the fitted model

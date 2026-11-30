@@ -884,3 +884,16 @@ the Jacobians with D_θ s_0 = 0, and the recursion run forward; keypoint "one ch
 every policy and model step; the only new factors are the model's Jacobians". "Algorithm —
 backpropagate the model into the policy" holds the source's box with a two-line lede. The panel
 first ran 1177 px against 1102: a notation row split in three, the labels shortened.
+
+## PILCO folded into the model-bias slide (2026-11-30)
+
+The professor asked why PILCO was cited and whether it had to be. It was the source's paper
+for Way 1 (p. 60, then pp. 62–68), and the deck gave it a card slide with the moment-matching
+objective followed by the model-bias figure. What the argument uses is the figure alone: a
+point estimate is one of many fits and Way 1 differentiates whichever it got, which is Q2's
+lesson applied to Way 1, not the failure that leads to Way 2 (the exploding gradient, on the
+heater). The card slide also stood before the problem it repairs. The two slides are now one:
+"Model bias — three models through nine points, and one band" carries the PILCO card, the
+figure and a one-line hand-off; the objective, moment matching and the cart-pole numbers are
+in the note. Rule applied: a paper stays only where its picture or step carries the argument,
+and a repair never precedes the failure it repairs.
