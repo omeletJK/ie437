@@ -108,6 +108,20 @@
                      against what the task wanted, the task loss, and a dashed
                      red arrow back to φ that passes through the planner's
                      arg min. Stepped (1).  720 × 242.
+   mode "pets"       the PETS planner as a flow a practitioner follows at one
+                     time step (2026-11-30, after the professor could not read
+                     the formula slide): five boxes across the top, propose →
+                     score → keep the best and refit → execute the first
+                     action → measure, with the loop back; each press lights
+                     the next box and draws what it does underneath: step 0
+                     six candidate action sequences drawn from a Gaussian;
+                     step 1 one candidate scored by four particles rolled
+                     through the ensemble, every segment coloured by the
+                     member drawn for it, the four return sums averaged into
+                     Ĵ; step 2 the six scores as bars, the two elites kept
+                     and the Gaussian refitted; step 3 the best sequence with
+                     only its first action applied; step 4 the measurement
+                     appended to D and the loop closed. Stepped (4).  760 × 330.
    opts.scale        draws any mode's figure that many times larger on the
                      slide (the viewBox scales the text with it); 1.3 on the
                      cluster slide at first; its labels were then enlarged inside the canvas instead (t2) to leave the slide room for the definitions.
@@ -453,6 +467,121 @@ IE437.widget('plan-pictures', function (host, opts) {
     }
   }
 
+  /* ============================================================ pets ============================================================ */
+  function drawPets(k) {
+    var W = 760, H = 330, s = svg(W, H), g = layer(s);
+    var MEM = ['#2563EB', '#7C3AED', '#0891B2'];                /* three members of the ensemble, all in the model's family */
+    var rand = IE437.rng(SEED + 5), gauss = gaussOf(rand);
+    /* ---- the flow across the top ---- */
+    var names = ['1  propose candidates', '2  score each one', '3  keep the best, refit', '4  execute the first action', '5  measure, append'];
+    var BW = 132, BH = 34, GAP = 20, bx0 = 20, by = 12, i, bx;
+    for (i = 0; i < 5; i++) {
+      bx = bx0 + i * (BW + GAP);
+      var lit = i === k;
+      E('rect', { x: bx, y: by, width: BW, height: BH, rx: 6, fill: lit ? BLUE : '#fff', 'fill-opacity': lit ? .12 : 1, stroke: lit ? BLUE : SLATE, 'stroke-width': lit ? 1.8 : 1.1, 'stroke-opacity': lit ? 1 : .5 }, g);
+      tx(g, bx + BW / 2, by + BH / 2 + 4, names[i], { 'text-anchor': 'middle', 'font-size': 10.5, fill: lit ? BLUE : INK, 'font-weight': lit ? 700 : 500, 'fill-opacity': lit ? 1 : .6 });
+      if (i < 4) arrow(g, bx + BW + 3, by + BH / 2, bx + BW + GAP - 3, by + BH / 2, k > i ? BLUE : SLATE, { 'stroke-width': 1.4, 'stroke-opacity': k > i ? 1 : .5 });
+    }
+    /* the loop back, under the boxes */
+    var lx1 = bx0 + 4 * (BW + GAP) + BW / 2, lx0 = bx0 + BW / 2, ly = by + BH + 10;
+    path(g, [[lx1, by + BH], [lx1, ly], [lx0, ly]], { stroke: k === 4 ? BLUE : SLATE, 'stroke-width': 1.4, 'stroke-opacity': k === 4 ? 1 : .35, 'stroke-dasharray': k === 4 ? '' : '4 3' });
+    arrow(g, lx0, ly, lx0, by + BH + 3, k === 4 ? BLUE : SLATE, { 'stroke-width': 1.4, 'stroke-opacity': k === 4 ? 1 : .35 });
+    tx(g, (lx0 + lx1) / 2, ly + 12, 'the next time step, from the measured state', { 'text-anchor': 'middle', 'font-size': 9.5, fill: k === 4 ? BLUE : SLATE, 'fill-opacity': k === 4 ? 1 : .6 });
+
+    /* ---- the illustration of the lit step ---- */
+    var py = 84, ph = 232, px = 20, pw = 720, gi = layer(s);
+    E('rect', { x: px, y: py, width: pw, height: ph, fill: PANEL, stroke: PANEL2 }, gi);
+    var HH = 8, N = 6, cands = [], c, j;
+    for (c = 0; c < N; c++) { var row = []; for (j = 0; j < HH; j++) row.push(0.6 * gauss()); cands.push(row); }
+    function seqRow(gp, x, y, row, col, op, heavyFirst) {
+      var step = 34, xx = x, yy = y, q;
+      for (q = 0; q < row.length; q++) {
+        var ny = yy - row[q] * 9, first = heavyFirst && q === 0;
+        arrow(gp, xx, yy, xx + step - 6, ny, col, { 'stroke-width': first ? 3.2 : 1.8, 'stroke-opacity': first ? 1 : op });
+        xx += step; yy = ny;
+      }
+    }
+    if (k === 0) {
+      tx(gi, px + 16, py + 22, 'at the measured state, draw N candidate action sequences of length H from a Gaussian, wide on the first round', { 'font-size': 10.5, fill: INK });
+      for (c = 0; c < N; c++) {
+        var y0 = py + 56 + c * 27;
+        tx(gi, px + 16, y0 + 4, 'candidate ' + (c + 1), { 'font-size': 10, fill: SLATE });
+        seqRow(gi, px + 96, y0, cands[c], BLUE, .8, false);
+      }
+      tx(gi, px + 420, py + 60, 'H arrows, one action per step of the plan', { 'font-size': 10, fill: BLUE });
+      tx(gi, px + 420, py + 76, 'N of them, 500 in the paper', { 'font-size': 10, fill: SLATE });
+      tx(gi, px + 420, py + 92, 'nothing is executed yet', { 'font-size': 10, fill: SLATE });
+    }
+    if (k === 1) {
+      tx(gi, px + 16, py + 22, 'one candidate, scored: P particles start at the measured state and follow its actions through the ensemble', { 'font-size': 10.5, fill: INK });
+      var ox = px + 70, oy = py + 150, stepx = 50, P = 4, p, sums = [];
+      E('circle', { cx: ox, cy: oy, r: 4.5, fill: INK }, gi);
+      tx(gi, ox - 10, oy + 4, 's_t', { 'text-anchor': 'end', 'font-size': 11 });
+      for (p = 0; p < P; p++) {
+        var xx = ox, yy = oy, R = 0;
+        for (j = 0; j < HH; j++) {
+          var m = Math.floor(rand() * 3), ny = yy - cands[1][j] * 9 + (0.55 * (j + 1)) * gauss() * 4 * (p - 1.5) / 1.5;
+          E('line', { x1: xx, y1: yy, x2: xx + stepx, y2: ny, stroke: MEM[m], 'stroke-width': 1.8, 'stroke-opacity': .9 }, gi);
+          E('circle', { cx: xx + stepx, cy: ny, r: 2.2, fill: MEM[m] }, gi);
+          xx += stepx; yy = ny; R += -(Math.abs(ny - oy) / 40) - 0.2;
+        }
+        sums.push(R);
+      }
+      for (p = 0; p < P; p++) {
+        tx(gi, px + 520, py + 96 + p * 18, 'particle ' + (p + 1), { 'font-size': 10, fill: SLATE });
+        tx(gi, px + 580, py + 96 + p * 18, 'R^{(' + (p + 1) + ')} = ' + sums[p].toFixed(1), { 'font-size': 10.5, fill: INK });
+      }
+      tx(gi, ox + 4 * stepx, py + 40, 'each segment is one model step, its colour the member drawn for it', { 'text-anchor': 'middle', 'font-size': 10, fill: INK, 'fill-opacity': .75 });
+      [['member 1', MEM[0]], ['member 2', MEM[1]], ['member 3', MEM[2]]].forEach(function (e, q) {
+        E('line', { x1: px + 300 + q * 86, x2: px + 318 + q * 86, y1: py + 54, y2: py + 54, stroke: e[1], 'stroke-width': 2.2 }, gi);
+        tx(gi, px + 322 + q * 86, py + 58, e[0], { 'font-size': 9.5, fill: e[1] });
+      });
+      var avg = sums.reduce(function (a, b) { return a + b; }, 0) / P;
+      tx(gi, px + 520, py + 178, 'score of this candidate', { 'font-size': 10, fill: SLATE });
+      tx(gi, px + 520, py + 198, '\\hat J = \\text{mean of the } P \\text{ sums} = ' + avg.toFixed(1), { 'font-size': 10.5, fill: BLUE });
+      tx(gi, px + 16, py + ph - 14, 'a candidate that only one member likes gets a poor average: the plan is judged by the whole ensemble', { 'font-size': 10, fill: INK, 'fill-opacity': .75 });
+    }
+    if (k === 2) {
+      tx(gi, px + 16, py + 22, 'every candidate has a score; keep the best few, fit the Gaussian to them, draw N new candidates, repeat', { 'font-size': 10.5, fill: INK });
+      var scores = cands.map(function (r, q) { return [q, -2.2 - 2.4 * rand()]; }).sort(function (a, b) { return b[1] - a[1]; });
+      scores.forEach(function (sc, q) {
+        var bxx = px + 60 + q * 70, bh = (sc[1] + 5) * 32, elite = q < 2;
+        E('rect', { x: bxx, y: py + 182 - bh, width: 40, height: bh, rx: 2, fill: elite ? BLUE : SLATE, 'fill-opacity': elite ? .85 : .3 }, gi);
+        tx(gi, bxx + 20, py + 196, 'cand. ' + (sc[0] + 1), { 'text-anchor': 'middle', 'font-size': 9.5, fill: SLATE });
+        tx(gi, bxx + 20, py + 174 - bh, sc[1].toFixed(1), { 'text-anchor': 'middle', 'font-size': 9.5, fill: elite ? BLUE : SLATE });
+      });
+      tx(gi, px + 500, py + 90, 'the elites, the best 10 per cent', { 'font-size': 10.5, fill: BLUE, 'font-weight': 600 });
+      tx(gi, px + 500, py + 108, 'the next round draws its candidates', { 'font-size': 10, fill: INK, 'fill-opacity': .75 });
+      tx(gi, px + 500, py + 122, 'from a Gaussian fitted to them', { 'font-size': 10, fill: INK, 'fill-opacity': .75 });
+      tx(gi, px + 500, py + 146, 'five rounds in the paper, then stop:', { 'font-size': 10, fill: SLATE });
+      tx(gi, px + 500, py + 160, 'the cross-entropy method, CEM', { 'font-size': 10, fill: SLATE });
+      tx(gi, px + 16, py + ph - 14, 'score, as in box 2, means P particles through the ensemble; nothing has touched the real system', { 'font-size': 10, fill: INK, 'fill-opacity': .75 });
+    }
+    if (k === 3) {
+      tx(gi, px + 16, py + 22, 'take the best sequence of the last round and apply only its first action to the real system', { 'font-size': 10.5, fill: INK });
+      var yb = py + 120;
+      tx(gi, px + 16, yb + 4, 'the best', { 'font-size': 10, fill: SLATE });
+      seqRow(gi, px + 96, yb, cands[1], BLUE, .25, true);
+      tx(gi, px + 96, yb + 30, 'a_t', { 'font-size': 12, fill: BLUE });
+      tx(gi, px + 96, yb + 48, 'applied', { 'font-size': 10, fill: BLUE, 'font-weight': 600 });
+      tx(gi, px + 230, yb + 48, '\\text{the other } H-1 \\text{ actions are thrown away}', { 'font-size': 8.5, fill: SLATE });
+      tx(gi, px + 16, py + ph - 14, 'this is Version 3, execute the first action only; the plan was scored by the fan instead of by one model', { 'font-size': 10, fill: INK, 'fill-opacity': .75 });
+    }
+    if (k === 4) {
+      tx(gi, px + 16, py + 22, 'read the real next state, store the transition, and start box 1 again from it', { 'font-size': 10.5, fill: INK });
+      var bx1 = px + 60, byy = py + 90;
+      E('rect', { x: bx1, y: byy, width: 200, height: 60, rx: 6, fill: GREEN, 'fill-opacity': .12, stroke: GREEN, 'stroke-width': 1.4 }, gi);
+      tx(gi, bx1 + 100, byy + 26, 'measured transition', { 'text-anchor': 'middle', 'font-size': 10.5, fill: GREEN, 'font-weight': 600 });
+      tx(gi, bx1 + 100, byy + 46, '(s_t, a_t, s_{t+1}) \\to \\mathcal D', { 'text-anchor': 'middle', 'font-size': 11 });
+      arrow(gi, bx1 + 206, byy + 30, bx1 + 290, byy + 30, INK, { 'stroke-width': 1.4 });
+      E('rect', { x: bx1 + 296, y: byy, width: 300, height: 60, rx: 6, fill: BLUE, 'fill-opacity': .12, stroke: BLUE, 'stroke-width': 1.4 }, gi);
+      tx(gi, bx1 + 446, byy + 26, 'after each episode, refit the E models', { 'text-anchor': 'middle', 'font-size': 10.5, fill: BLUE, 'font-weight': 600 });
+      tx(gi, bx1 + 446, byy + 44, 'each on its own bootstrap resample of D', { 'text-anchor': 'middle', 'font-size': 10, fill: INK, 'fill-opacity': .75 });
+      tx(gi, px + 16, py + 190, 'two clocks: the plan is redone at every time step; the models are refitted once per episode', { 'font-size': 10.5, fill: INK });
+      tx(gi, px + 16, py + ph - 14, 'at deployment the whole of boxes 1 to 4 runs at every step: a search at every step, which is the next problem', { 'font-size': 10, fill: INK, 'fill-opacity': .75 });
+    }
+  }
+
   /* ============================================================ loops ============================================================ */
   function drawLoops(k) {
     var W = 700, H = 220, s = svg(W, H), g = layer(s);
@@ -576,8 +705,8 @@ IE437.widget('plan-pictures', function (host, opts) {
     if (k >= 1) tx(g, 700, 194, 'where the use is', { 'text-anchor': 'end', 'font-size': 10.5, fill: SLATE });
   }
 
-  var DRAW = { bill: drawBill, cluster: drawCluster, lane: drawLane, staircase: drawStair, fan: drawFan, loops: drawLoops, detours: drawDetours, twoloss: drawTwoLoss };
-  var STEPS = { bill: 2, cluster: 2, lane: 1, staircase: 5, fan: 2, loops: 1, detours: 2, twoloss: 1 };
+  var DRAW = { bill: drawBill, cluster: drawCluster, lane: drawLane, staircase: drawStair, fan: drawFan, loops: drawLoops, detours: drawDetours, twoloss: drawTwoLoss, pets: drawPets };
+  var STEPS = { bill: 2, cluster: 2, lane: 1, staircase: 5, fan: 2, loops: 1, detours: 2, twoloss: 1, pets: 4 };
   var draw = DRAW[MODE] || drawBill, n = STEPS[MODE] == null ? 1 : STEPS[MODE];
   if (MODE === 'cluster' && INTRO) n = 0;
   function render(i) { mount.innerHTML = ''; draw(Math.max(0, Math.min(n, i | 0))); }

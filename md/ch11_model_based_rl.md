@@ -451,37 +451,65 @@ Source pp. 39–41, formerly two slides (2026-11-29): the integral, the GP predi
 
 ::: paper
 - Why it is here | Version 3, with the model's doubt inside the plan.
-- What it is | An ensemble of networks, each with a mean and a variance, planned over by particles.
+- What it is | Version 3's loop, with the plan scored by many sampled futures from an ensemble instead of by one model's mean.
 - Why it matters | Four control tasks in under a hundred trials, far fewer than PPO, SAC and DDPG need.
 :::
 
-$$\hat J(a_{t:t+H})=\frac1P\sum_{p=1}^{P}\sum_{j=0}^{H-1}r\big(\hat s^{(p)}_{t+j},a_{t+j}\big),\qquad \hat s^{(p)}_{t+j+1}\sim p\big(\cdot\mid\hat s^{(p)}_{t+j},a_{t+j},\red{\phi_{i(p,j)}}\big)$$
+::: widget plan-pictures {"mode":"pets","scale":0.8}
+The five boxes are what the planner does at one time step; press through them, and the loop closes on the measured state.
+:::
 
 ::: reveal
 ::: keypoint
-Each particle $p$ is a sampled future under a member $\phi_{i(p,j)}$ re-drawn at every step; the plan is scored on their average.
-==A sequence that looks good under one member alone loses: Lecture 5's rule, score on the whole ensemble.==
+Boxes 1, 3, 4 and 5 are Version 3; ==box 2 is the new one: a candidate is scored by the whole ensemble, so a plan one member flatters loses.==
 :::
 :::
 
 ::: note
-What breaks: Version 3 scores a plan on one model's mean, which is confident exactly where it has no data. The change: score the plan on many sampled futures from an ensemble, so that a plan good under one model and bad under the rest loses.
+What breaks: Version 3 scores a plan on one model's mean, which is confident exactly where it has no data. The change: score the plan on many sampled futures from an ensemble, so that a plan good under one model and bad under the rest loses. Rewritten 2026-11-30 after the professor could not read the formula slide (no notation, no procedure): the flow picture now comes first, the formula follows on its own slide with every symbol named, and the box is the practitioner's steps with the paper's numbers. Walk the picture as a user of the method: at time t you hold the measured state and E fitted networks; box 1 draws N = 500 candidate sequences of H = 30 actions from a Gaussian; box 2 scores one candidate by P = 20 particles, each of which at every step asks a member drawn at random, and averages their return sums; box 3 keeps the best 10 per cent, refits the Gaussian to them and repeats boxes 1–2 five times; box 4 applies the first action of the best sequence to the real system; box 5 reads the next state, stores the transition and, once per episode, refits the E networks on bootstrap resamples of D. The picture's numbers are illustrative; the ensemble has three members there for colour, five in the paper.
 :::
 
-### Algorithm — PETS, Version 3's loop with the fan inside the search
-::: algorithm PETS, probabilistic ensembles with trajectory sampling | input $E$ networks, horizon $H$, particles $P$; output actions, one at a time
-[run] a base policy and collect $\mathcal D$
-[repeat]
-  [fit] $E$ models $p(s'\mid s,a,\phi_i)$, each on a bootstrap resample // disagreement is $\sigma_m$, each variance $\sigma_s$
-  [repeat] at each step $t$
-    ! [plan] by CEM over $a_{t:t+H}$, each sequence scored by $P$ particles that $\red{\text{re-sample a member at every step}}$ // the fan, inside the search
-    [execute] the first action, observe $s'$, append to $\mathcal D$
+### What the score is — the formula of box 2, symbol by symbol
+{math: compact}
+
+$$\hat J(a_{t:t+H})=\frac1P\sum_{p=1}^{P}\sum_{j=0}^{H-1}r\big(\hat s^{(p)}_{t+j},a_{t+j}\big),\qquad \hat s^{(p)}_{t+j+1}\sim p\big(\cdot\mid\hat s^{(p)}_{t+j},a_{t+j},\red{\phi_{i(p,j)}}\big)\qquad\red{\scriptstyle\text{the score of one candidate, box 2 of the flow}}$$
+
+::: table center
+| symbol | what it is | in the picture |
+|---|---|---|
+| $a_{t:t+H}$ | one candidate: $H$ actions, $a_t,\dots,a_{t+H-1}$ | one row of arrows in box 1 |
+| $\phi_1,\dots,\phi_E$ | the $E$ fitted networks, each a model $p(s'\mid s,a,\phi_i)$ | the colours |
+| $p=1,\dots,P$; $\hat s^{(p)}_{t+j}$ | the particles, $P$ imagined futures from the measured $s_t$; where particle $p$ is after $j$ model steps | the coloured paths; a dot on one |
+| $i(p,j)$ | the member drawn at random for particle $p$ at step $j$ | the colour of one segment |
+| $\sum_j r(\cdot)$, then $\frac1P\sum_p$ | each particle's return, then the average: the candidate's score | $R^{(p)}$, then $\hat J$ |
+:::
+
+::: reveal
+::: keypoint
+Right half first: a particle moves one step by asking one member, ==drawn afresh at every step==; left half: a candidate's score is the mean return over its particles, the fan averaged.
+:::
+:::
+
+::: note
+The second formula is one model step of one particle: given where the particle is and the candidate's action for that step, draw the next state from the member i(p, j), which is itself drawn uniformly from 1..E for that particle and that step; each member is a probabilistic network, so the draw carries σ_s as well. The first formula sums the rewards along each particle's path and averages over particles. Compare Version 3's score, the staircase slide's Ĵ: one rollout through one model, no average. PETS's scoring is the fan slide's Monte Carlo over the uncertain input, with the member drawn per step as a second source of spread.
+:::
+
+### Algorithm — PETS as the practitioner runs it, with the paper's numbers
+::: algorithm PETS, probabilistic ensembles with trajectory sampling | you have: a system you can act on; you want: an action at every step
+[run] a random policy for one episode, store every $(s,a,s')$ in $\mathcal D$ // the first data
+[repeat] for each episode
+  [fit] $E=5$ networks, each on its own bootstrap resample of $\mathcal D$, each predicting a mean and a variance of $s'$ // box 5's refit: disagreement is $\sigma_m$, each variance $\sigma_s$
+  [repeat] at each time step $t$, from the measured $s_t$
+    [propose] $N=500$ action sequences of length $H=30$ from a Gaussian over sequences // box 1
+    ! [score] each sequence by $P=20$ particles from $s_t$, each particle $\red{\text{asking a member drawn afresh at every step}}$; score = mean return // box 2, the formula
+    [keep] the best $50$, refit the Gaussian to them, and go back to propose, five rounds in all // box 3, CEM
+    [execute] the first action of the best sequence; observe $s_{t+1}$; append $(s_t,a_t,s_{t+1})$ to $\mathcal D$ // boxes 4 and 5
 ---
-one member per particle per step, so no particle can stay inside the member that flatters the plan
+boxes 1, 3 and 4 are any MPC; the lit line is the whole of PETS: the plan is judged by all $E$ models at once, not by the one that flatters it
 :::
 
 ::: note
-Source pp. 42–43: Figure 1's caption, "a probabilistic ensemble whose disagreement far from data captures epistemic uncertainty, each member a probabilistic network capturing aleatoric uncertainty; trajectory sampling re-samples each particle per step to horizon T; planning by MPC". The learning curves: cartpole in 3000 steps, 7-DOF pusher and reacher, half-cheetah in 400 000, "for all tasks, our algorithm learns in under 100K time steps or 100 trials", with PPO, SAC and DDPG at convergence as dashed lines reached in a small fraction of their samples. One time step is 0.01 s. Version 3+ ends the repairs of the plan, Q1's and Q2's; the next slide stacks the four versions. The source's Version 4 (pp. 44–49), the same loop over images, is taught in Q4, where the loss it is fitted on is the question; nothing in Q3 needs it.
+The numbers are the paper's defaults for its MuJoCo tasks (Chua et al., 2018, Appendix): B = 5 bootstrap networks, P = 20 particles, CEM with 500 candidates, 50 elites and 5 iterations, horizons 25 to 30. Cartpole uses a shorter horizon. Say the loop in a sentence before reading the box: once per episode we refit five models; once per time step we search for a plan, score it on all five models by particles, apply its first action and measure. The two clocks are the two repeat lines. The search over sequences is what Version 3's plan line always was; what PETS changes is only how a sequence is scored, the lit line. The earlier box, kept here for the record, read: run a base policy and collect D; repeat: fit E models, each on a bootstrap resample; repeat at each step: plan by CEM over a_{t:t+H}, each sequence scored by P particles that re-sample a member at every step; execute the first action, observe, append. Source pp. 42–43: Figure 1's caption, "a probabilistic ensemble whose disagreement far from data captures epistemic uncertainty, each member a probabilistic network capturing aleatoric uncertainty; trajectory sampling re-samples each particle per step to horizon T; planning by MPC". The learning curves: cartpole in 3000 steps, 7-DOF pusher and reacher, half-cheetah in 400 000, "for all tasks, our algorithm learns in under 100K time steps or 100 trials", with PPO, SAC and DDPG at convergence as dashed lines reached in a small fraction of their samples. One time step is 0.01 s. Version 3+ ends the repairs of the plan, Q1's and Q2's; the next slide stacks the four versions. The source's Version 4 (pp. 44–49), the same loop over images, is taught in Q4, where the loss it is fitted on is the question; nothing in Q3 needs it.
 :::
 
 ### Four versions, one line changed each
