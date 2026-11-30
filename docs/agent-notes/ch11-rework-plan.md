@@ -866,3 +866,17 @@ spread, then the sum of deltas as the reason it is a belief; keypoint "where the
 models agree and σ_m is small … σ_m(s,a) tells the planner where the model does not know, without
 the truth". The GP and Bayesian-network alternatives went to the note. The notation row had to be
 split in two: one `\mathrlap` row ran past the panel (1152 against 1102 px).
+
+## The chain-rule slide defines its objective (2026-11-30, afternoon)
+
+The professor on "The chain rule along the horizon, and its box": the formula is not understood,
+the objective is never defined, what is D, no notation. The slide is now two. "The gradient of
+the return through the model — one chain rule, one line per press": a lede (Way 1's objective is
+the return of one rollout imagined in the fitted model; θ enters only through the actions and
+states it produces), three notation rows in the panel (s_0, π_θ, f̂, r, H; D_θ as the total
+derivative against ∂ as a partial; f̂_s, f̂_a, r_s, r_a), then J(θ) written out with the rollout
+equations as press 0, the chain rule on the sum, the action's two paths, the next state through
+the Jacobians with D_θ s_0 = 0, and the recursion run forward; keypoint "one chain rule through
+every policy and model step; the only new factors are the model's Jacobians". "Algorithm —
+backpropagate the model into the policy" holds the source's box with a two-line lede. The panel
+first ran 1177 px against 1102: a notation row split in three, the labels shortened.

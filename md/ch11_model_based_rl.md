@@ -601,27 +601,54 @@ Way 1 is Lecture 10's deterministic gradient with one change.
 Source p. 61: the chain a_t = π_θ(s_t) → s_{t+1} = f(s_t,a_t) → a_{t+1} → … with r(s_t,a_t) above each state and red "Backprop" arrows on every edge, and the four-step box under it (collect under π_0; fit f; backpropagate through f into the policy; run π_θ and append). Page 69 adds the drifting dashed trajectory. Lecture 9's shooting method differentiated the final residual through the whole trajectory; here the return is differentiated through it with θ as the unknowns. Lecture 10's actor followed ∇_aQ and the critic stood in for the future; the literature calls the gradient through the dynamics the pathwise or reparameterised gradient, which p. 97 contrasts with the score-function one; the Way 3 slide quotes it.
 :::
 
-### The chain rule along the horizon, and its box
+### The gradient of the return through the model — one chain rule, one line per press
 {math: compact}
 
+::: lede
+Way 1's objective is the return of one rollout imagined in the fitted model.
+$\theta$ enters it only through the actions and states that rollout produces.
+:::
+
 $$\begin{aligned}
-D_\theta a_t&=\partial_\theta\pi_\theta(s_t)+\partial_s\pi_\theta(s_t)\,D_\theta s_t &&\red{\scriptstyle\text{total derivative: } \theta \text{ acts directly and through the state}}\\
-\step{1}{}&\step{1}{D_\theta s_{t+1}=\hat f_s\,D_\theta s_t+\hat f_a\,D_\theta a_t,\qquad D_\theta s_0=0} &&\step{1}{\red{\scriptstyle\text{the model's Jacobians}}}\\
-\step{2}{}&\step{2}{\nabla_\theta J=\sum_t\big(r_s\,D_\theta s_t+r_a\,D_\theta a_t\big)} &&\step{2}{\red{\scriptstyle\text{the return's gradient: the pathwise gradient}}}
+&\mathrlap{\scriptstyle s_0\ \text{the measured start};\quad \pi_\theta(s)\ \text{the policy, parameters } \theta;\quad \hat f(s,a)\ \text{the fitted model};\quad r(s,a)\ \text{the reward};\quad H\ \text{the horizon}}\\[1pt]
+&\mathrlap{\scriptstyle D_\theta x\ \text{the total derivative: how } x \text{ moves when } \theta \text{ moves, along every path from } \theta \text{ to } x;\quad \partial_\theta,\ \partial_s\ \text{partial derivatives, the other argument held}}\\[1pt]
+&\mathrlap{\scriptstyle \hat f_s,\ \hat f_a\ \text{the model's partial derivatives in } s \text{ and } a\text{, its Jacobians};\quad r_s,\ r_a\ \text{the reward's}}\\[5pt]
+J(\theta)&=\textstyle\sum_{t=0}^{H-1} r(s_t,a_t),\qquad a_t=\pi_\theta(s_t),\quad s_{t+1}=\hat f(s_t,a_t) &&\red{\scriptstyle\text{the objective: the return of one rollout imagined in } \hat f}\\
+\step{1}{}&\step{1}{\nabla_\theta J=\textstyle\sum_{t}\big(r_s\,D_\theta s_t+r_a\,D_\theta a_t\big)} &&\step{1}{\red{\scriptstyle\text{chain rule on the sum: a reward moves with its state and action}}}\\
+\step{2}{}&\step{2}{D_\theta a_t=\partial_\theta\pi_\theta(s_t)+\partial_s\pi_\theta(s_t)\,D_\theta s_t} &&\step{2}{\red{\scriptstyle\text{the action: } \theta \text{ acts directly, and through the state}}}\\
+\step{3}{}&\step{3}{D_\theta s_{t+1}=\hat f_s\,D_\theta s_t+\hat f_a\,D_\theta a_t,\qquad D_\theta s_0=0} &&\step{3}{\red{\scriptstyle\text{the next state: through the model's Jacobians; } s_0 \text{ does not depend on } \theta}}\\
+\step{4}{}&\step{4}{D_\theta s_0=0\ \Rightarrow\ D_\theta a_0=\partial_\theta\pi_\theta(s_0)\ \Rightarrow\ D_\theta s_1=\hat f_a\,\partial_\theta\pi_\theta(s_0)\ \Rightarrow\ \cdots} &&\step{4}{\red{\scriptstyle\text{run the two lines forward: the pathwise gradient}}}
 \end{aligned}$$
+
+::: reveal
+::: keypoint
+$\nabla_\theta J$ is one chain rule through every policy step and every model step of the imagined rollout.
+==The only new factors are the model's Jacobians $\hat f_s$ and $\hat f_a$: that is what differentiating through the model means.==
+:::
+:::
+
+::: note
+Say the objective first: pick a start, let the policy and the fitted model take turns for H steps, add the rewards; J(θ) is that sum, and it is a function of θ because every action came from π_θ and every state after s_0 came from an action. D_θ is the total derivative, the thing that moves when θ moves; ∂ is a partial, one argument at a time. Press 1 differentiates the sum; press 2 says the action depends on θ twice, directly and through its state; press 3 says the next state depends on θ only through the model's two inputs, which is where f̂_s and f̂_a enter and where the fit's quality matters; press 4 runs the recursion forward from D_θ s_0 = 0 so the student sees it is computable, one matrix product per step. This is Lecture 10's actor chain continued through the dynamics; the literature calls it the pathwise or reparameterised gradient, and the source writes it on p. 97 as a product of ds_{t'}/da_{t'−1} · da_{t'−1}/ds_{t'−1} factors. Discounting multiplies each term by γ^t. On the heater (the Way 1 heater slide) the product of Jacobians is a power of one number.
+:::
+
+### Algorithm — backpropagate the model into the policy
+::: lede
+Way 1's box is Lecture 10's actor loop with one line changed.
+The lit line's gradient is taken through $\hat f$ instead of through a critic.
+:::
 
 ::: algorithm Backpropagate the model into the policy | input a base policy $\pi_0$, a policy class $\pi_\theta$; output $\theta$
 [run] $\pi_0$ to collect $\mathcal D=\{(s,a,s')_i\}$
 [repeat]
   [fit] $\hat f(s,a)$ to minimise $\sum_i\lVert\hat f(s_i,a_i)-s'_i\rVert^2$
-  ! [learn] $\theta\leftarrow\theta+\alpha\,\nabla_\theta J$, the gradient $\red{\text{through } \hat f}$ along imagined rollouts // the chain rule above
+  ! [learn] $\theta\leftarrow\theta+\alpha\,\nabla_\theta J$, the gradient $\red{\text{through } \hat f}$ along imagined rollouts // the last slide's chain rule
   [run] $\pi_\theta$, appending the visited $(s,a,s')$ to $\mathcal D$
 ---
 the source's box; the lit line is the only one Lecture 10 could not write
 :::
 
 ::: note
-The two-line recursion is the chain rule of Lecture 10's actor continued through the dynamics, with the model's Jacobians f_s and f_a supplied by the fit (the pathwise, or reparameterised, gradient); the source writes it on p. 97 as a product of ds_{t'}/da_{t'−1} · da_{t'−1}/ds_{t'−1} factors. Discounting multiplies each term by γ^t. Two slides on it runs on the heater, where the product of Jacobians is a power of one number.
+Source p. 61's four-step box. Walk it as Version 2's loop with the plan replaced by a policy update: collect under a base policy, fit, improve θ by the pathwise gradient along rollouts imagined in f̂ from real starts, then run the new policy and append what it visits so the model is refitted where the policy now goes. The next slides say what goes wrong: PILCO carries the model's uncertainty along the same chain, and the model-bias slide shows three models through nine points.
 :::
 
 ### PILCO — Way 1, with the model's uncertainty carried along
