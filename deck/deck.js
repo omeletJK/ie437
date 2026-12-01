@@ -47,7 +47,7 @@
       var base = parseFloat(at['font-size']) || 13;
       var MATH = 'KaTeX_Math, "Times New Roman", serif', MAIN = 'KaTeX_Main, "Times New Roman", serif';
       var SYM = { pi: 'π', gamma: 'γ', alpha: 'α', beta: 'β', delta: 'δ', epsilon: 'ε', theta: 'θ', lambda: 'λ',
-        mu: 'μ', sigma: 'σ', tau: 'τ', phi: 'φ', infty: '∞', cdots: '⋯', ldots: '…', cdot: '·', ge: '≥', le: '≤',
+        mu: 'μ', sigma: 'σ', tau: 'τ', phi: 'ϕ', infty: '∞', cdots: '⋯', ldots: '…', cdot: '·', ge: '≥', le: '≤',
         ne: '≠', to: '→', leftarrow: '←', times: '×', sum: '∑', max: 'max', min: 'min', argmax: 'arg max',
         prime: '′', mid: '|', star: '∗' };
       var ITAL = { pi: 1, gamma: 1, alpha: 1, beta: 1, delta: 1, epsilon: 1, theta: 1, lambda: 1, mu: 1, sigma: 1, tau: 1, phi: 1 };

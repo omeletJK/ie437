@@ -923,3 +923,71 @@ not), learn (identical to the outer learn line, on the imagined transition), as 
 recipe box already had it; footer "the two learn lines are the same; the one new line is
 imagine". Rule: the red token marks where the data comes from when that is what changed, not
 the update that consumes it.
+
+## The one-number planner: notation first, the glyph of φ (2026-12-02)
+
+The professor could not read the slide "Differentiate a solution — first with one number":
+no symbol was defined, the planner's cost was nowhere on the slide, and the model's parameter
+appeared in three glyphs (ϕ from KaTeX in the body, φ from IE437.math in the figure, φ in the
+slider's monospace label), so it read as "psi? tau?". Two changes.
+
+The slide is now two. The first, "The derivative of a plan with respect to the model — a
+planner with one number", opens with two notation rows inside the panel that also say how to
+read each symbol aloud (ϕ "phi" the model, u an action, u* "u-star" the plan, ℓ "ell" the task
+loss), then one line per press: the toy cost ½(u − ϕ)² + ½u², the first-order condition
+2u* − ϕ = 0, the condition differentiated (2 du* − dϕ = 0, slope ½), the chain rule to ℓ. The
+second, "The one-number planner, moved by hand", is the widget alone with a caption that says
+what each mark is and what to watch. Rule, from the chain-rule slide and now this one: a symbol
+students have not met in this chapter gets its reading in words the first time, in the panel.
+
+The glyph. IE437.math's symbol table rendered \phi as U+03C6 (φ, the \varphi shape) in the
+KaTeX_Math face while KaTeX renders \phi in the body as U+03D5 (ϕ). `deck.js` now maps phi to
+ϕ, the one place that decides it for every widget; `plan-pictures.js`'s three literal labels
+on the Q4 figure were changed to match, and the onenum slider label carries ϕ in the KaTeX_Math
+face. Still literal φ, left for the whole-course pass: `gen-pictures.js` (Ch 6, six labels in
+the sans face) and `_offlinelog.js` (another session's new file).
+
+## Q4 re-spined: the dynamics as an inductive bias (2026-12-02)
+
+The professor asked whether slides 56 onward fit the lecture: row 3 of his map is "planning or
+a policy derived directly from inductive biases, without building a dynamic model", and the
+slides did not say that. They did not. Q4 was written as "fit the model for its use", the second
+author's table on p. 127 (thing trained: the model; loss: task), which keeps a model-building
+stage and moves only the loss. The professor's map (p. 114) has no such stage in row 3: Data →
+"Inductive biases on dynamics" → Planning / Policy, and p. 115's thesis is "the model is
+implicitly learned while deriving the planning strategy; the dynamic model is implicitly
+considered as a constraint while optimising the actions". p. 112 (also pp. 9 and 51) is the
+general form, decision-centric modelling with functional inductive biases, and it was not in the
+deck at all.
+
+The new spine, sixteen slides to fourteen:
+
+1. Divider: no model built; the dynamics enter the planner or the policy as structure.
+2. Row 3 of the map, lit: rows 1 and 2 build a model and hand it on, row 3 builds none.
+3. New, p. 112: Data → Feature → Model → Decision with the two bias families under the
+   arrows (`route-pictures biases`, three presses): representation biases shape the feature,
+   constraint biases give the model linearity or convexity; desired characteristics on the
+   last press. Defines "inductive bias" before the word is used again.
+4. The planner is the policy class (`twoloss` kept): row 2 grades the model on its guess, row 3
+   never grades it, the loss is on the action; π_φ(x) = first action of MPC(x; f_φ).
+5. The three columns, read as the map reads them: column 3 is column 1 with a planner for a
+   network; the source's cell "thing trained: model f" is quoted in the note and why the deck
+   reads it as the policy is said there.
+6–8. The one-number planner (two slides, the other session's 2026-12-02 version) and the
+   KKT slide, retitled "through the planner"; the mechanism is unchanged.
+9. Differentiable MPC, the planner trained as a policy: nothing fitted to predict, the f_φ
+   inside is whatever the task made it. 10. The heater demo, caption in the same words.
+11. The convex watershed; 12. ICNN as "inductive bias, convexity", honest that the network is
+   still fitted to predict and that the bias, not the loss, is what the planner needed.
+13. Version 4 in one slide, no algorithm box (the p. 47 box is in the note): the foil, three
+   prediction losses and a latent with no structure for the planner.
+14. E2C as "inductive bias, linearity". 15. Dreamer as the policy branch. 16. The quiz.
+
+Dropped: TD-MPC2's slide (the loss story, not the structure story; its facts moved to the
+"World models" closing note, where the table already names it) and the Version 4 algorithm
+box. The fourth question on the strip is now "Dynamics as structure?", with the blurb, the
+opening lede and the closing lines that said "fit it for the task" changed to match. The
+ladder widget's row labels "Acts 2 and 4" and "Act 3" became "Q1 to Q3" and "Q4".
+
+Rule: when the source carries two framings of one idea (the professor's map and a borrowed
+table), the professor's is the spine and the other is quoted in the note.

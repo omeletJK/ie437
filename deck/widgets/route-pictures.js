@@ -31,6 +31,15 @@
                     joins the constraints.
                     Step 2: the same curve in red: min over τ, θ of c(τ)
                     subject to u_t = π_θ(x_t). Stepped (2).  760 × 300.
+   mode "biases"    source p. 112 — decision-centric modelling with functional
+                    inductive biases. Step 0: Data → Feature → Model → Decision.
+                    Step 1: the two bias families under the two middle arrows,
+                    representation learning (dimension reduction, conditional
+                    independence, relationships) and constraint imposing
+                    (linearity, convexity, stability, Markovian; submodularity,
+                    decomposability, permutation invariance for sets), with the
+                    architectures that do both between them. Step 2: the red box
+                    of desired characteristics. Stepped (2).  760 × 300.
    mode "rows"      source p. 74 — the three problems as rows: label box,
                     objective (red), dynamics constraint (blue), policy
                     constraint (green); one row per press, lecture tags on
@@ -50,8 +59,10 @@
                     parabola on the left went, the slide's formula says what
                     the planner minimises): u* against φ, slope ½, the expert
                     action 1 dashed, the red gap the loss measures, and under
-                    it the two derivatives with their values. Slider "φ",
-                    −2…3, default 0. Not stepped.  760 × 260.
+                    it the two derivatives with their values. Slider "model's
+                    number ϕ", −2…3, default 0. Not stepped.  760 × 260.
+                    The glyph: IE437.math renders \phi as ϕ (U+03D5), the same
+                    face KaTeX gives \phi in the body, since 2026-12-02.
    ============================================================ */
 IE437.widget('route-pictures', function (host, opts) {
   var E = IE437.el;
@@ -416,7 +427,7 @@ IE437.widget('route-pictures', function (host, opts) {
     var rx = 230, rw = 300, ry = 38, rh = 150, lx = 60;
     function TX(t) { return rx + (t + 2) / 5 * rw; }
     function TY(v) { return ry + rh - (v + 1.5) / 3.5 * rh; }
-    mt(g, rx, 24, '\\text{the planner’s answer } u^*(\\phi) = \\phi/2 \\text{ against } \\phi', { 'font-size': 10.5 });
+    mt(g, rx, 24, '\\text{the plan } u^*(\\phi) = \\phi/2 \\text{ against the model’s number } \\phi', { 'font-size': 10.5 });
     E('rect', { x: rx, y: ry, width: rw, height: rh, fill: PANEL, stroke: PANEL2 }, g);
     E('line', { x1: rx, x2: rx + rw, y1: TY(0), y2: TY(0), stroke: INK, 'stroke-opacity': .18 }, g);
     E('line', { x1: TX(0), x2: TX(0), y1: ry, y2: ry + rh, stroke: INK, 'stroke-opacity': .18 }, g);
@@ -424,21 +435,56 @@ IE437.widget('route-pictures', function (host, opts) {
     [-1, 0, 1, 2].forEach(function (t) { tx(g, rx - 5, TY(t) + 3.5, String(t).replace('-', '−'), { 'text-anchor': 'end', 'font-size': 9.5, fill: SLATE }); });
     mt(g, rx + rw + 10, ry + rh + 13, '\\phi', { 'font-size': 11 });
     E('line', { x1: TX(-2), x2: TX(3), y1: TY(1), y2: TY(1), stroke: AMBER, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
-    tx(g, TX(-2) + 5, TY(1) - 5, 'expert action 1', { fill: AMBER, 'font-size': 10 });
+    tx(g, TX(-2) + 5, TY(1) - 5, 'the expert’s action, 1', { fill: AMBER, 'font-size': 10 });
     path(g, 'M' + TX(-2) + ' ' + TY(-1) + 'L' + TX(3) + ' ' + TY(1.5), INK, 1.8);
     E('line', { x1: TX(theta), x2: TX(theta), y1: TY(us), y2: TY(1), stroke: RED, 'stroke-width': 2 }, g);
     E('circle', { cx: TX(theta), cy: TY(us), r: 5.5, fill: BLUE }, g);
     var left = theta >= 2;
     mt(g, TX(theta) + (left ? -9 : 9), TY(us) - 7, 'u^*', { fill: BLUE, 'font-size': 11, 'text-anchor': left ? 'end' : 'start' });
-    mt(g, rx + 6, ry + rh - 6, '\\text{red: the gap } u^* − 1 \\text{ the loss measures}', { fill: RED, 'font-size': 9.5 });
+    mt(g, rx + 6, ry + rh - 6, '\\text{red: the gap } u^* − 1 \\text{ that the loss } ℓ \\text{ measures}', { fill: RED, 'font-size': 9.5 });
     /* the two derivatives, the planner's on the left and the loss's on the right */
     mt(g, lx, 222, '\\phi = \\text{' + f3(theta) + '}, \\quad u^* = \\phi/2 = \\text{' + f3(us) + '}, \\quad du^*/d\\phi = ½', { 'font-size': 11.5, fill: BLUE });
     mt(g, rx + 180, 222, 'ℓ = ½(u^* − 1)^2 = \\text{' + loss.toFixed(3) + '}, \\quad dℓ/d\\phi = (u^* − 1)·½ = \\text{' + f3(dl) + '}', { 'font-size': 11.5, fill: RED });
-    tx(g, W / 2, H - 8, 'the loss moves with φ only because the planner’s answer does: the gradient passes through the arg min', { fill: SLATE, 'font-size': 10.5, 'text-anchor': 'middle' });
+    mt(g, W / 2, H - 8, '\\text{the loss changes only because the plan moves: } dℓ/d\\phi \\text{ passes through the planner}', { fill: SLATE, 'font-size': 10.5, 'text-anchor': 'middle' });
   }
 
-  var DRAW = { chain: drawChain, bias: drawBias, stages: drawStages, rows: drawRows, triangle: drawTriangle, arrows: drawArrows, onenum: drawOnenum };
-  var STEPS = { chain: 2, bias: 2, stages: 2, rows: 2, triangle: 2, arrows: 0, onenum: 0 };
+  /* ============================================================ biases ============================================================ */
+  function drawBiases(k) {
+    var W = 760, H = 300, s = svg(W, H), g = layer(s);
+    var names = ['Data', 'Feature', 'Model', 'Decision'], cols = [GREEN, INK, BLUE, RED];
+    var bx = [40, 230, 420, 610], bw = 110, bh = 44, by = 54, i;
+    tx(g, W / 2, 24, 'decision-centric data-driven modelling with functional inductive biases', { 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600 });
+    for (i = 0; i < 4; i++) {
+      rbox(g, bx[i], by, bw, bh, cols[i], cols[i], 0.10);
+      tx(g, bx[i] + bw / 2, by + bh / 2 + 4.5, names[i], { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: cols[i] });
+      if (i < 3) arrow(g, bx[i] + bw + 4, by + bh / 2, bx[i + 1] - 4, by + bh / 2, INK, { 'stroke-width': 1.5 });
+    }
+    if (k >= 1) {
+      var g1 = layer(s);
+      function family(cx, head, items, col) {
+        tx(g1, cx, 126, head, { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: col });
+        arrow(g1, cx, 112, cx, by + bh + 8, col, { 'stroke-width': 1.2, 'stroke-dasharray': '3 3' });
+        rbox(g1, cx - 92, 136, 184, 16 + 15 * items.length, PANEL, col, 1);
+        items.forEach(function (it, j) { tx(g1, cx - 84, 151 + 15 * j, it, { 'font-size': 10.5, fill: INK }); });
+      }
+      family(bx[0] + bw + (bx[1] - bx[0] - bw) / 2, 'biases for representation learning', ['dimension reduction', 'conditional independence', 'relationships'], GREEN);
+      family(bx[1] + bw + (bx[2] - bx[1] - bw) / 2, 'biases for imposing constraints', ['linearity, convexity, reversibility', 'stability, Markovian (dynamics)', 'submodularity, decomposability,', 'permutation invariance (sets)'], BLUE);
+      var mx = (bx[1] + bx[2]) / 2 + bw / 2;
+      tx(g1, mx, 236, 'architectures that do both', { 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 600, fill: SLATE });
+      tx(g1, mx, 252, 'ICNN · INN · GNN · DeepDMD (Koopman) · DeepModular · QMIX · StableDynamics', { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE });
+      tx(g1, mx, 282, 'Q4 meets three: a planner inside the policy, convexity, linearity', { 'text-anchor': 'middle', 'font-size': 10.5, fill: INK, 'font-weight': 600 });
+    }
+    if (k >= 2) {
+      var g2 = layer(s), rx = 560, ry = 120;
+      rbox(g2, rx, ry, 170, 96, RED, RED, 0.06);
+      tx(g2, rx + 10, ry + 20, 'desired characteristics', { 'font-size': 11, 'font-weight': 600, fill: RED });
+      ['easy to solve', 'easy to interpret', 'easy to analyse', 'easy to generalise'].forEach(function (t, j) { tx(g2, rx + 10, ry + 40 + 17 * j, t, { 'font-size': 10.5, fill: INK }); });
+      arrow(g2, rx + 85, ry - 2, bx[3] + bw / 2, by + bh + 4, RED, { 'stroke-width': 1.2, 'stroke-dasharray': '3 3' });
+    }
+  }
+
+  var DRAW = { chain: drawChain, bias: drawBias, stages: drawStages, rows: drawRows, triangle: drawTriangle, arrows: drawArrows, onenum: drawOnenum, biases: drawBiases };
+  var STEPS = { chain: 2, bias: 2, stages: 2, rows: 2, triangle: 2, arrows: 0, onenum: 0, biases: 2 };
   var draw = DRAW[MODE] || drawChain, n = STEPS[MODE] == null ? 0 : STEPS[MODE];
   function render(i) { mount.innerHTML = ''; draw(Math.max(0, Math.min(n, i | 0))); }
 
@@ -447,7 +493,7 @@ IE437.widget('route-pictures', function (host, opts) {
     dial = IE437.slider(host.querySelector('[data-sl]'), { label: 'branch length h', min: 1, max: 5, step: 1, value: hLen,
       fmt: function (v) { return String(v); }, on: function (v) { hLen = v; render(0); } });
   } else if (MODE === 'onenum') {
-    dial = IE437.slider(host.querySelector('[data-sl]'), { label: 'φ', min: -2, max: 3, step: 0.1, value: theta,
+    dial = IE437.slider(host.querySelector('[data-sl]'), { label: 'model’s number <i style="font-family:KaTeX_Math">ϕ</i>', min: -2, max: 3, step: 0.1, value: theta,
       fmt: function (v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(1); }, on: function (v) { theta = v; render(0); } });
   }
   render(0);

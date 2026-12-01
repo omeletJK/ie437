@@ -8,8 +8,8 @@ blurb: >-
   the data is not; collect where the plan goes, re-plan after every measurement, carry the model's
   own uncertainty. Then learn a policy from it three ways, backpropagating through it, imitating
   the optimal controller it supports, or letting it make data for Lecture 8's and 10's learners.
-  Finally fit the model for the task rather than for prediction, and read the world models of 2026
-  on the same map. The heater of Lectures 9 and 10 runs through every question, with its model now unknown.
+  Finally build no model at all: put the dynamics into the planner or the policy as an inductive
+  bias, train the whole on the task, and read the world models of 2026 on the same map. The heater of Lectures 9 and 10 runs through every question, with its model now unknown.
 course: IE437 · Data-Driven Decision Making and Control
 author: Jinkyoo Park
 institute: KAIST
@@ -25,7 +25,7 @@ questions:
   - Plan in it?
   - Trust it?
   - A policy from it?
-  - Fit it for the task?
+  - Dynamics as structure?
 ---
 
 ### Model-Based Reinforcement Learning
@@ -136,7 +136,7 @@ Source p. 2, the organising figure of the whole deck, walked one highlight at a 
 
 ::: lede
 Fit a model and plan in it; collect where the plan goes; re-plan every step; carry the model's uncertainty.
-Then teach a policy from the model three ways, and finally fit the model for the task.
+Then teach a policy from the model three ways, and finally build none: the dynamics become the planner's structure.
 Four questions, and each opens on the failure the one before it leaves.
 :::
 
@@ -1047,94 +1047,143 @@ The learner is online, as Dyna-Q is: Lecture 10's quadratic critic and gain acto
 An aggregate prediction score hides where the errors are. Way 1 multiplies the model's Jacobians, so an error in a slope matters; Way 2 plans in the model, so an error near the planned trajectory matters; Way 3 trains on imagined targets, so an error that changes the argmax matters. None of the three fitted the model to care about any of this, which is the problem Q4 takes up.
 :::
 
-## Q4 — fit the model for its use
+## Q4 — the dynamics as an inductive bias
 {short: Q4, num: Question 4}
 
 ::: qstrip 4
 :::
 
-Every version and every way fitted the model to predict, whatever the task.\
-What if the model were fitted for the decision it has to support?
+Every version and every way built a model first and used it second.\
+What if no model is built, and the dynamics enter the planner or the policy as structure, trained on the task?
 
-### Row 3 of the map — the model inside the learner
+### Row 3 of the map — no model-building stage
 ::: widget model-use-ladder {"lit":["e2e"],"tag":"Q4"}
-In row 3 the model is fitted while the decision is learned, ==or it is built with the structure the planner needs, an inductive bias.==
+Rows 1 and 2 build a dynamic model and hand it to a planner or a policy.
+==Row 3 builds none: the dynamics are an inductive bias on the planner or the policy, and the task trains the whole.==
 :::
 
 ::: reveal
 ::: keypoint
-Two rows of the map fit a model and hope the planner copes; ==row 3 asks what the planner needs of the model and fits that.==
+The model is learned implicitly while the planning strategy is derived; ==it is a constraint inside the optimisation of the actions, not a predictor fitted first.==
+Q4 takes the planning branch first, differentiable MPC, and the policy branch last, Dreamer.
 :::
 :::
 
 ::: note
-Source pp. 113–118, the two dividers "MBRL Lecture 4, end-to-end planning" and "MBRL Lecture 5, end-to-end policy learning", with the ladder's row 3 lit for planning and then for policy; p. 115's thesis, "the model is implicitly learned while deriving the planning strategy; the dynamic model is implicitly considered as a constraint while optimising the actions". Q4 takes the planning branch first (the differentiable-MPC deep-dive, pp. 124–141) and the policy branch last (Dreamer).
+Source pp. 113–118, the two dividers "MBRL Lecture 4, end-to-end planning" and "MBRL Lecture 5, end-to-end policy learning", with the ladder's row 3 lit for planning and then for policy; p. 114's row reads Data → "Inductive biases on dynamics" → Planning / Policy, and p. 115's thesis is verbatim on the keypoint: "the model is implicitly learned while deriving the planning strategy; the dynamic model is implicitly considered as a constraint while optimising the actions". Re-spined 2026-12-02: until then Q4 was written as "fit the model for its use" after the second author's table on p. 127, which keeps a model-building stage and moves only the loss; the professor's map has no such stage in row 3, and the slides now follow the map. Say the contrast aloud: Q1 to Q3 built f_φ to predict and then used it; here nothing is built to predict, and whatever parameters sit inside the planner are trained by the decision's own loss.
 :::
 
-### The loss moves from prediction to task
+### An inductive bias — structure chosen for the decision, before the data
+::: widget route-pictures {"mode":"biases"}
+Data becomes a feature, a feature a model, a model a decision, and a bias is imposed at an arrow before any data is seen.
+==Representation biases shape the feature; constraint biases give the model a property, linearity or convexity, that makes the decision easy to solve.==
+:::
+
+::: reveal
+::: keypoint
+An inductive bias is a property the learner is made to have before the data arrives, chosen for the decision at the end of the chain.
+==Q4 meets three: a planner inside the policy, convexity, and linearity.==
+:::
+:::
+
+::: note
+Source p. 112, the professor's own summary, repeated on pp. 9 and 51: "decision-centric data-driven modelling for dynamic systems with functional inductive biases". The chain Data → Feature → Model → Decision; under the first arrow "inductive biases for representation learning" (dimension reduction, conditional independence, relationships), under the second "inductive biases for constraint imposing" (linearity, convexity, reversibility; submodularity, decomposability, permutation invariance for sets; stability and the Markov property for dynamics); in the overlap the architectures that do both, ICNN, INN, GNN, DeepDMD (Koopman), DeepModular, QMIX, StableDynamics; and the red box of desired characteristics, easy to solve, interpret, analyse, generalise. Press 1 draws the chain, press 2 the two families, press 3 the characteristics. The word "bias" is Mitchell's (1980): whatever makes a learner prefer one hypothesis over another beyond the data; Lecture 6 met it as the generative model's structure, Lecture 9's LQR is the strongest one in the course, linearity and a quadratic cost. Row 3 is this picture applied to control: the planner itself is an architecture with the dynamics as its constraint (the next slides), convexity is the ICNN slide, linearity is the E2C slide. Added 2026-12-02 as Q4's thesis slide.
+:::
+
+### The planner is the policy class
 ::: widget plan-pictures {"mode":"twoloss"}
-The same model can be graded in two places: at its guess of the next state, as every version so far did, or ==at the plan it produced.==
+Row 2 grades the model on its guess of the next state and hands it to a planner afterwards.
+==Row 3 never grades the model: the planner is the policy, and the loss is on the action it outputs.==
 :::
 
 ::: reveal
-The planner is a function, state and model in, plan out, and the two losses are written on its two sides:
+Written as Lecture 10 wrote a policy, with a planner where the network was:
 
-$$\text{plan}=\mathrm{MPC}(x;\,f_\phi)\qquad L_{\text{pred}}(\phi)=\big\lVert x'-f_\phi(x,u)\big\rVert^2\qquad \ell_{\text{task}}(\phi)=\ell\big(\mathrm{MPC}(x;\,f_\phi)\big)$$
+$$\pi_\phi(x)=\text{the first action of }\mathrm{MPC}(x;\,f_\phi)\qquad \ell_{\text{task}}(\phi)=\ell\big(\pi_\phi(x)\big)\qquad\text{no } L_{\text{pred}}$$
 :::
 
 ::: reveal
 ::: keypoint
-The first grades the model where the data is, the second where the model is used.
-==To fit $\phi$ by the task loss we need the derivative of a plan with respect to the model, and a plan is an arg min.==
+The dynamics $f_\phi$ sit inside the policy as the constraint of its planner, and nothing fits them to predict.
+==Training $\phi$ on the task needs the derivative of a plan, and a plan is an arg min.==
 :::
 :::
 
 ::: note
-Source pp. 125–126 (the second author's deck): the two loop pictures with their table (model? no / yes; decision-making? policy function / planning method; goodness? end-to-end learning / sample-efficient), then the MPC problem with a learned f_φ and the idea, "treat MPC(·) as a policy class to cast an end-to-end learning; the model and the action are derived by minimising the task loss over θ" (the source writes θ for the model; this deck keeps θ for policies and writes φ for models). Page 128 says when: "your task is not just minimising your control objective", for instance imitation of an expert controller, "HVAC control, possibly WONIK", the furnace partner of Lecture 1. Rewritten 2026-11-29 after the professor found the MPC formula unreadable: the argmin with its constraint is now in words, the planner as a function, and the slide is about where the loss is taken. The source's MPC problem, if asked: τ* = argmin over x_{1:T}, u_{1:T} of Σ_t C_t(x_t,u_t) subject to x_{t+1} = f_φ(x_t,u_t), x_1 = x_init; its first action is executed, so MPC(·) is a policy class.
+Source pp. 125–126 (the second author's deck): the two loop pictures with their table (model? no / yes; decision-making? policy function / planning method; goodness? end-to-end learning / sample-efficient), then the MPC problem with a learned f_φ and the idea, "treat MPC(·) as a policy class to cast an end-to-end learning; the model and the action are derived by minimising the task loss over θ" (the source writes θ for the model; this deck keeps θ for policies and writes φ for models). That sentence is the slide: MPC is a policy class. The widget's row A is row 2 of the map, the model graded on its guess; row B is row 3, the loss taken on the plan, and the dashed arrow back to φ is what the next slides compute. Page 128 says when: "your task is not just minimising your control objective", for instance imitation of an expert controller, "HVAC control, possibly WONIK", the furnace partner of Lecture 1. The source's MPC problem, if asked: τ* = argmin over x_{1:T}, u_{1:T} of Σ_t C_t(x_t,u_t) subject to x_{t+1} = f_φ(x_t,u_t), x_1 = x_init; its first action is executed. Rewritten 2026-11-29 (the argmin in words) and 2026-12-02 (the planner as the policy, not the model graded elsewhere).
 :::
 
 ### What is trained, and on what loss — three columns
 ::: table center
-|   | **Model-free RL** | **Model-based RL (Q1's form)** | **Differentiable MPC** |
+|   | **Model-free RL** | **Model-based RL, rows 1 and 2** | **Row 3: MPC as a policy class** |
 |---|---|---|---|
-| a model? | no | yes | yes |
-| the thing trained | the policy $\pi(\cdot)$ | the model $f(\cdot)$ | the model $f(\cdot)$, and perhaps the cost $c(\cdot)$ |
-| the loss | task loss: the return | ==model prediction loss== | ==task loss: here, imitation of the expert== |
-| execution | policy | planning | planning |
+| a model built? | no | yes, first | ==no: the dynamics sit inside the planner== |
+| the thing trained | the policy $\pi(\cdot)$ | the model $f(\cdot)$ | the policy, a planner with $f_\phi$ and perhaps the cost inside |
+| the loss | task loss: the return | model prediction loss | ==task loss: here, imitation of the expert== |
+| execution | policy | planning | the policy, which plans |
 :::
 
 ::: reveal
 ::: keypoint
-The trained object is still the model and the execution is still planning.
-==Only the loss moves, from prediction to task==, and that one move needs a derivative through an $\argmin$.
+Column 3 is column 1 with a planner in place of a network: trained on the task, executed as the policy.
+==What makes it row 3 is the structure inside, the dynamics as a constraint, and that structure is why the gradient must pass through an arg min.==
 :::
 :::
 
 ::: note
-Source p. 127, the three-column table verbatim. Read against the ladder: column 2 is row 2, column 3 is row 3's planning branch. The question under the table on p. 128 is the next slide's: "is the argmin operator differentiable? If it is, is the backward fast enough?"
+Source p. 127, the three-column table; its third column reads "model: yes; thing to be trained: model f (potentially cost c); loss: task loss; execution: planning". The deck reads the same column as the professor's map does: no model is built first, the f inside the MPC layer is a parameter of the policy, trained by the task loss and never by prediction. Say so if a student has the source open. The question under the table on p. 128 is the next slide's: "is the argmin operator differentiable? If it is, is the backward fast enough?"
 :::
 
-### Differentiate a solution — first with one number
-::: widget route-pictures {"mode":"onenum","try":"Drag φ","tryAt":"bar"}
-In this toy planner the model is one number $\phi$ and the plan is one number $u^*$; slide $\phi$ and ==the plan moves at slope one half.==
+### The derivative through the planner — with one number
+{math: compact}
+
+::: lede
+Q4 needs $d\ell/d\phi$: how the task loss changes with the number inside the planner, which it sees only through the plan.
+Take the smallest planner there is, so that every symbol fits on one line.
+:::
+
+$$\begin{aligned}
+&\mathrlap{\scriptstyle \phi\ \text{(phi): the dynamics inside the planner, here one number}\qquad u\ \text{(u): an action, one number}\qquad u^*\ \text{(u-star): the action the planner picks, the plan}}\\[1pt]
+&\mathrlap{\scriptstyle \ell\ \text{(ell): the task loss, the squared gap between the plan and the expert's action } 1}\\[1pt]
+u^*(\phi)&=\argmin_u\ \tfrac12(u-\phi)^2+\tfrac12u^2 &&\red{\scriptstyle\text{the toy planner: stay near the model's number } \phi \text{ and stay small}}\\
+\step{1}{}&\step{1}{(u^*-\phi)+u^*=0\quad\Rightarrow\quad 2u^*-\phi=0} &&\step{1}{\red{\scriptstyle\text{the condition the plan satisfies: the derivative in } u \text{ is zero at the minimum}}}\\
+\step{2}{}&\step{2}{u^*=\phi/2,\qquad 2\,du^*-d\phi=0\quad\Rightarrow\quad \frac{du^*}{d\phi}=\tfrac12} &&\step{2}{\red{\scriptstyle\text{differentiate the condition: move } \phi \text{ by one, the plan moves by a half}}}\\
+\step{3}{}&\step{3}{\ell(\phi)=\tfrac12\big(u^*(\phi)-1\big)^2,\qquad \frac{d\ell}{d\phi}=(u^*-1)\cdot\frac{du^*}{d\phi}} &&\step{3}{\red{\scriptstyle\text{chain rule: the loss reaches } \phi \text{ only through the plan}}}
+\end{aligned}$$
+
+::: reveal
+::: keypoint
+The plan depends on the model, so the loss on the plan depends on the model, and the chain rule needs $du^*/d\phi$.
+==$du^*/d\phi$ came from differentiating the condition $2u^*-\phi=0$, not the plan; every planner's answer satisfies such a condition.==
+:::
+:::
+
+::: note
+Read the symbols aloud the first time: phi is the dynamics inside the planner, the source's "model", u-star is the plan, ell is the loss. The toy cost is ½(u − φ)² + ½u²: the first term pulls the action towards the model's number, the second towards zero, and the compromise is the midpoint φ/2. Press 1 is the first-order condition; press 2 differentiates that condition (the route the next slides generalise, where the condition is a KKT system) and happens to agree with differentiating the closed form u* = φ/2; press 3 is the chain rule with the expert's action fixed at 1. Numbers at φ = 0: u* = 0, ℓ = ½, dℓ/dφ = (0 − 1)·½ = −½, so the task loss says to raise φ. The next slide moves φ by hand.
+:::
+
+### The one-number planner, moved by hand
+::: widget route-pictures {"mode":"onenum","try":"Drag the model","tryAt":"bar"}
+Drag the model's number $\phi$: the blue dot is the plan $u^*=\phi/2$, the dashed line the expert's action 1, the red bar the gap the loss measures.
+==The loss changes only because the plan moves; the two derivatives under the figure are the last slide's, with their values.==
 :::
 
 ::: reveal
 ::: keypoint
-We differentiated not $u^*$ but the condition it satisfies, $2u^*-\phi=0$, and read off $du^*/d\phi=\tfrac12$.
-==Every planner's answer satisfies a condition, so every planner differentiates the same way.==
+At $\phi=0$ the plan is 0, below the expert's 1, and $d\ell/d\phi=-\tfrac12$ says to raise $\phi$.
+==Training the planner on the task means exactly this: move $\phi$ the way the action's error says, through the planner.==
 :::
 :::
 
 ::: note
-At φ = 0 the planner outputs 0; with the expert action 1 and ℓ = ½(u* − 1)², dℓ/dφ = (u* − 1)·½ = −0.5, so φ should increase. The widget prints both derivatives as φ moves. This slide is the course's own on-ramp to the paper's derivation, which the next slide gives in the paper's notation.
+The widget prints φ, u*, du*/dφ on the left in blue and ℓ, dℓ/dφ on the right in red as φ moves. Drag φ to 2: the plan reaches the expert's action, the red bar vanishes, dℓ/dφ = 0. Drag past it: the sign flips and the gradient says to lower φ. This slide is the course's own on-ramp to the paper's derivation, which the next slide gives in the paper's notation.
 :::
 
 ### Is the $\argmin$ differentiable? Yes, through the condition it satisfies
 {math: compact}
 
 The one-number trick for any planner: the plan $z^*$ solves a condition $F=0$, and the condition is differentiated instead of the plan.
-On the last slide $F(u,\phi)=2u-\phi$; for the LQR, $F$ is the KKT system, zero gradient of the Lagrangian and the dynamics satisfied.
+In the one-number planner $F(u,\phi)=2u-\phi$; for the LQR, $F$ is the KKT system, the Lagrangian's zero gradient.
 
 $$\begin{aligned}
 F(z^*,\phi)&=0 &&\red{\scriptstyle\text{the condition the plan satisfies}}\\
@@ -1153,35 +1202,35 @@ Yes only in part: it needs one optimum and an invertible matrix, which a strictl
 The identity behind the second pair, for the board: dℓ = ∇_{z*}ℓᵀ dz; since the KKT matrix is symmetric and (d_z, d_ν) solves it against (∇ℓ, 0), ∇ℓᵀ dz = d_zᵀ(dQ z* + dq + dAᵀν*) + d_νᵀ(dA z* − db), from which each parameter's gradient is read off. Source pp. 129–131 and the appendix pp. 137–141 (from OptNet): the QP, "state the KKT conditions of a Lagrangian and take the differentials of them", the block system, "set db = I and others to 0 to read off ∂z/∂θ", the chain rule to the parameter gradients, and Module 1's forward pass τ* = LQR_T(x_init; C, c, F, f) followed by the backward pass d*_τ = LQR_T(0; C, ∇_τ* ℓ, F, 0), "ideally reusing the factorisations from the forward pass". For non-linear dynamics (pp. 132–133): reach a fixed point by iLQR, Taylor-expand to an LQR, differentiate that; the rows of tight control constraints are zeroed; and when iLQR has no fixed point, unroll the solver instead. The cost (p. 134): fixed-point differentiation's backward pass stays at about 1.5 × 10⁻² s from 1 to 128 LQR steps while unrolling grows to about 3 s at 128, two orders of magnitude. Conditions of use: a locally unique optimum, a non-singular KKT matrix, a stable active set. Simplified 2026-11-29 from the full KKT differential: the slide now shows the implicit-function step only. For the record, with the subproblem min_z ½ zᵀQz + qᵀz subject to Az = b and multiplier ν, the KKT conditions are Qz* + q + Aᵀν* = 0 and Az* − b = 0; their differentials give [[Q, Aᵀ],[A, 0]] [dz; dν] = −[dQ z* + dq + dAᵀ ν*; dA z* − db]; solving the same system with the right-hand side −[∇_{z*}ℓ; 0] for (d_z, d_ν) gives ∇_q ℓ = d_z, ∇_b ℓ = −d_ν, ∇_Q ℓ = ½(d_z z*ᵀ + z* d_zᵀ), ∇_A ℓ = d_ν z*ᵀ + ν* d_zᵀ, and the chain rule carries these to φ. Say it in words: the forward pass solved the KKT system once; the backward pass solves it once more with a different right-hand side.
 :::
 
-### Differentiable MPC — fit the model by the loss on its plan
+### Differentiable MPC — the planner trained as a policy
 {sub: Amos, Jimenez, Sacks, Boots and Kolter, "Differentiable MPC for End-to-end Planning and Control" · NeurIPS 2018}
 
 ::: paper
-- Why it is here | The claim of Q4, measured: the loss moved to the task, and the gradient reached the model through the planner.
-- What it is | MPC as a differentiable layer whose backward pass is an LQR solve, tested by imitating an expert's plans.
-- Why it matters | On a pendulum whose true dynamics lie outside the model class, the task-fitted model predicts worse and controls better.
+- Why it is here | Row 3's planning branch, built: MPC as a layer, the dynamics as its constraint, the whole trained end to end on the task.
+- What it is | An MPC layer whose backward pass is one LQR solve, trained by imitating an expert's actions.
+- Why it matters | On a pendulum whose true dynamics lie outside the class of $f_\phi$, the $f_\phi$ inside the trained planner predicts worse and controls better.
 :::
 
-The paper's task loss, imitation: the plan from our model against the plan from the expert's model, on the same states:
+The paper's task loss, imitation: our planner's actions against the expert's, on the same states:
 
 $$\ell_{\text{task}}(\phi)=\E_x\Big[\big\lVert \mathrm{MPC}(x;f_{\red{\phi}})-\mathrm{MPC}(x;f_{\text{expert}})\big\rVert^2\Big]$$
 
 ::: reveal
 ::: keypoint
-The loss is on the plans, and the gradient reaches $\phi$ by the last slide's solve.
-==Where the model class cannot be right everywhere, the task loss puts the error where the controller does not care.==
+The loss is on the actions, and the gradient reaches $\phi$ by the last slide's solve.
+==Nothing was fitted to predict: the dynamics inside the planner are whatever the task made them, wrong only where the controller does not care.==
 :::
 :::
 
 ::: note
-What breaks: a model class that cannot be right everywhere is fitted to be right on average, which is nowhere in particular. The change: fit it by the loss on what the planner does with it, through the KKT conditions of the previous slide. On the non-realisable pendulum the identification loss ends higher and the imitation loss lower.
+What breaks: a model class that cannot be right everywhere, fitted to predict, is right on average, which is nowhere in particular. The change: build the planner as the policy and train it on the task through the KKT conditions of the previous slide; the f_φ inside is never asked to predict. On the non-realisable pendulum the identification loss ends higher and the imitation loss lower.
 :::
 
-### The same, on the heater — fit to predict or fit to control
+### The same, on the heater — fitted to predict, or trained inside the planner
 ::: widget task-vs-prediction {"seed":5}
 The heater has a bend; the model class is a straight line, which cannot bend, so some error is unavoidable.
-Fitted to predict, the line follows the data; fitted for the task, it follows the plans the truth would make.
-Slide the task's start states past the data: ==the task-fitted line predicts worse in the band and controls better outside it.==
+Fitted to predict, the line follows the data; trained inside the planner, it follows the actions the truth would take.
+Slide the task's start states past the data: ==the planner-trained line predicts worse in the band and controls better outside it.==
 :::
 
 ::: note
@@ -1196,7 +1245,7 @@ This is Lecture 1's descent demo read for the planner: $x$ is the plan, $f$ is t
 ::: reveal
 ::: keypoint
 On a wave the planner's descent stops in the nearest dip; on a bowl every start reaches the one bottom.
-==Build the model so that the planner's landscape is a bowl: Lecture 1's convexity, imposed on the model.==
+==Give the planner a bowl by construction: Lecture 1's convexity, imposed on the dynamics as a bias.==
 :::
 :::
 
@@ -1204,11 +1253,11 @@ On a wave the planner's descent stops in the nearest dip; on a bowl every start 
 Lecture 1's watershed demo, reused: twelve starts under the same descent rule on a convex and on a non-convex objective. Here the objective is the planner's, the cost of the predicted states as a function of the actions, and the "wrong dip" is Lecture 5's optimiser exploiting the model's fit. Added 2026-11-29 so that the convex-network paper arrives with its picture.
 :::
 
-### A model built to be planned in — convexity, learned
+### Inductive bias, convexity — the planner's problem made convex by construction
 {sub: Chen, Shi and Zhang, "Optimal Control Via Neural Networks: A Convex Approach" · ICLR 2019}
 
 ::: paper
-- Why it is here | The shape the planner needs, given by construction: the bowl of the last slide, learned.
+- Why it is here | The first bias on p. 112's list, built: the bowl of the last slide, guaranteed by the network's shape.
 - What it is | Dynamics and cost as input-convex networks, so the planner's problem is convex in the actions.
 - Why it matters | A building run 11.52% more economically than with an ordinary network of the same accuracy.
 :::
@@ -1220,7 +1269,7 @@ $$f(y;\phi)\ \text{is convex in } y\quad\text{if}\quad \red{W^{(h)}_i\ge0}\ \tex
 ::: reveal
 ::: keypoint
 With a cost convex and non-decreasing in the predicted states, ==the control problem is convex in the actions.==
-There is one bottom and nothing for the optimiser to exploit, and prediction stays as accurate as an ordinary network's.
+The network is still fitted to predict; the bias, not the loss, is what the planner needed.
 :::
 :::
 
@@ -1228,9 +1277,9 @@ There is one bottom and nothing for the optimiser to exploit, and prediction sta
 What breaks: an ordinary network fits the plant as well, but the planner inside it solves a non-convex program and its decisions "vary dramatically". The change: constrain the network to be convex in its input and put it into a cost that is convex and non-decreasing in the predicted states. Later run on a real building for weeks. Source pp. 51–56: p. 51 is the professor's inductive-bias taxonomy (representation learning against constraint imposing: linearity, convexity, reversibility, submodularity, permutation invariance, stability, Markovian; desired characteristics, easy to solve, interpret, analyse, generalise), repeated on pp. 9 and 112; p. 52 ICNN's Propositions 1 and 2 (Amos, Xu and Kolter, 2017); p. 53 the convex predictive-control loop; p. 55 the building-MPC problem and Figure 4 ("ICRNN finds control actions which lead to 11.52% more energy savings", "decisions generated by conventional RNN vary dramatically"); p. 56 Bünning et al. (2021), a real room under FICNN and PICNN MPC for a week each. The claim on the slide is conditional: the problem is convex in the actions when the whole formulation preserves convexity, affine equalities included; an ICNN dynamics model alone does not make a non-linear equality constraint convex. Rewritten 2026-11-29: the layer recipe moved here from the slide, and the convex-watershed demo of Lecture 1 stands in for it. An input-convex network with input y = (x, u): h_{i+1} = g_i(W_i^{(h)} h_i + W_i^{(y)} y + b_i), f(y; φ) = h_k; f is convex in y if every W^{(h)} is non-negative and every g_i is convex and non-decreasing, because a convex non-decreasing function of a convex function is convex and the input y reaches every layer through the skip weights W^{(y)}. With a cost convex and non-decreasing in the predicted states, the control problem is convex in the actions.
 :::
 
-### Version 4 — the same loop over observations, and the loss it was fitted on
+### Over images — Version 3 in a latent space, fitted on three predictions
 ::: lede
-Versions 1 to 3+ assumed the state $s$ is measured; Version 4 lets the observation be an image.
+Versions 1 to 3+ assumed the state $s$ is measured; Version 4 lets the observation be an image and runs Version 3 in a latent.
 :::
 
 ::: flow
@@ -1247,44 +1296,20 @@ $$\mathcal L=\underbrace{\log p_\phi\big(s_{t+1}\mid s_t,a_t\big)}_{\text{predic
 
 ::: reveal
 ::: keypoint
-The encoder learns the state and Version 3 runs inside it; latent dynamics, image reconstruction and reward are ==three log-likelihoods on one encoder.==
-Every term is a prediction loss, and the red one asks for pixels the planner never scores.
+Three log-likelihoods on one encoder, every one a prediction loss, and the red one asks for pixels the planner never scores.
+==The latent has no structure chosen for the planner; the next slide gives it one.==
 :::
 :::
 
 ::: note
-Source pp. 44–46, moved from after Version 3+ on 2026-11-29: the graphical model a_t → s_t → s_{t+1}, s_t → o_t, (s_t,a_t) → r_t over three frames of a robot arm; the three distributions named and characterised; the standard and latent-space objectives; p. 46's encoder, "a single-step stochastic encoder needs variational inference; a deterministic one gives s_t = g_ψ(o_t)", and "many practical methods use a stochastic encoder to model uncertainty". A partially observed system generally needs the history, not one image, which is Lecture 3's filtering and what Dreamer's encoder does two slides on; the slide writes the source's single-image form. Why here and not after Version 3+: Versions 1 to 3+ are an escalation, each fixing the failure of the last, and Version 4 fixes nothing of Version 3+; it changes what is observed. Q3's three ways are all over the state. Q4 asks what the model should be fitted on, and Version 4 is the baseline answer, reconstruction and prediction, that the next slides change: the latent shaped for the planner (E2C), the latent fitted on value (TD-MPC2), the policy trained inside it (Dreamer).
+Source pp. 44–46, moved from after Version 3+ on 2026-11-29: the graphical model a_t → s_t → s_{t+1}, s_t → o_t, (s_t,a_t) → r_t over three frames of a robot arm; the three distributions named and characterised; the standard and latent-space objectives; p. 46's encoder, "a single-step stochastic encoder needs variational inference; a deterministic one gives s_t = g_ψ(o_t)", and "many practical methods use a stochastic encoder to model uncertainty". A partially observed system generally needs the history, not one image, which is Lecture 3's filtering and what Dreamer's encoder does two slides on; the slide writes the source's single-image form. Why here and not after Version 3+: Versions 1 to 3+ are an escalation, each fixing the failure of the last, and Version 4 fixes nothing of Version 3+; it changes what is observed. Q3's three ways are all over the state. Q4 asks what structure the planner needs, and Version 4 is the foil, a latent with none, fitted on reconstruction and prediction, that the next slides change: the latent made locally linear for the planner (E2C), the policy trained inside it (Dreamer). Source p. 47's box, "identical to Version 3 but over observations", had a slide of its own until 2026-12-02: collect D = {(o,a,o′)}; learn p_φ(s′|s,a), p_φ(r|s,a), p_φ(o|s) and g_ψ(o); plan through the model from s_t = g_ψ(o_t); execute the first action, observe o′; append. The loop did not change, the loss did, and the decoder's share of the training is spent on pixels: a wall's texture is reconstructed as carefully as the arm's position, and the planner needs only the second.
 :::
 
-### Algorithm — Version 4, Version 3 over $(o,a,o')$
-::: algorithm Version 4, latent-space model building and MPC | input a base policy $\pi_0$, an encoder $g_\psi$; output actions, one at a time
-[run] $\pi_0$ to collect $\mathcal D=\{(\red{o},a,\red{o'})_i\}$ // experiencing, images now
-[repeat] every $n$ steps
-  ! [fit] $g_\psi$ and $p_\phi(s'\mid s,a)$, $p_\phi(r\mid s,a)$, $\red{p_\phi(o\mid s)}$ by the three log-likelihoods // model fitting: three models, one encoder
-  [repeat]
-    [plan] through $p_\phi(s'\mid s,a)$ from $s_t=g_\psi(o_t)$ to choose $a_{t:t+H}$ // model-based planning, in the latent
-    [execute] the first planned action only, observe $o'$ // MPC
-    [append] $(o,a,o')$ to $\mathcal D$ // collecting data
----
-Version 3's box with $o$ in place of $s$ and one fit line in place of least squares: the loop did not change, the loss did
-:::
-
-::: reveal
-::: keypoint
-The planner reads only the transition and reward models; ==the observation model is refitted each round and never used to act.==
-Two answers follow: shape the latent for the planner, or fit it on what the planner scores.
-:::
-:::
-
-::: note
-Source p. 47, the Version 4 box, "identical to Version 3 but over observations": collect D = {(o,a,o′)}; learn p_φ(s′|s,a), p_φ(r|s,a), p_φ(o|s) and g_ψ(o); plan through the model; execute the first action, observe o′; append. On the ledger of three slides back: the thing trained is the model, with the encoder; the execution is planning; the loss is prediction, now of three things. Everything Q1 and Q2 said about a fitted model still holds in the latent: the staircase composes the transition model with its own output, the plan is executed one action at a time, and the model is wrong where (o, a) is thin. The decoder's share of the training is spent on pixels: a wall's texture is reconstructed as carefully as the arm's position, and the planner needs only the second.
-:::
-
-### A latent space built to be planned in — Embed to Control
+### Inductive bias, linearity — a latent in which the planner is Lecture 9's
 {sub: Watter, Springenberg, Boedecker and Riedmiller, "Embed to Control: A Locally Linear Latent Dynamics Model" · NeurIPS 2015}
 
 ::: paper
-- Why it is here | The first answer: Version 4's latent space shaped for the planner, as the convex network shaped the state model.
+- Why it is here | The second bias on p. 112's list: a locally linear latent transition, so every plan is an LQR.
 - What it is | An encoder from images to $z$, and a network that outputs local matrices $A_t,B_t$ at each step.
 - Why it matters | Each plan along a trajectory is Lecture 9's LQR, from camera images.
 :::
@@ -1294,44 +1319,20 @@ $$\hat z_{t+1}=\red{A_t}\,z_t+\red{B_t}\,u_t,\qquad (A_t,B_t)=h_\phi(z_t),\quad 
 ::: reveal
 ::: keypoint
 The model is locally linear in the latent $z$ and in the action $u$, so the planner can be Lecture 9's.
-==The convex network's question, asked of the latent: what structure makes planning inside the model easy?==
-Here the answer is linearity.
+==Convexity made the planner's problem easy to solve; linearity makes it closed-form.==
+Both were chosen before the data arrived.
 :::
 :::
 
 ::: note
-What breaks: Version 4's latent model is whatever the three log-likelihoods make it, and the planner inside it faces a non-linear program. The change: make the transition locally linear in the latent, so that each plan along a trajectory is an LQR problem. Source p. 48 (Watter et al., 2015, E2C: Figure 1's encoder, transition net producing A_t, B_t, o_t, the KL to the next encoding, the decoder; Figure 2's latent spaces of AE, VAE, VAE-with-slowness and E2C against the true planar state) and p. 49 (Zhang et al., 2019, SOLAR: the four-box loop, collect rollouts, learn the representation and a global linear-Gaussian prior, infer local models, improve the policy, repeat; Version 3's loop with the model shaped for its planner). SOLAR is one sentence in the lecture, not a slide. The payload for this course is E2C's: a latent space in which the dynamics are linear is Lecture 9 made applicable to pixels, the same move as the convex network two slides back, structure chosen so that the planner's problem is easy. Moved here from after Version 3+ on 2026-11-29, with Version 4.
+What breaks: Version 4's latent model is whatever the three log-likelihoods make it, and the planner inside it faces a non-linear program. The change: make the transition locally linear in the latent, so that each plan along a trajectory is an LQR problem. Source p. 48 (Watter et al., 2015, E2C: Figure 1's encoder, transition net producing A_t, B_t, o_t, the KL to the next encoding, the decoder; Figure 2's latent spaces of AE, VAE, VAE-with-slowness and E2C against the true planar state) and p. 49 (Zhang et al., 2019, SOLAR: the four-box loop, collect rollouts, learn the representation and a global linear-Gaussian prior, infer local models, improve the policy, repeat; Version 3's loop with the model shaped for its planner). SOLAR is one sentence in the lecture, not a slide. The payload for this course is E2C's: a latent space in which the dynamics are linear is Lecture 9 made applicable to pixels, the same move as the convex network two slides back, structure chosen so that the planner's problem is easy; p. 112 lists DeepDMD and Koopman beside it, the global version of the same bias. Moved here from after Version 3+ on 2026-11-29, with Version 4.
 :::
 
-### The current answer — the model fitted on value, not on pixels
-{sub: Hansen, Su and Wang, "TD-MPC2: Scalable, Robust World Models for Continuous Control" · ICLR 2024}
-
-::: paper
-- Why it is here | The second answer: a latent model fitted only on what the planner reads, the image decoder gone.
-- What it is | A decoder-free world model with MPC in its latent space, one setting for eighty tasks.
-- Why it matters | The best general continuous-control learner of its year, and it never reconstructs an image.
-:::
-
-The loss, three things the planner reads and nothing it does not:
-
-$$\mathcal L(\phi)=\underbrace{\lVert\hat z_{t+1}-z_{t+1}\rVert^2}_{\text{the next latent state}}+\underbrace{(\hat r_t-r_t)^2}_{\text{the reward}}+\underbrace{(\hat Q_t-y_t)^2}_{\text{the value, Lecture 8's TD target}}\qquad\red{\text{no }\lVert\hat o_t-o_t\rVert^2}$$
-
-::: reveal
-::: keypoint
-==A model is fitted for its use when its loss is the use's own quantities==: reward and value here, the plans on the pendulum.
-MuZero did the same for tree search, never predicting the observation.
-:::
-:::
-
-::: note
-What breaks: Version 4 spends its fit on reconstructing pixels the planner never scores, and V-JEPA 2 (Closing), which dropped the decoder, still fits its latent for prediction alone, whatever the task. The change: fit the latent model on the planner's own quantities, the reward, the value and the next latent, and plan in it. Not in the source deck; added 2026-11-28. TD-MPC2 (Hansen, Su and Wang, ICLR 2024): the latent consistency term with a stop-gradient on the target encoding, a reward head, twin value heads trained on TD targets, a policy prior that warm-starts MPPI planning in the latent space; one configuration across 104 tasks from DMControl, Meta-World, ManiSkill2 and MyoSuite, and a 317M-parameter multitask model over 80 tasks. Value equivalence is the older name for the idea: MuZero (Schrittwieser et al., Nature 2020) trains its model to predict reward, value and policy only and searches it with Monte Carlo tree search; EfficientZero (Ye et al., NeurIPS 2021) reached 194% of mean human score on Atari with 100 000 frames, two hours of play, and EfficientZero V2 (Wang et al., ICML 2024) extended it to continuous control. Read against the ledger: the thing trained is still the model, the execution is still planning, and the loss is the planner's own quantities. The differentiable-MPC paper did it through the KKT conditions; these do it by choosing what the model predicts. R2-Dreamer (Redundancy-Reduced World Models without Decoders or Augmentation, ICLR 2026) removes DreamerV3's decoder and reports results on a par with DreamerV3 and TD-MPC2 on DeepMind Control and Meta-World while training about 1.6 times faster than DreamerV3; added 2026-11-29 as the year's evidence that the decoder was never what the planner needed. The target encoding z_{t+1} = sg(enc_φ(o_{t+1})) carries a stop-gradient so the encoder is not trained to collapse; the slide writes z_{t+1} plainly and this note keeps the sg.
-:::
-
-### The policy branch of row 3 — Dreamer
+### Row 3's policy branch — the model and the policy learned together
 {sub: Hafner, Lillicrap, Ba and Norouzi, "Dream to Control: Learning Behaviors by Latent Imagination" · ICLR 2020}
 
 ::: paper
-- Why it is here | Row 3 by simultaneity, not by its loss: the actor is trained inside the model as the model trains.
+- Why it is here | Source p. 118's branch: the actor is trained inside the model as the model trains, one loop, no model built first.
 - What it is | A latent world model from images; an actor trained by backpropagating imagined returns; a critic for the tail.
 - Why it matters | Its third version learned 150 tasks with one configuration, and Minecraft diamonds from scratch (Nature, 2025).
 :::
@@ -1350,7 +1351,7 @@ Way 1 failed on long chains of Jacobians; Dreamer keeps the chain short and lets
 :::
 
 ::: note
-Source p. 118 names Dreamer as the horizon of "MBRL Lecture 5, end-to-end policy learning: learn simultaneously both the dynamic model and the policy", with Heess et al.'s stochastic value gradients and the graph-network physics engines beside it; the paper itself is not in the source deck, and this is the one slide the course gives it. The λ-return mixes imagined horizons; the model is fitted on real replay by Version 4's objective, two slides back, in its stochastic form. Lecture 10's hand-on promised "Dreamer trains an actor and a critic in latent imagination"; this is that slide. DreamerV3 (Hafner, Pasukonis, Ba and Lillicrap, Nature 2025, "Mastering diverse control tasks through world models") keeps the loop and makes it robust with fixed hyperparameters: symlog predictions, free bits in the latent, percentile return normalisation; the actor's estimator is the score function in the discrete case. Its evidence is the breadth, over 150 tasks across eight domains without per-task tuning, and the first agent to collect diamonds in Minecraft without human data or curricula. The architecture taught here is the 2020 one; the 2025 result is why it is still taught.
+Source p. 118 names Dreamer as the horizon of "MBRL Lecture 5, end-to-end policy learning: learn simultaneously both the dynamic model and the policy", with Heess et al.'s stochastic value gradients and the graph-network physics engines beside it; the paper itself is not in the source deck, and this is the one slide the course gives it. The λ-return mixes imagined horizons; the model is fitted on real replay by the latent objective of the Version 4 slide, in its stochastic form. Lecture 10's hand-on promised "Dreamer trains an actor and a critic in latent imagination"; this is that slide. DreamerV3 (Hafner, Pasukonis, Ba and Lillicrap, Nature 2025, "Mastering diverse control tasks through world models") keeps the loop and makes it robust with fixed hyperparameters: symlog predictions, free bits in the latent, percentile return normalisation; the actor's estimator is the score function in the discrete case. Its evidence is the breadth, over 150 tasks across eight domains without per-task tuning, and the first agent to collect diamonds in Minecraft without human data or curricula. The architecture taught here is the 2020 one; the 2025 result is why it is still taught.
 :::
 
 ### Check — the loss and the planner
@@ -1389,20 +1390,20 @@ Three of the four uses are today's acts; ==the fourth, the model as a test bench
 :::
 
 ::: note
-Added 2026-11-29 at the professor's request, after a web check of the 2026 surveys (World Model for Robot Learning: A Comprehensive Survey, arXiv 2605.00080; World Models: A Comprehensive Survey, 2606.00133). Planning: V-JEPA 2 and 2.1 plan by CEM in the latent space toward an image goal; TD-MPC2 and LeWorldModel run MPC in a latent space; GPC uses the world model at deployment to rank a frozen policy's candidate actions, which is Q1's MPC with a policy prior. Imagination: the Dreamer line, and in 2026 the post-training of vision-language-action policies inside a world model (WMPO, World-Env, VLA-RFT), whose surveys name the central risk "simulator exploitation", Lecture 5's optimiser finding the model's error. Data: the Interactive World Simulator (RSS 2026, arXiv 2603.08546) is an action-conditioned pixel model trained from a moderate robot dataset; policies trained on its generated data performed comparably to policies trained on the same amount of real data, and simulated and real performance were strongly correlated. Evaluation: WorldGym combines action-conditioned rollouts with VLM scoring to assess policies in imagination before deployment; WorldArena (2026) names policy evaluation a core use; a Google DeepMind example evaluates Gemini Robotics policies inside a Veo-based world simulator. The fourth use is new to the map because the map's right column lists what the model produces, a plan or a policy; a verdict on a policy is a third product.
+TD-MPC2 (Hansen, Su and Wang, ICLR 2024) had a slide of its own in Q4 until 2026-12-02, "the model fitted on value, not on pixels": a decoder-free latent model trained on the next latent (with a stop-gradient on the target encoding), the reward and a TD value, planned in by MPPI with a policy prior, one configuration across 104 tasks and a 317M-parameter multitask model over 80; MuZero (Nature 2020) is the older form, value equivalence, with EfficientZero (NeurIPS 2021, 194% of mean human score on Atari from 100 000 frames) after it; R2-Dreamer (ICLR 2026) drops DreamerV3's decoder with results on a par with DreamerV3 and TD-MPC2. That is the loss story, what the model is fitted to predict, and Q4 is now the structure story, so the facts live here, where the table names it. Added 2026-11-29 at the professor's request, after a web check of the 2026 surveys (World Model for Robot Learning: A Comprehensive Survey, arXiv 2605.00080; World Models: A Comprehensive Survey, 2606.00133). Planning: V-JEPA 2 and 2.1 plan by CEM in the latent space toward an image goal; TD-MPC2 and LeWorldModel run MPC in a latent space; GPC uses the world model at deployment to rank a frozen policy's candidate actions, which is Q1's MPC with a policy prior. Imagination: the Dreamer line, and in 2026 the post-training of vision-language-action policies inside a world model (WMPO, World-Env, VLA-RFT), whose surveys name the central risk "simulator exploitation", Lecture 5's optimiser finding the model's error. Data: the Interactive World Simulator (RSS 2026, arXiv 2603.08546) is an action-conditioned pixel model trained from a moderate robot dataset; policies trained on its generated data performed comparably to policies trained on the same amount of real data, and simulated and real performance were strongly correlated. Evaluation: WorldGym combines action-conditioned rollouts with VLM scoring to assess policies in imagination before deployment; WorldArena (2026) names policy evaluation a core use; a Google DeepMind example evaluates Gemini Robotics policies inside a Veo-based world simulator. The fourth use is new to the map because the map's right column lists what the model produces, a plan or a policy; a verdict on a policy is a third product.
 :::
 
 ### What is new — where the model's data comes from, and what it predicts
 ::: flow
 - **The data** | video of the world, pre-trained once, then actions from little robot data
-- !**The target** | pixels (Genie, Cosmos, a Veo simulator), latents (JEPA), values (TD-MPC2): Q4's axis, now a design choice
+- !**The target** | pixels (Genie, Cosmos, a Veo simulator), latents (JEPA), values (TD-MPC2): the foil's axis in Q4, now a design choice
 - **The asset** | one model shared across tasks and robots: the bill is paid once, then minutes per task
 :::
 
 ::: reveal
 ::: keypoint
 Row 2's first arrow, learn the model, no longer starts from the agent's own transitions.
-==Q4, what the model should predict, is now the industry's design choice.==
+==What the model should predict, the question Q4's foil raised, is now the industry's design choice.==
 :::
 :::
 
@@ -1449,7 +1450,7 @@ Where they fail, the model is wrong in ways no amount of data repairs, and the p
 
 ::: reveal
 ::: keypoint
-Every method today chose where to trust the model: a short horizon, a re-plan, a band, a branch, a task loss, a convex class.
+Every method today chose where to trust the model: a horizon, a re-plan, a band, a branch, a planner for a policy, a convex class.
 ==None of them removed the need to measure the world and refit.==
 :::
 :::
@@ -1550,7 +1551,7 @@ p(τ) is a trajectory distribution and p̄(τ) the previous round's. Clashes to 
 | Role | Read or revisit | Question to answer |
 |---|---|---|
 | **Core** | [Janner et al., *When to Trust Your Model* (NeurIPS 2019)](https://arxiv.org/abs/1906.08253); Chua et al., PETS (NeurIPS 2018) | Why start short model rollouts from real states, and why plan against an ensemble? |
-| **Compare** | Deisenroth and Rasmussen, PILCO (ICML 2011); [Amos et al., *Differentiable MPC* (NeurIPS 2018)](https://arxiv.org/abs/1810.13400) | A model that carries its uncertainty against a model fitted for the task: what does each give up? |
+| **Compare** | Deisenroth and Rasmussen, PILCO (ICML 2011); [Amos et al., *Differentiable MPC* (NeurIPS 2018)](https://arxiv.org/abs/1810.13400) | A model that carries its uncertainty against a planner trained as a policy: what does each give up? |
 | **Apply** | The heater through the four questions; Chen, Shi and Zhang (ICLR 2019) on a building | Does a better prediction score imply a better controller? |
 | **Frontier** | [the 2026 survey of world models for robot learning](https://arxiv.org/abs/2605.00080) | Which of the four uses does each world model you meet serve, and which failure of Q1 or Q2 does it still face? |
 
@@ -1563,7 +1564,7 @@ Brunton and Kutz, *Data-Driven Science and Engineering*, is the reference for sy
 {layout: standout}
 
 Fit a model and plan in it; collect where the plan goes; re-plan every step; carry the uncertainty;\
-teach a policy from it three ways; fit it for the task.\
+teach a policy from it three ways; build the dynamics in as structure.\
 Each fixed what the one before it broke.
 
 ### Questions?
@@ -1571,5 +1572,5 @@ Each fixed what the one before it broke.
 
 Lecture 9 had the model; Lectures 8 and 10 did without it; today learned it.\
 Explain why Version 1 fails and what each of Versions 2, 3 and 3+ repairs.\
-Then say which earlier lecture each of the three ways continues, and what a task loss changes.\
+Then say which earlier lecture each of the three ways continues, and what an inductive bias changes.\
 Next, remove new interaction during training.

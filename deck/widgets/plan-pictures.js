@@ -101,13 +101,14 @@
                      the crosses become green question marks and the detour
                      lights green, "today: what is the detour worth?".
                      Stepped (2).  720 × 250.
-   mode "twoloss"    where the model is graded (Act 3's opening): row A, data
-                     into the model, its guess x̂′ held against the measured
-                     x′, the prediction loss, and a short dashed arrow back to
-                     φ; step 1 row B, the model into the planner, the plan held
-                     against what the task wanted, the task loss, and a dashed
-                     red arrow back to φ that passes through the planner's
-                     arg min. Stepped (1).  720 × 242.
+   mode "twoloss"    row 2 against row 3 (Q4's opening, 2026-12-02): row A,
+                     data into the model, its guess x̂′ held against the
+                     measured x′, the prediction loss, and a short dashed
+                     arrow back to φ; step 1 row B, the state into the planner
+                     that is the policy (f_φ inside as its constraint), its
+                     action held against what the task wanted, the task loss,
+                     and a dashed red arrow back to φ that passes through the
+                     planner's arg min. Stepped (1).  720 × 242.
    mode "pets"       the PETS planner as a flow a practitioner follows at one
                      time step (2026-11-30, after the professor could not read
                      the formula slide): five boxes across the top, propose →
@@ -682,24 +683,24 @@ IE437.widget('plan-pictures', function (host, opts) {
     function row(gp, y, tag, c) { tx(gp, 20, y, tag, { 'font-size': 10.5, fill: c, 'letter-spacing': '.08em', 'font-weight': 600 }); }
     var BH = 40;
     /* row A: fit to predict */
-    row(g, 22, 'FIT TO PREDICT, ACTS 1 AND 2', BLUE);
+    row(g, 22, 'FIT TO PREDICT, Q1 TO Q3', BLUE);
     box(g, 20, 44, 120, BH, 'data', 'state, action, next state');
     arrow(g, 140, 64, 196, 64, INK);
-    box(g, 200, 44, 120, BH, 'model', 'f_φ');
+    box(g, 200, 44, 120, BH, 'model', 'f_ϕ');
     arrow(g, 320, 64, 376, 64, INK);
     grade(g, 380, 42, 'its guess', 'the measured next state', 'prediction loss', BLUE);
     E('path', { d: 'M480 86 C 480 110, 260 110, 260 88', fill: 'none', stroke: BLUE, 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'marker-end': mk(BLUE) }, g);
-    tx(g, 360, 118, 'the gradient to φ: direct', { 'text-anchor': 'middle', 'font-size': 10.5, fill: BLUE });
+    tx(g, 360, 118, 'the gradient to ϕ: direct', { 'text-anchor': 'middle', 'font-size': 10.5, fill: BLUE });
     if (k >= 1) {
       var g1 = layer(s);
-      row(g1, 152, 'FIT FOR THE TASK, ACT 3', RED);
-      box(g1, 20, 174, 120, BH, 'model', 'f_φ');
+      row(g1, 152, 'TRAINED ON THE TASK, Q4', RED);
+      box(g1, 20, 174, 120, BH, 'state', 'x');
       arrow(g1, 140, 194, 196, 194, INK);
-      box(g1, 200, 174, 120, BH, 'planner', 'an arg min on the model');
+      box(g1, 200, 174, 120, BH, 'planner, the policy', 'dynamics inside');
       arrow(g1, 320, 194, 376, 194, INK);
-      grade(g1, 380, 172, 'its plan', 'what the task wanted', 'task loss', RED);
+      grade(g1, 380, 172, 'its action', 'what the task wanted', 'task loss', RED);
       E('path', { d: 'M480 216 C 480 226, 80 226, 80 216', fill: 'none', stroke: RED, 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'marker-end': mk(RED) }, g1);
-      tx(g1, 268, 239, 'the gradient to φ: through the planner, an arg min', { 'text-anchor': 'middle', 'font-size': 10.5, fill: RED });
+      tx(g1, 268, 239, 'the gradient to ϕ: through the planner, an arg min', { 'text-anchor': 'middle', 'font-size': 10.5, fill: RED });
     }
     tx(g, 700, 64, 'where the data is', { 'text-anchor': 'end', 'font-size': 10.5, fill: SLATE });
     if (k >= 1) tx(g, 700, 194, 'where the use is', { 'text-anchor': 'end', 'font-size': 10.5, fill: SLATE });
