@@ -101,6 +101,15 @@ changed. A student-comprehension read by a fresh agent (define before use, one n
 demo runs the box) closed Ch 8, 10 and 11.
 Note: `qa-visual-pass.md`.
 
+### A13. Plain sentences: the message comes through at once (2026-11-30)
+Every caption, keypoint and lede is a short engineer's sentence: subject and verb next to each
+other, then the rest. No stacked noun phrases, no trailing participles, no fronted or inverted
+syntax, no figure of speech standing in for the thing. What does not fit in two plain lines
+moves to the presenter note. The professor's words when he started the pass (2026-11-30): the
+message of every slide must come through intuitively and clearly; sentences as simple and clear
+as possible; no complex sentence forms. Ch 11 was swept the same day (39 lines); no other chapter.
+Note: `plain-sentences.md`.
+
 ## B. Where each chapter stands (measured 2026-11-30)
 
 Counts from the markdown and the built html. "chain" = rebuilt as a chain of problems with source
@@ -120,13 +129,13 @@ bound.
 | Ch 4 Bayesian optimisation | 92 | no | 0 / 6 | 0 (1) | yes | 151 / 26 | 103 / 248 / 43 | the bridge, Wall 1–3 (the frontier's structure) |
 | Ch 5 Surrogate design | 69 | streams | 11 / 12 | 0 (0) | yes | 66 / 46 | 89 / 217 / 23 | none found |
 | Ch 6 Generative design | 96 | streams | 17 / 13 | 0 (1) | yes | 80 / 24 | 98 / 237 / 38 | inverse map (a term, keep) |
-| Ch 7 MDP and DP | 59 | yes | 0 / 0 | 0 (5, three are Algorithm) | no | 53 / 8 | 78 / 324 / 12 | the road ahead, the coin |
+| Ch 7 MDP and DP | 59 | yes | 0 / 0 | 3 (2 quotations) | no | 0 / 0 | 73 / 221 / 8 | swept 2026-12-01; strip as Ch 11 |
 | Ch 8 Value-based RL | 75 | yes | 4 / 3 | 7 (1) | no | 0 / 0 | 67 / 225 / 8 | the ledger, the tax ×2, the price, the wall ×2, the map filled |
 | Ch 9 Optimal control | 53 | yes | 2 / 2 | 4 (2) | no | 1 / 0 | 68 / 236 / 8 | the hazard, "Act n on the map" ×4 |
-| Ch 10 Policy-based RL | 78 | yes | 8 / 5 | 7 (0) | no | 0 / 0 | 98 / 317 / 27 | the debt and the hand, the wall ×2, honest detour, what we hand on; Route ×3 |
+| Ch 10 Policy-based RL | 78 | yes | 8 / 5 | 7 (0) | no | 0 / 0 | 89 / 175 / 25 | swept 2026-12-01; Way; strip as Ch 11 |
 | Ch 11 Model-based RL | 76 | yes | 12 / 13 | 10 (0) | no | 0 / 2 | 93 / 172 / 28 | swept 2026-11-30 |
 | Ch 12 Offline RL | 43 | no | 0 / 2 | 0 (3) | yes (Backup 1–4) | 80 / 9 | 107 / 231 / 19 | escape hatch, the disease, fence, the dial, the tour and the face, the price of the family |
-| Appendix Probability | 33 | — | 0 / 0 | 0 (2) | yes | 47 / 4 | 85 / 198 / 11 | the estimator's wall, the toolbox map |
+| Appendix Probability | 33 | — | 0 / 0 | 0 (2 quotations) | no | 0 / 0 | 76 / 156 / 9 | swept 2026-12-01 |
 
 Ch 11's two orphan lines and Ch 9's one block were read on a working tree that another
 session was editing (the widget review being applied); they belong to that work, not to the
@@ -150,7 +159,15 @@ were accepted on 2026-11-11 and 15, before the Ch 10 rule).
    checked), the source deck's own figures redrawn, TD3+BC / CQL / IQL / OPE as boxes on one
    ladder, the heater's log through the acts (the "Temperature thread" slides already exist),
    the Backups dissolved into the body. Needs the source PDF (`lecture_slides/`, not in the
-   repository).
+   repository). On 2026-11-30 `lecture_slides/` on the authoring machine held decks 0–10 only,
+   so the Offline RL source is missing there too; the professor has to supply it before this
+   item can start.
+   **2026-12-02:** unblocked. The professor supplied two reference decks (reference only) and
+   set the direction: research streams from early to latest papers, tied to Lectures 5–6, two
+   90-minute sessions. The plan is `ch12-rework-plan.md`; it replaces this item.
+   Built the same day, both sessions; see the plan's "As built" sections. Table B's Ch 12 row is
+   out of date: 77 slides, a chain of four questions, 17 cards, 6 boxes, no appendix, wrap 0 / 0,
+   mean 89 visible words after the review.
 2. **Ch 10 — the last chapter in the old card format.** Density pass (A3: the "What breaks /
    The change" blocks to the notes), Route → Way (A11), titles (A2: the debt and the hand, the
    wall argued twice, the honest detour, what we hand on), then wrap and the walk.
@@ -186,3 +203,26 @@ were accepted on 2026-11-11 and 15, before the Ch 10 rule).
 5. A student-comprehension read by a fresh agent for the chapters cut anew (Ch 12, Ch 10).
 6. Update the chapter's note and this table in the same commit; commit per chapter when the
    professor says so; a push redeploys the site.
+
+## E. The pass started (2026-11-30)
+
+The professor opened the pass on the evening of the Ch 11 lecture with two sentences: apply
+the Ch 11 principles to every other section; the message must come through intuitively, the
+sentences as simple and clear as possible (A13). The work was split by chapter across parallel
+sessions in one working tree, each touching only its own chapters' markdown and widgets and
+committing only when asked: Ch 10, then Ch 7 and the probability appendix, in the session that
+ran the Ch 11 work; Ch 8 and 9, Ch 4–6, Ch 0–1 and Ch 2–3 in four sessions of their own. Ch 12
+waits for its source PDF (item C1). Each session appends to its chapter's note and replaces its
+own row in the table above.
+
+Done in the first session by 2026-12-01, committed on 2026-12-02 when the professor asked: Ch 10
+(`ch10-rework-plan.md`), Ch 7 (`ch07-source-pictures.md`) and the probability appendix, which has
+no note of its own. The appendix pass: the Appendix section dissolved (its reading guide now sits
+in the Closing before the standout); the two figurative titles ("the estimator's wall", "the toolbox
+map") and two others made direct; every two-sentence paragraph, caption and keypoint split into one
+sentence per line or rewritten as one sentence (47 flagged blocks to none); the Chapter 4 numbers
+of the Property 4 slide and the Monte Carlo event probability moved to notes; `mc-estimator` and
+`variance-split` readouts given line breaks; the two law blocks stay as `::: block` because they
+are statements, not algorithms. Density 85 → 76 mean, 198 → 156 longest. The walks: Ch 10 83
+slides and Ch 7 64 slides, 0 flagged, 0 console errors; the appendix 39 slides, 0 errors, one
+overflow on the closing table (nine rows did not fit), fixed by merging the two sampling rows.

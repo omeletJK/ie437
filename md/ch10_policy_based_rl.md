@@ -33,16 +33,16 @@ questions:
 ### Policy-Based Reinforcement Learning
 {layout: title}
 
-### Where we are — the right-hand column, one level down
+### Where we are — Lecture 9's cell, with the model deleted
 ::: widget control-grid {"cell":"prl","dim":true,"arrow":"f","outer":"dim"}
-Lecture 9's column of the grid, with the model gone.
-==Lecture 8 deleted $P$ and $R$ from the left column; today deletes $f$ from the right.==
+This is Lecture 9's column of the grid, with the model gone.
+==Lecture 8 deleted $P$ and $R$ from the left column, and today deletes $f$ from the right.==
 :::
 
 ::: reveal
 ::: keypoint
-The same deletion, made twice, one lecture apart.
-Delete $f$ and the backup can no longer be computed; it has to be estimated from experience.
+The same deletion is made twice, one lecture apart.
+Without $f$ the backup cannot be computed, so it has to be estimated from experience.
 :::
 :::
 
@@ -50,8 +50,8 @@ Delete $f$ and the backup can no longer be computed; it has to be estimated from
 Source pp. 23–24, the professor's own overview figure: the cell is model-free, discrete time, infinite action space, policy-based RL. The vertical arrow in the infinite column is this chapter. The empty continuous-time row of the model-free layer is the source deck's own and stays empty.
 :::
 
-### The debt Lecture 8 left, and the hand Lecture 9 held out
-::: block Lecture 8's wall | the source deck's one sentence of motivation, p. 28
+### What this lecture must deliver — a continuous action, and no model
+::: block Lecture 8's limit | the source deck's one sentence of motivation, p. 28
 *"Although DQN solves problems with high-dimensional observation spaces, it can only handle discrete and low-dimensional action spaces."*
 :::
 
@@ -63,12 +63,12 @@ Source pp. 23–24, the professor's own overview figure: the cell is model-free,
 
 ::: reveal
 ::: small
-The third answer was Pontryagin's: conditions along one trajectory, Lecture 9's Act 4.
+The third answer was Pontryagin's, the conditions along one trajectory of Lecture 9's Act 4.
 :::
 
 ::: keypoint
-Two debts, one lecture.
-A policy that outputs the action pays the first; a gradient that needs no model pays the second.
+This lecture has two things to deliver.
+A policy that outputs the action delivers the first, and a gradient that needs no model delivers the second.
 :::
 :::
 
@@ -76,28 +76,28 @@ A policy that outputs the action pays the first; a gradient that needs no model 
 The first quotation is p. 28 of the source deck, verbatim. The second is the closing line of Lecture 9: the third answer to the continuous minimisation was Pontryagin's view along one trajectory, and Act 1 derives today's gradient along one trajectory too. DDPG's actor in Act 3 is the network that outputs the minimiser.
 :::
 
-### The wall, argued twice — the source's facing pages
+### Why Q-learning fails on a continuous action — two options, and both break
 ::: cols
 ::: col Option 1 — discretise the action
-One output head per action, as in DQN.\
+Use one output head per action, as in DQN.\
 Cut $-1\le a\le1$ into bins and run Q-learning on the grid.\
-*How many bins?*\
-Few mean poor resolution; many mean $n^d$ heads for $d$ joints.\
+Few bins give poor resolution.\
+Many bins give $n^d$ heads for $d$ joints.\
 And the optimum may lie ==between grid points==.
 :::
 ::: col.accent Option 2 — feed the action in
-One network $Q_w(s,a)$ with the action as an input.\
+Use one network $Q_w(s,a)$ with the action as an input.\
 The action stays continuous.\
 But the update needs $\max_{a'}Q_w(s',a')$.\
 $Q_w$ is ==non-convex in $a'$==.\
-A global optimisation at every transition, forever.
+That is a global optimisation at every transition, forever.
 :::
 :::
 
 ::: reveal
 ::: keypoint
-Option 1 keeps the update and breaks the action space; option 2 keeps the action space and breaks the update.
-==There is no cheap third way that keeps Q-learning.==
+Option 1 breaks the action space and option 2 breaks the update.
+==No cheap third way keeps Q-learning.==
 :::
 :::
 
@@ -105,16 +105,16 @@ Option 1 keeps the update and breaks the action space; option 2 keeps the action
 Source pp. 51–52, both headed "Q-Learning on continuous action space?" with the note "Mujoco action = motor control input of each joint". The source's "too small Δa / too high Δa" refers to the number of bins; it is written here in terms of bins to avoid the ambiguity. Page 52 prints the Q-learning update at the top right for reference and concludes "we cannot perform the Q-learning update".
 :::
 
-### The wall, measured
+### The two options, counted — a grid of bins against one forward pass
 ::: widget continuous-argmax {"seed":3}
-One state, one continuous action, and the critic's $Q(s,\cdot)$ across it.
-A grid of bins pays $n^d$ evaluations per transition on $d$ joints and still misses the peak; ==a policy that outputs the action is one forward pass==.
+The curve is the critic's $Q(s,\cdot)$ over one continuous action at one state.
+A grid of bins pays $n^d$ evaluations per transition and still misses the peak, and ==a policy that outputs the action is one forward pass==.
 :::
 
 ::: reveal
 ::: keypoint
-So store the answer: a parameterised policy $\pi_\theta(a\mid s)$ that outputs the action.
-==How to improve it from experience, with no model of the world, is the lecture.==
+So store the answer in a parameterised policy $\pi_\theta(a\mid s)$ that outputs the action.
+==The lecture asks how to improve it from experience, with no model of the world.==
 :::
 :::
 
@@ -122,10 +122,15 @@ So store the answer: a parameterised policy $\pi_\theta(a\mid s)$ that outputs t
 Verified in node: true max Q = 0.9615 at a* = 0.416; 9 bins give Q = 0.797, a gap of 0.164, at 531,441 evaluations per transition on six joints; 21 bins close the gap to 0.007 at 85,766,121. Gradient ascent from four starts reaches the global peak from one of them. The honest shape of the resolution-against-cost trade-off is not monotone: 9 bins buy nothing over 5 here. The ascent from a chosen start that the widget also draws is Act 3's actor following ∇_aQ: cheap, and only ever local, so from the wrong start it settles on the wrong hill; neither TD3 nor SAC finds the best peak for you.
 :::
 
-### Learning route — each method fixes what the one before it broke
+### Learning route — four questions, four acts
+{q: 0}
+
+::: qstrip
+:::
+
 ::: lede
-A policy that outputs the action; a gradient that needs no model; a critic for the weight; replay for the critic; a bound on the step.
-Each is forced by the failure of the one before it, and every failure is watched on the heater's gain.
+The lecture adds five ideas in turn: a policy that outputs the action, a gradient that needs no model, a critic for the weight, replay for the critic, and a bound on the step.
+Each act opens on the failure the one before it leaves, and the heater's gain shows every failure.
 :::
 
 ::: small
@@ -145,15 +150,15 @@ Every demo learns the gain $k$ and is read against the Riccati gain.
 The acts fall where the problem changes, and none is announced in advance: the dynamics inside the expectation (Act 1, the theorem twice and REINFORCE), an estimate too noisy to settle (Act 2, the ladder of weights up to GAE), the expectation over the policy's own actions, which costs noise and data used once (Act 3: DDPG removes it, TD3 guards the critic the actor now climbs, SAC gives the exploration back), a policy that collects its own next batch (Act 4, TRPO and PPO). Each act's last slide names the problem it leaves. Derivations are in the body, one line per press, right after the idea they support.
 :::
 
-### One honest detour — why not identify the system?
-**System identification** — the rhyme of Lecture 8's detour: estimate the dynamics, then run Lecture 9 unchanged.
+### Why not identify the system first — the controller is all we need
+**System identification** — Lecture 8's detour again: estimate the dynamics, then run Lecture 9 unchanged.
 
 $$(\hat A,\hat B)=\argmin_{A,B}\sum_t\big\lVert x_{t+1}-Ax_t-Bu_t\big\rVert^2\quad\Longrightarrow\quad\text{the Riccati recursion gives }\hat K$$
 
 ::: reveal
 ::: small
 It is the oldest idea in adaptive control, and it is valid.
-But to act we only need the controller, and here a whole dynamics model is estimated first and then trusted as if it were true.
+But acting needs only the controller, and this way estimates a whole dynamics model first and then trusts it as if it were true.
 :::
 :::
 
@@ -171,7 +176,10 @@ Neither source has this slide; it is the course rhyme with Ch 8's "why not learn
 ## Act 1 — the gradient has the model inside it
 {short: ACT 1, num: Act 1}
 
-**Q1.** The wall leaves one object to improve: a policy $\pi_\theta$ that outputs the action.\
+::: qstrip 1
+:::
+
+**Q1.** Q-learning's limit leaves one object to improve: a policy $\pi_\theta$ that outputs the action.\
 Its objective has the dynamics inside; how is the gradient taken without them?
 
 ### The objective, in Lecture 7's objects
@@ -180,8 +188,7 @@ Its objective has the dynamics inside; how is the gradient taken without them?
 $$\begin{aligned}J(\theta)&=V^\pi(s_0)=\E_{\tau\sim\pi_\theta}\Big[\sum_{t=0}^{T-1}r_{t+1}\Big]&&\red{\scriptstyle\text{the return from the start state}}\\ &\propto\sum_{s}d^\pi(s)\sum_{a}\pi_\theta(a\mid s)\,Q^\pi(s,a)&&\red{\scriptstyle\text{the same, averaged over the states visited}}\end{aligned}$$
 
 ::: small
-$d^\pi(s)$ is how often $\pi_\theta$ visits $s$ when started from $s_0$, normalised to a distribution; Route 1 derives it.
-$r_{t+1}$ is the reward paid after $a_t$, Lecture 8's convention, kept throughout; the sums over $a$ become integrals for a continuous action.
+$d^\pi(s)$ is how often $\pi_\theta$ visits $s$ from $s_0$, normalised to a distribution, and Way 1 derives it.
 :::
 
 ::: reveal
@@ -192,21 +199,16 @@ $$\theta^*=\argmax_\theta J(\theta),\qquad\theta\leftarrow\theta+\alpha\,\nabla_
 
 ::: reveal
 ::: keypoint
-$V^\pi$ and $Q^\pi$ are Lecture 7's; $d^\pi$, how often the policy visits each state, is the one new object.
-What is new is where the parameter lives: ==inside the distribution being averaged over.==
+$V^\pi$ and $Q^\pi$ are Lecture 7's, and $d^\pi$ is the one new object.
+The parameter now lives ==inside the distribution being averaged over.==
 :::
 :::
 
 ::: note
-Source p. 29 writes J = Σ_s d^π(s) V^π(s) with d^π the stationary distribution of the chain the policy induces; the start-state form J = V^π(s_0) is the one Route 1 differentiates and Route 2 samples, and d^π then comes out as the normalised visitation from s_0 (the source's p. 34). Say the two agree up to a constant; the source's closing bullets say why a policy is learned directly: there are infinitely many actions to value, and argmax_a Q needs a full scan of the action space. Gradient ascent, because J is a return; Lecture 9 minimised a cost.
+r_{t+1} is the reward paid after a_t, as in Lecture 8, and the sums over a become integrals for a continuous action. Source p. 29 writes J = Σ_s d^π(s) V^π(s) with d^π the stationary distribution of the chain the policy induces; the start-state form J = V^π(s_0) is the one Way 1 differentiates and Way 2 samples, and d^π then comes out as the normalised visitation from s_0 (the source's p. 34). Say the two agree up to a constant; the source's closing bullets say why a policy is learned directly: there are infinitely many actions to value, and argmax_a Q needs a full scan of the action space. Gradient ascent, because J is a return; Lecture 9 minimised a cost.
 :::
 
 ### The naive gradient — perturb one parameter at a time
-{q: 1}
-
-::: qstrip
-:::
-
 **Finite differences** — the source deck's own first attempt, p. 30:
 
 $$\frac{\partial J(\theta)}{\partial\theta_k}\approx\frac{J(\theta+\epsilon u_k)-J(\theta)}{\epsilon}$$
@@ -214,7 +216,7 @@ $$\frac{\partial J(\theta)}{\partial\theta_k}\approx\frac{J(\theta+\epsilon u_k)
 ::: reveal
 ::: small
 It works even when $J$ is not differentiable, and it needs no model.
-It costs one full batch of rollouts per parameter: a million parameters, a million batches, for one step.
+It costs one batch of rollouts per parameter, so a million parameters need a million batches for one step.
 :::
 :::
 
@@ -232,13 +234,13 @@ Source p. 30: "it works even when J(θ) is not differentiable, but very slow. Is
 ### The theorem, stated — the gradient lands on the policy alone
 {fill: top, math: compact}
 
-**Source p. 31** — $\nabla J$ looks tricky: $\theta$ enters twice, through the actions chosen and through the states visited:
+**The gradient of $J$** — $\theta$ enters twice, through the actions chosen and through the states visited:
 
 $$J(\theta)=\sum_{s\in\mathcal S}d^\pi(s)\,V^\pi(s)=\sum_{s\in\mathcal S}d^\pi(s)\sum_{a\in\mathcal A}\pi_\theta(a\mid s)\,Q^\pi(s,a)$$
 
 $$\begin{aligned}
 \nabla_\theta J(\theta)&=\nabla_\theta\sum_{s}d^\pi(s)\sum_{a}\pi_\theta(a\mid s)\,Q^\pi(s,a) &&\red{\scriptstyle\theta \text{ sits in } \pi_\theta\text{, in } Q^\pi \text{ and in } d^\pi}\\
-\step{1}{}&\step{1}{\propto\sum_{s}d^\pi(s)\sum_{a}\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)} &&\step{1}{\red{\scriptstyle\text{the claim: } \nabla \text{ lands on } \pi_\theta \text{ alone; proved on the next slides}}}\\
+\step{1}{}&\step{1}{\propto\sum_{s}d^\pi(s)\sum_{a}\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)} &&\step{1}{\red{\scriptstyle\text{the claim, proved next: } \nabla \text{ lands on } \pi_\theta \text{ alone}}}\\
 \step{2}{}&\step{2}{=\sum_{s}d^\pi(s)\sum_{a}\pi_\theta(a\mid s)\,\frac{\nabla_\theta\pi_\theta(a\mid s)}{\pi_\theta(a\mid s)}\,Q^\pi(s,a)} &&\step{2}{\red{\scriptstyle\text{multiply and divide by } \pi_\theta(a\mid s)}}\\
 \step{3}{}&\step{3}{=\sum_{s}d^\pi(s)\sum_{a}\pi_\theta(a\mid s)\,\nabla_\theta\log\pi_\theta(a\mid s)\,Q^\pi(s,a)} &&\step{3}{\red{\scriptstyle(\log x)'=1/x}}\\
 \step{4}{}&\step{4}{=\E_\pi\big[\nabla_\theta\log\pi_\theta(a\mid s)\,Q^\pi(s,a)\big]} &&\step{4}{\red{\scriptstyle\E_\pi \text{ is } \E_{s\sim d^\pi,\,a\sim\pi_\theta}\text{: on-policy}}}
@@ -255,9 +257,9 @@ The next four slides prove it, by differentiating the backup and unrolling.
 Source p. 31, verbatim in order: the objective J(θ) = Σ_s d^π(s) V^π(s) = Σ_s d^π(s) Σ_a π_θ(a|s) Q^π(s,a); "computing the gradient ∇J(θ) is tricky because it depends on both the action selection and the stationary distribution of states following the target selection behaviour"; "the policy gradient theorem makes the computation simple"; the five lines, with the source's remark on the ∝ line, "gradient does not depend on [the derivative of] Q^π (will be proved)", and (ln x)′ = 1/x on the log line; "E_π refers to E_{s~d^π, a~π_θ} when both state and action distributions follow the policy π_θ (on-policy)". Here d^π is the visitation from s_0 of the objective slide, which the proof produces as the normalised η(s); the source calls it the stationary distribution. The source writes ln; this deck writes log throughout.
 :::
 
-### Route 1 — the backup, drawn: where the parameter lives
+### Way 1 — the backup, drawn: where the parameter lives
 ::: widget backup-tree {"mode":"score"}
-Lecture 7's expectation backup for $V^\pi(s)$, every action weighted by $\pi_\theta(a\mid s)$.
+This is Lecture 7's expectation backup for $V^\pi(s)$, with every action weighted by $\pi_\theta(a\mid s)$.
 ==The parameter lives on the blue edges only; the green edges are the model, and they carry no $\theta$.==
 :::
 
@@ -269,27 +271,27 @@ $P$ routes the gradient from $s'$ back to $s$ and is never differentiated.
 :::
 
 ::: note
-Source p. 32 drawn on the Ch 7 tree, shown before the proof as its picture. Press one tags the decision edges with θ and marks the chance edges "no θ"; press two writes the differentiated backup with the P factor in slate. The whole of Route 1 is this picture: ∇Q^π(s,a) = Σ_{s'} P(s'|s,a) ∇V^π(s'), the gradient passing through the chance node untouched. Lecture 9 read the same tree with a continuum of controls; today's tree has a continuum of parameters behind each blue edge.
+Source p. 32 drawn on the Ch 7 tree, shown before the proof as its picture. Press one tags the decision edges with θ and marks the chance edges "no θ"; press two writes the differentiated backup with the P factor in slate. The whole of Way 1 is this picture: ∇Q^π(s,a) = Σ_{s'} P(s'|s,a) ∇V^π(s'), the gradient passing through the chance node untouched. Lecture 9 read the same tree with a continuum of controls; today's tree has a continuum of parameters behind each blue edge.
 :::
 
 
 ### Proof, step 1 — differentiate the backup
 {fill: top, math: compact}
 
-**Start from Lecture 7's expectation backup** — source p. 32; the aim is a recursive form for $\nabla_\theta V^\pi(s)$:
+**Differentiate Lecture 7's expectation backup** — the aim is a recursion for $\nabla_\theta V^\pi(s)$:
 
 $$\begin{aligned}
 \nabla_\theta V^\pi(s)&=\nabla_\theta\Big(\sum_{a\in\mathcal A}\pi_\theta(a\mid s)\,Q^\pi(s,a)\Big) &&\red{\scriptstyle V^\pi\text{: the policy-weighted average of } Q^\pi}\\
-\step{1}{}&\step{1}{=\sum_{a\in\mathcal A}\Big(\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)+\pi_\theta(a\mid s)\,\red{\nabla_\theta Q^\pi(s,a)}\Big)} &&\step{1}{\red{\scriptstyle\text{the derivative product rule; the second term still holds a } \nabla}}\\
+\step{1}{}&\step{1}{=\sum_{a\in\mathcal A}\Big(\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)+\pi_\theta(a\mid s)\,\red{\nabla_\theta Q^\pi(s,a)}\Big)} &&\step{1}{\red{\scriptstyle\text{product rule; the second term still holds a } \nabla}}\\
 \step{2}{}&\step{2}{=\sum_{a\in\mathcal A}\Big(\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)+\pi_\theta(a\mid s)\,\red{\nabla_\theta\sum_{s',r}P(s',r\mid s,a)\big(r+V^\pi(s')\big)}\Big)} &&\step{2}{\red{\scriptstyle\text{extend } Q^\pi \text{ with the next state's value}}}\\
-\step{3}{}&\step{3}{=\sum_{a\in\mathcal A}\Big(\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)+\pi_\theta(a\mid s)\sum_{s',r}\red{P(s',r\mid s,a)\,\nabla_\theta V^\pi(s')}\Big)} &&\step{3}{\red{\scriptstyle P(s',r\mid s,a) \text{ is not a function of } \theta\text{, nor is } r}}\\
+\step{3}{}&\step{3}{=\sum_{a\in\mathcal A}\Big(\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)+\pi_\theta(a\mid s)\sum_{s',r}\red{P(s',r\mid s,a)\,\nabla_\theta V^\pi(s')}\Big)} &&\step{3}{\red{\scriptstyle P \text{ and } r \text{ do not depend on } \theta}}\\
 \step{4}{}&\step{4}{=\sum_{a\in\mathcal A}\Big(\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)+\pi_\theta(a\mid s)\sum_{s'}\red{P(s'\mid s,a)\,\nabla_\theta V^\pi(s')}\Big)} &&\step{4}{\red{\scriptstyle P(s'\mid s,a)=\sum_r P(s',r\mid s,a)}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-A nice recursive form: ==$\nabla_\theta V^\pi(s)$ is a one-step term plus a weighted sum of $\nabla_\theta V^\pi(s')$ at the next states.==
-The future value's gradient can be unrolled repeatedly, which the next slides do.
+==$\nabla_\theta V^\pi(s)$ is a one-step term plus a weighted sum of $\nabla_\theta V^\pi(s')$ at the next states.==
+The next slides unroll that recursion.
 :::
 :::
 
@@ -313,7 +315,8 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-Compare Lecture 7's Bellman equation: ==$\phi$ sits where the reward sat and $\rho^\pi$ where the transition sat==, so the same unrolling applies.
+This is Lecture 7's Bellman equation again: ==$\phi$ sits where the reward sat and $\rho^\pi$ where the transition sat.==
+So the same unrolling applies.
 :::
 :::
 
@@ -349,16 +352,16 @@ Source p. 33, the remaining lines: the bracket in red is the previous line's for
 ### Proof, step 3 — from $s_0$ to the on-policy expectation
 {fill: top, math: compact}
 
-**The objective is the value of the start state** — source p. 34; apply the unrolled form at $s=s_0$:
+**Apply the unrolled form at $s_0$** — the objective is $V^\pi(s_0)$:
 
 $$\begin{aligned}
-\nabla_\theta J(\theta)&=\nabla_\theta V^\pi(s_0)=\sum_{s}\sum_{k=0}^{\infty}\rho^\pi(s_0\to s,k)\,\phi(s) &&\red{\scriptstyle J(\theta)=V^\pi(s_0)\text{; then the previous slide, at } s_0}\\
-\step{1}{}&\step{1}{=\sum_{s}\eta(s)\,\phi(s)} &&\step{1}{\red{\scriptstyle\eta(s):=\sum_{k=0}^{\infty}\rho^\pi(s_0\to s,k)\text{: how often } s \text{ is visited from } s_0}}\\
-\step{2}{}&\step{2}{\propto\sum_{s}d^\pi(s)\,\phi(s)} &&\step{2}{\red{\scriptstyle d^\pi=\eta/\sum_s\eta\text{; the constant goes into the step size}}}\\
-\step{3}{}&\step{3}{=\sum_{s}d^\pi(s)\sum_{a}\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)} &&\step{3}{\red{\scriptstyle\phi(s)=\sum_a\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)\text{: the claim, proved}}}\\
+\nabla_\theta J(\theta)&=\nabla_\theta V^\pi(s_0)=\sum_{s}\sum_{k=0}^{\infty}\rho^\pi(s_0\to s,k)\,\phi(s) &&\red{\scriptstyle\text{the previous slide, at } s_0}\\
+\step{1}{}&\step{1}{=\sum_{s}\eta(s)\,\phi(s)} &&\step{1}{\red{\scriptstyle\eta(s)\text{: how often } s \text{ is visited from } s_0}}\\
+\step{2}{}&\step{2}{\propto\sum_{s}d^\pi(s)\,\phi(s)} &&\step{2}{\red{\scriptstyle d^\pi=\eta/\sum_s\eta\text{, a constant}}}\\
+\step{3}{}&\step{3}{=\sum_{s}d^\pi(s)\sum_{a}\nabla_\theta\pi_\theta(a\mid s)\,Q^\pi(s,a)} &&\step{3}{\red{\scriptstyle\text{write } \phi \text{ out: the claim, proved}}}\\
 \step{4}{}&\step{4}{=\sum_{s}d^\pi(s)\sum_{a}\pi_\theta(a\mid s)\,\frac{\nabla_\theta\pi_\theta(a\mid s)}{\pi_\theta(a\mid s)}\,Q^\pi(s,a)} &&\step{4}{\red{\scriptstyle\text{multiply and divide by } \pi_\theta(a\mid s)}}\\
 \step{5}{}&\step{5}{=\sum_{s}d^\pi(s)\sum_{a}\pi_\theta(a\mid s)\,\nabla_\theta\log\pi_\theta(a\mid s)\,Q^\pi(s,a)} &&\step{5}{\red{\scriptstyle(\log x)'=1/x}}\\
-\step{6}{}&\step{6}{=\E_\pi\big[\nabla_\theta\log\pi_\theta(a\mid s)\,Q^\pi(s,a)\big]} &&\step{6}{\red{\scriptstyle\E_\pi \text{ is } \E_{s\sim d^\pi,\,a\sim\pi_\theta}\text{: on-policy}}}
+\step{6}{}&\step{6}{=\E_\pi\big[\nabla_\theta\log\pi_\theta(a\mid s)\,Q^\pi(s,a)\big]} &&\step{6}{\red{\scriptstyle\E_\pi\text{: on-policy}}}
 \end{aligned}$$
 
 ::: reveal
@@ -378,36 +381,34 @@ $$\nabla_\theta J(\theta)\;\propto\;\E_{s\sim d^\pi,\ a\sim\pi_\theta}\Big[\nabl
 
 ::: reveal
 **What it says** — make an action likelier in proportion to how good it is, averaged over the states visited.\
-**The score** — $\nabla_\theta\log\pi_\theta(a\mid s)$, the gradient of a log-likelihood, which Lecture 2 took for the coin; statistics calls it the score.\
 **What it needs** — samples of $s$ and $a$ from running the policy, and an estimate of $Q^\pi(s,a)$.\
-**The $\propto$** — its constant goes into the step size.\
 **What it does not need** — the dynamics $P$, anywhere.
 :::
 
 ::: reveal
 ::: keypoint
-Route 1 says ==what to estimate==: a score, weighted by a value, under the on-policy distribution.
-It does not yet say how to estimate $Q^\pi$ from experience; Route 2 does.
+Way 1 says ==what to estimate==: a score, weighted by a value, under the on-policy distribution.
+It does not yet say how to estimate $Q^\pi$ from experience, and Way 2 does.
 :::
 :::
 
 ::: note
-The theorem's expectation is on-policy: s from d^π and a from π_θ, as the source notes under p. 31. The name "score" is Lecture 2's: ∇_θ log π_θ(a|s) is the score function of the policy as a likelihood. Williams's REINFORCE (1992) is the sampled form of this expression; the theorem in this form is Sutton, McAllester, Singh and Mansour (2000), cited in the reading guide and not given a card because the step it carries is Route 1 itself.
+Three glosses for the board: the score ∇_θ log π_θ(a|s) is the gradient of a log-likelihood, which Lecture 2 took for the coin, and statistics calls it the score; the ∝ hides a constant that goes into the step size. The theorem's expectation is on-policy: s from d^π and a from π_θ, as the source notes under p. 31. The name "score" is Lecture 2's: ∇_θ log π_θ(a|s) is the score function of the policy as a likelihood. Williams's REINFORCE (1992) is the sampled form of this expression; the theorem in this form is Sutton, McAllester, Singh and Mansour (2000), cited in the reading guide and not given a card because the step it carries is Way 1 itself.
 :::
 
-### Route 2 — the same theorem from a different angle
+### Way 2 — the same theorem from a different angle
 ::: figure reward-landscape | 600
 Three trajectories on a reward landscape, the source's p. 80: the ones that climbed earn a tick, the one that fell a cross.
 :::
 
 ::: small
-**Route 1** derived the theorem with the state value function, using the recursion of dynamic programming, the Bellman equation.
-**Route 2** derives a similar result without dynamic programming: the *episodic* view, where the agent engages in many trajectories.
+**Way 1** derived the theorem from the state value function and the Bellman recursion.
+**Way 2** derives it without dynamic programming, from many whole episodes.
 :::
 
 ::: reveal
 ::: keypoint
-Route 2 asks one question: ==if a whole trajectory went well, how do I make it likelier?==
+Way 2 asks one question: ==if a whole trajectory went well, how do I make it likelier?==
 :::
 :::
 
@@ -434,7 +435,8 @@ $$p_\theta(\tau)=p_0(s_0)\prod_{t=0}^{T-1}\pi_\theta(a_t\mid s_t)\,P(s_{t+1}\mid
 
 ::: reveal
 ::: keypoint
-One factor per thing that happened: ==the policy's factors carry $\theta$, the world's factors do not.==
+Each step that happened gets one factor.
+==The policy's factors carry $\theta$, and the world's factors do not.==
 :::
 :::
 
@@ -456,7 +458,7 @@ $$\begin{aligned}
 ::: reveal
 ::: keypoint
 The dynamics enter the law of a trajectory and ==leave its log-gradient==, because $\nabla_\theta$ of a term without $\theta$ is zero.
-This is Lecture 9's Pontryagin move with the model deleted: conditions along one trajectory, with no $f$ to differentiate.
+This is Lecture 9's view along one trajectory, with no $f$ to differentiate.
 :::
 :::
 
@@ -466,13 +468,13 @@ Source p. 81, bottom half, with the source's red strokes through log μ(s_0) and
 
 ### The law, drawn on the heater
 ::: widget pg-trajectory {"mode":"law"}
-One episode of the heater, five sampled $(s_t,a_t)$ marked; press for the law $p_\theta(\tau)$ and its log-gradient.
-==The policy's factors sit on the points, the world's factors on the edges==; the law is their product.
+One heater episode is drawn, with five sampled $(s_t,a_t)$ marked.
+==The policy's factors sit on the points and the world's factors on the edges==, and the law is their product.
 :::
 
 ::: reveal
 ::: keypoint
-Only the points carry $\theta$: the log-gradient of the whole episode is the sum of the scores at the points.
+Only the points carry $\theta$, so the log-gradient of the whole episode is the sum of the scores at the points.
 :::
 :::
 
@@ -480,24 +482,24 @@ Only the points carry $\theta$: the log-gradient of the whole episode is the sum
 The previous two slides, drawn: the policy's factors π_θ(a_t|s_t) at the sampled points, the world's factors P(s_{t+1}|s_t,a_t) on the edges between them, p_0(s_0) at the start. On the heater the edge factors are Gaussian steps of the thermostat's dynamics, which the agent never writes down.
 :::
 
-### Route 2 — the gradient of the objective, one line per press
+### Way 2 — the gradient of the objective, one line per press
 {fill: top, math: compact}
 
-**We want to maximise** $J(\theta)=\E_{\pi_\theta}\big[\sum_{t=0}^{T-1}r_{t+1}\big]=\E_{\tau\sim p_\theta}\big[R(\tau)\big]$, because $\tau$ is influenced by $\pi_\theta$ — source p. 82, one move per line:
+**The objective** is $J(\theta)=\E_{\tau\sim p_\theta}\big[R(\tau)\big]$, and $\theta$ sits in the density — one move per line:
 
 $$\begin{aligned}
 \nabla_\theta\,\E_{\tau\sim p_\theta}\big[R(\tau)\big]&=\nabla_\theta\int p_\theta(\tau)\,R(\tau)\,d\tau &&\red{\scriptstyle\text{an expectation is an integral against the density}}\\
 \step{1}{}&\step{1}{=\int\frac{p_\theta(\tau)}{p_\theta(\tau)}\,\nabla_\theta p_\theta(\tau)\,R(\tau)\,d\tau} &&\step{1}{\red{\scriptstyle\text{move } \nabla_\theta \text{ inside; multiply and divide by } p_\theta(\tau)}}\\
 \step{2}{}&\step{2}{=\int p_\theta(\tau)\,\nabla_\theta\log p_\theta(\tau)\,R(\tau)\,d\tau} &&\step{2}{\red{\scriptstyle\nabla p/p=\nabla\log p\text{: the log-derivative trick}}}\\
-\step{3}{}&\step{3}{=\E_{\tau\sim p_\theta}\Big[\nabla_\theta\log p_\theta(\tau)\,R(\tau)\Big]} &&\step{3}{\red{\scriptstyle\text{a density times something: an expectation again}}}\\
-\step{4}{}&\step{4}{=\E_{\tau\sim p_\theta}\Big[\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,R(\tau)\Big]} &&\step{4}{\red{\scriptstyle\text{two slides back: } \nabla_\theta\log p_\theta(\tau)=\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)}}\\
+\step{3}{}&\step{3}{=\E_{\tau\sim p_\theta}\Big[\nabla_\theta\log p_\theta(\tau)\,R(\tau)\Big]} &&\step{3}{\red{\scriptstyle\text{an expectation again}}}\\
+\step{4}{}&\step{4}{=\E_{\tau\sim p_\theta}\Big[\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,R(\tau)\Big]} &&\step{4}{\red{\scriptstyle\text{the log-gradient of the law, two slides back}}}\\
 \step{5}{}&\step{5}{=\E_{\tau\sim p_\theta}\Big[\Big(\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\Big)\Big(\sum_{t=0}^{T-1}r_{t+1}\Big)\Big]} &&\step{5}{\red{\scriptstyle\text{write the return out}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-Two moves only: ==multiply and divide by $p_\theta(\tau)$==, then substitute the law of the trajectory.
-The result has no model in it: the scores of the actions taken, times the return of the episode.
+There are two moves: ==multiply and divide by $p_\theta(\tau)$==, then substitute the law of the trajectory.
+The result has no model in it.
 :::
 :::
 
@@ -519,8 +521,8 @@ $$\begin{aligned}\theta&\leftarrow\theta+\alpha\,\nabla_\theta\E_{\tau\in\mathca
 
 ::: reveal
 ::: keypoint
-Route 2 says ==how to estimate==: run the policy, score every action it took, weight the scores by the return.
-The source's verdict: too slow and unreliable, from the high variance of the estimate, so Act 2 is variance reduction.
+Way 2 says ==how to estimate==: run the policy, score every action it took, weight the scores by the return.
+The estimate is too slow and unreliable because of its high variance, so Act 2 reduces variance.
 :::
 :::
 
@@ -535,15 +537,15 @@ $$\nabla_\theta J(\theta)=\E_{\tau\sim\pi_\theta}\Big[\underbrace{\sum_t\nabla_\
 
 ::: reveal
 ::: small
-The first factor alone is the gradient of the log-likelihood of the trajectory, Lecture 2's maximum-likelihood gradient.
-The return weights it: increase the likelihood of trajectories with a large return, decrease it for those with a small one.
+The first factor alone is Lecture 2's maximum-likelihood gradient, taken for the trajectory.
+The return weights it, so trajectories with a large return become likelier and those with a small one rarer.
 :::
 :::
 
 ::: reveal
 ::: keypoint
 Policy gradient is ==maximum likelihood on your own trajectories, weighted by how well they went.==
-It is Lecture 6's move one axis over: a generative model trained to emit the good samples.
+Lecture 6 trained a generative model to emit the good samples, and this is the same move.
 :::
 :::
 
@@ -553,7 +555,7 @@ Source p. 84: the first factor labelled "probability of trajectory" and identifi
 
 ### One theorem, two views
 ::: table center
-| | Route 1 · the backup | Route 2 · the trajectory |
+| | Way 1 · the backup | Way 2 · the trajectory |
 |---|---|---|
 | Lecture 9's twin | the value field and its rule everywhere | the conditions along one trajectory |
 | starts from | $V^\pi=\sum_a\pi_\theta Q^\pi$, the Bellman equation | $p_\theta(\tau)$, the law of an episode |
@@ -563,13 +565,13 @@ Source p. 84: the first factor labelled "probability of trajectory" and identifi
 
 ::: reveal
 ::: keypoint
-REINFORCE is Route 2 sampling Route 1's $Q^\pi(s_t,a_t)$ with the return; Act 2's first rung shows that only the part after $t$ matters, $G_t$.
-Everything in Act 2 is a better sample of that $Q^\pi$.
+REINFORCE is Way 2 sampling Way 1's $Q^\pi(s_t,a_t)$ with the return.
+Every rung of Act 2 is a better sample of that $Q^\pi$.
 :::
 :::
 
 ::: note
-The two agree because Q^π(s,a) = E[G_t | s_t = s, a_t = a] (source p. 36); summing Route 1's expectation over the steps of an episode gives Route 2's. Lecture 9's "three views, one answer" table is the model for this slide; there the views were HJB, Riccati and Pontryagin, here the two routes to one theorem.
+Act 2's first rung shows that only the part of the return after t matters, G_t. The two agree because Q^π(s,a) = E[G_t | s_t = s, a_t = a] (source p. 36); summing Way 1's expectation over the steps of an episode gives Way 2's. Lecture 9's "three views, one answer" table is the model for this slide; there the views were HJB, Riccati and Pontryagin, here the two ways to one theorem.
 :::
 
 ### REINFORCE — the Monte Carlo policy gradient
@@ -587,13 +589,13 @@ $$\begin{aligned}\nabla_\theta J(\theta)&\propto\E_{s\sim d^\pi,a\sim\pi_\theta}
 
 ::: reveal
 ::: keypoint
-It relies on a full episode, which is why it is a Monte Carlo method.
-The weight $\gamma^t$ in front of the score is dropped from here on, as implementations do; $\gamma$ inside returns and TD errors stays.
+REINFORCE waits for a full episode, so it is a Monte Carlo method.
+Every later method of the lecture changes only the weight on the score.
 :::
 :::
 
 ::: note
-Source pp. 36–37: Q^π(s,a) = E_π[G_t | S_t, A_t], so G_t measured from real sample trajectories stands in for Q^π. The three update granularities of p. 37, per action, per episode, per episode and batch, are the three places the sum can stop; the algorithm box uses the batch form. The γ^t factor is written once here and then dropped, as the source does from p. 38 on; dropping it while claiming the same discounted objective is a known approximation. REINFORCE: REward Increment = Nonnegative Factor × Offset Reinforcement × Characteristic Eligibility.
+The weight γ^t in front of the score is dropped from here on, as implementations do; γ inside returns and TD errors stays. Source pp. 36–37: Q^π(s,a) = E_π[G_t | S_t, A_t], so G_t measured from real sample trajectories stands in for Q^π. The three update granularities of p. 37, per action, per episode, per episode and batch, are the three places the sum can stop; the algorithm box uses the batch form. The γ^t factor is written once here and then dropped, as the source does from p. 38 on; dropping it while claiming the same discounted objective is a known approximation. REINFORCE: REward Increment = Nonnegative Factor × Offset Reinforcement × Characteristic Eligibility.
 :::
 
 ### Algorithm — REINFORCE
@@ -607,7 +609,7 @@ Source pp. 36–37: Q^π(s,a) = E_π[G_t | S_t, A_t], so G_t measured from real 
   ! [learn] $\theta\leftarrow\theta+\alpha\,\frac1N\sum_i\sum_t\nabla_\theta\log\pi_\theta(a_t^{(i)}\mid s_t^{(i)})\,\red{G_t^{(i)}}$ // the only line the ladder changes
 [until] $J$ stops improving
 ---
-the returns come from one backward pass per episode, $G\leftarrow r_{t+1}+\gamma G$, as in Lecture 8's Monte Carlo box; the lit line is Route 2's estimator
+the returns come from one backward pass per episode, $G\leftarrow r_{t+1}+\gamma G$, as in Lecture 8's Monte Carlo box; the lit line is Way 2's estimator
 :::
 
 ::: note
@@ -616,14 +618,14 @@ The box the demo two slides on runs, with the heater's gain as the one parameter
 
 ### The scored trajectory — update only after the episode ends
 ::: widget pg-trajectory {"mode":"return"}
-The same episode: from every sampled point a line runs to the end, where the returns $G_t$ stack.
-==Every score is weighted by a return that shares the same tail==, and nothing can be updated before $T$.
+The same episode is drawn, and a line runs from every sampled point to the end, where the returns $G_t$ stack.
+==Every score is weighted by a return that shares the same tail==, and nothing is updated before $T$.
 :::
 
 ::: reveal
 ::: keypoint
-This drawing carries the whole of Act 2.
-The lines to the end are the variance; where they start and where they stop is what the ladder changes.
+The lines to the end are the variance.
+The ladder of Act 2 changes where they start and where they stop.
 :::
 :::
 
@@ -631,46 +633,42 @@ The lines to the end are the variance; where they start and where they stop is w
 Source p. 37's figure, redrawn: a trajectory with five sampled (S_t, A_t), a dashed line from each to the episode's end where G_1 … G_5 stack, each point labelled ∇ ln π(A_t|S_t) G_t, and the green annotation on the span, "can be updated only after an episode is finished". The same figure returns in Act 2 with the lines cut at t (reward to go), a bar subtracted at the end (baseline) and the lines stopped at t+n (bootstrap).
 :::
 
-### REINFORCE, run — the gain, learned blind
+### REINFORCE, run — the gain is learned without the model
 ::: widget policy-gradient {"seed":4}
-The heater, $x_{t+1}=x_t+u_t$, reward $-(x^2+u^2)$ per step for twelve steps, policy $u=-kx+\sigma\varepsilon$: $x$ is $s$, $u$ is $a$, the gain $k$ is $\theta$.
+The heater runs twelve steps with the policy $u=-kx+\sigma\varepsilon$, and the gain $k$ is the one parameter $\theta$.
 REINFORCE never sees the dynamics, and the gain walks to ==the Riccati gain $0.618$== of Lecture 9.
 :::
 
 ::: reveal
 ::: keypoint
-The estimate scatters around the true gradient, never away from it, and its spread falls like $1/\sqrt N$.
-Set the batch to 8 and watch the gain stop settling: ==that wander is Act 2's subject.==
+The estimate scatters around the true gradient and never away from it.
+Set the batch to 8 and the gain stops settling: ==that wander is Act 2's subject.==
 :::
 :::
 
 ::: note
-The grey bowl J(k) and the dashed line are drawn from A and B for us; the agent sees twelve rewards per episode. Reward to go without a baseline, so it is exactly the Act 1 estimator. Verified in node: unbiased at three gains, convergence to 0.6086 at seed 4 with N = 32, spread halving as N quadruples. Lecture 9's Act 2 demo showed 0.618 being reached by the Riccati recursion; this is the same number reached without the model.
+The heater: x_{t+1} = x_t + u_t, reward −(x² + u²) per step, x is s, u is a. The spread of the estimate falls like 1/√N. The grey bowl J(k) and the dashed line are drawn from A and B for us; the agent sees twelve rewards per episode. Reward to go without a baseline, so it is exactly the Act 1 estimator. Verified in node: unbiased at three gains, convergence to 0.6086 at seed 4 with N = 32, spread halving as N quadruples. Lecture 9's Act 2 demo showed 0.618 being reached by the Riccati recursion; this is the same number reached without the model.
 :::
 
 ### Check — where the dynamics went
-{q: 1}
-
-::: quiz Route 2 differentiates $\log p_\theta(\tau)$, and the dynamics $P(s_{t+1}\mid s_t,a_t)$ are a factor of $p_\theta(\tau)$.<br>Why do they not appear in the gradient?
+::: quiz Way 2 differentiates $\log p_\theta(\tau)$, and the dynamics $P(s_{t+1}\mid s_t,a_t)$ are a factor of $p_\theta(\tau)$.<br>Why do they not appear in the gradient?
 - Because the dynamics are deterministic in control problems
 - =Because $P$ carries no $\theta$: its log-derivative is zero, though it still decides which trajectories occur
 - Because the policy gradient theorem assumes the model is known
 - Because the return $R(\tau)$ does not depend on the states
-The log of a product is a sum, and the P terms differentiate to zero because the parameter is not in them. They have not disappeared from the problem: they decide which trajectories are sampled, so they shape the expectation. That is the precise sense in which f is deleted: Lecture 9 solved the dynamics, Lecture 10 lives in them and never differentiates through them. Route 1 says the same thing in one picture: the gradient passes through the green edges.
+The log of a product is a sum, and the P terms differentiate to zero because the parameter is not in them. They have not disappeared from the problem: they decide which trajectories are sampled, so they shape the expectation. That is the precise sense in which f is deleted: Lecture 9 solved the dynamics, Lecture 10 lives in them and never differentiates through them. Way 1 says the same thing in one picture: the gradient passes through the green edges.
 :::
 
 ## Act 2 — the estimate is too noisy to settle
 {short: ACT 2, num: Act 2}
 
+::: qstrip 2
+:::
+
 **Q2.** The estimate is unbiased and very noisy.\
 What can replace the return without moving the mean?
 
 ### Why the estimate is so noisy
-{q: 2}
-
-::: qstrip
-:::
-
 **One episode's contribution** — every score multiplied by the same scalar, the whole episode's return:
 
 $$\hat g^{(i)}=\Big(\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\Big)\Big(\sum_{t=0}^{T-1}r_{t+1}\Big)$$
@@ -695,19 +693,19 @@ Source p. 89's closing sentence, promoted to the act's thesis: "the problem of p
 
 ### Rung 1 — causality: half the terms were pure noise
 ::: widget pg-trajectory {"mode":"causal"}
-The lines now start at $t$: an action at $t$ cannot affect a reward paid before it.
-==The grey cells of the triangle have mean zero==, because the expected score is zero (next slide proves it); they added only variance.
+The lines now start at $t$, because an action at $t$ cannot affect a reward paid before it.
+==The grey cells of the triangle have mean zero== and added only variance.
 :::
 
 ::: reveal
 ::: keypoint
 The weight becomes the ==reward to go==, $\hat Q_t=\sum_{t'\ge t}r_{t'+1}$, an unbiased sample of $Q^\pi(s_t,a_t)$.
-The cost of this rung is one index; in the Act 1 demo it removes about half the variance.
+This rung costs one index and removes about half the variance in the Act 1 demo.
 :::
 :::
 
 ::: note
-Source p. 85 with its margin picture: (f_0 + ⋯ + f_T)(r_0 + ⋯ + r_T) expanded, every product f_t r_{t'} with t' < t has mean zero because E[f_t | s_t] = 0 and the earlier reward is already fixed. The source labels Σ_{t'≥t} r_{t'} "reward to go" and writes it Q̂_t. For an on-policy rollout continued to termination the reward to go is an unbiased sample of Q^π; a truncated return is not, which is rung 5.
+The grey cells have mean zero because the expected score is zero, which the next slide proves. Source p. 85 with its margin picture: (f_0 + ⋯ + f_T)(r_0 + ⋯ + r_T) expanded, every product f_t r_{t'} with t' < t has mean zero because E[f_t | s_t] = 0 and the earlier reward is already fixed. The source labels Σ_{t'≥t} r_{t'} "reward to go" and writes it Q̂_t. For an on-policy rollout continued to termination the reward to go is an unbiased sample of Q^π; a truncated return is not, which is rung 5.
 :::
 
 ### Rung 2 — a baseline: subtract anything that does not depend on the action
@@ -723,35 +721,26 @@ $$\begin{aligned}
 \end{aligned}$$
 
 ::: reveal
-::: small
-Why the outer expectation runs from $s_0$ to $s_t$ and stops before $a_t$, in three pieces.
-The future after $a_t$ does not appear in the term, so its probabilities sum to one and it drops out.
-The past from $s_0$ stays, because it decides where $s_t$ is.
-$a_t$ goes inside, where $b(s_t)$ is a constant.
-:::
-:::
-
-::: reveal
 ::: keypoint
-The expected score is zero, so anything that does not depend on the action rides on it for free.
-Two things to check, and the source checks both: ==the mean does not move; the variance does.==
+The expected score is zero, so any $b(s_t)$ that does not depend on the action is free.
+==The mean does not move==, and the next slides check that the variance does.
 :::
 :::
 
 ::: note
-Source pp. 86–87, line for line: "we need to verify two things: inserting a baseline does not make the gradient estimate biased, and the baseline actually reduces variance". The proof splits the expectation over the trajectory at time t; conditional on s_t the baseline is a constant, and the inner expectation of the score is the derivative of a total probability, which is zero. Why the subscripts are s_{0:t}, a_{0:t−1} and not the whole trajectory, asked in the 2026 lecture preparation: write p(τ) = p(prefix up to a_t) · p(future | s_t, a_t); the term ∇log π_θ(a_t|s_t) b(s_t) looks only at (s_t, a_t), so the sum over the future is Σ p(future | s_t, a_t) = 1 and disappears, exactly as E[X] over two dice (X, Y) is Σ_x x p(x) Σ_y p(y|x) = Σ_x x p(x). The prefix from s_0 stays because s_t is like the sum of t dice: its distribution comes from the whole chain s_0, a_0, …, a_{t−1}, and that is also how the samples arise, by running the policy from s_0. Writing E_{s_t} with the marginal of s_t would say the same thing with the chain hidden. Finally a_t goes inside so that b(s_t) is a constant there. Had the weight been Q̂_t, the future rewards would appear in the term, the inner sum would no longer be one, and nothing could be pulled out; that is why a baseline must depend on neither a_t nor the future. The same identity is Lecture 2's: the expected score of a likelihood is zero. The next slide answers the second question.
+Why the outer expectation runs from s_0 to s_t and stops before a_t, in three pieces: the future after a_t does not appear in the term, so its probabilities sum to one and it drops out; the past from s_0 stays, because it decides where s_t is; a_t goes inside, where b(s_t) is a constant. Source pp. 86–87, line for line: "we need to verify two things: inserting a baseline does not make the gradient estimate biased, and the baseline actually reduces variance". The proof splits the expectation over the trajectory at time t; conditional on s_t the baseline is a constant, and the inner expectation of the score is the derivative of a total probability, which is zero. Why the subscripts are s_{0:t}, a_{0:t−1} and not the whole trajectory, asked in the 2026 lecture preparation: write p(τ) = p(prefix up to a_t) · p(future | s_t, a_t); the term ∇log π_θ(a_t|s_t) b(s_t) looks only at (s_t, a_t), so the sum over the future is Σ p(future | s_t, a_t) = 1 and disappears, exactly as E[X] over two dice (X, Y) is Σ_x x p(x) Σ_y p(y|x) = Σ_x x p(x). The prefix from s_0 stays because s_t is like the sum of t dice: its distribution comes from the whole chain s_0, a_0, …, a_{t−1}, and that is also how the samples arise, by running the policy from s_0. Writing E_{s_t} with the marginal of s_t would say the same thing with the chain hidden. Finally a_t goes inside so that b(s_t) is a constant there. Had the weight been Q̂_t, the future rewards would appear in the term, the inner sum would no longer be one, and nothing could be pulled out; that is why a baseline must depend on neither a_t nor the future. The same identity is Lecture 2's: the expected score of a likelihood is zero. The next slide answers the second question.
 :::
 
 ### The baseline on two actions — the mean stays, the disagreement goes
 ::: widget pg-pictures {"mode":"scores"}
-One state, two actions, $\pi_\theta(A)=\sigma(\theta)$ at $\theta=0$: weight each score by the reward that followed, and one observation says move right, the other left.
+At one state with two actions, the reward that followed weights each score, and one observation says move right while the other says move left.
 Subtract the average reward from both and ==the two observations agree, while their mean has not moved.==
 :::
 
 ::: reveal
 ::: keypoint
-This is the proof above in its smallest example: the baseline changes no expectation.
-What it removes is the disagreement between samples, and that disagreement is the variance.
+This is the proof in its smallest example: the baseline changes no expectation.
+It removes the disagreement between samples, and that disagreement is the variance.
 :::
 :::
 
@@ -762,7 +751,7 @@ The numbers on the figure: p = σ(0) = 0.5, so the scores are 1 − p = +0.5 for
 ### Which baseline — the critic as a least-squares solution
 {fill: top, math: compact}
 
-**The variance-minimising baseline** — source p. 88, three lines per press:
+**The variance-minimising baseline** — source p. 88, one line per press:
 
 $$\begin{aligned}
 \mathrm{Var}\Big[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\big(\hat Q_t-b(s_t)\big)\Big]&\approx\sum_t\E\big[\lVert\nabla_\theta\log\pi_\theta(a_t\mid s_t)\rVert^2\big]\;\E\big[(\hat Q_t-b(s_t))^2\big] &&\red{\scriptstyle\text{approximation: } \lVert\text{score}\rVert^2 \text{ and } (\hat Q_t-b)^2 \text{ uncorrelated}}\\
@@ -773,7 +762,7 @@ $$\begin{aligned}
 ::: reveal
 ::: keypoint
 Under that approximation the best baseline is $V^\pi(s_t)$: ==the critic is the least-squares answer to a variance problem.==
-Not a design choice, and re-fitted as the policy moves, because $V^\pi$ moves with $\pi$.
+It is not a design choice, and it is re-fitted as the policy moves, because $V^\pi$ moves with $\pi$.
 :::
 :::
 
@@ -783,14 +772,14 @@ Source p. 88, with its two approximations stated on the slide: the variance of a
 
 ### The baseline, drawn — better or worse than expected
 ::: widget pg-trajectory {"mode":"baseline","seed":39}
-Under each sampled point, the cost that followed it as a bar and the cost expected from that state as a tick; every return here is a cost paid.
-Subtract the expectation and ==what is left points up when the action did better than its state usually does, down when worse.==
+Under each sampled point a bar shows the cost that followed and a tick shows the cost expected from that state.
+Subtract the expectation and ==the rest points up when the action did better than its state usually does, and down when it did worse.==
 :::
 
 ::: reveal
 ::: keypoint
 Without the baseline every weight is negative and every action is pushed away from itself.
-With it the weight reads: did this action do better than this state usually does?
+With it the weight asks whether this action did better than this state usually does.
 :::
 :::
 
@@ -800,8 +789,8 @@ Press 0: grey bars of −G_t for the five sampled points, one scale, with the am
 
 ### The baseline, measured
 ::: widget baseline-variance {"seed":11}
-The same task, seed, starting gain and estimator, ten episodes per update; the only difference is whether $b(s_t)$ is subtracted.
-The baseline changes ==the mean of the estimator not at all== and its spread by nearly twenty-fold.
+Two runs share the task, the seed, the starting gain and the estimator, and differ only in whether $b(s_t)$ is subtracted.
+The baseline ==does not change the mean of the estimator== and shrinks its spread nearly twenty-fold.
 :::
 
 ::: reveal
@@ -820,7 +809,7 @@ Left: the gain over 100 updates, amber without and blue with the baseline; right
 $$\Psi_t=\hat Q_t-V^\pi(s_t),\qquad\E\big[\Psi_t\mid s_t,a_t\big]=Q^\pi(s_t,a_t)-V^\pi(s_t)=:A^\pi(s_t,a_t)$$
 
 ::: small
-Read $A^\pi$ as: how much better than this state's average was this action.
+$A^\pi$ says how much better than this state's average the action was.
 :::
 
 ::: reveal
@@ -829,7 +818,7 @@ $$\nabla_\theta J=\E_\tau\Big[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,\b
 
 ::: reveal
 ::: keypoint
-Three rungs, and the mean has not moved once.
+Three rungs are done, and the mean has not moved once.
 From here on $V^\pi$ has to be ==learned as a function of the state==, and that function is the critic.
 :::
 :::
@@ -840,14 +829,14 @@ Source p. 89: substitute b(s_t) = V^π(s_t) and Σ_{t'≥t} r_{t'} → Q^π(s_t,
 
 ### Three families — the actor–critic is the intersection
 ::: widget pg-pictures {"mode":"families"}
-The source deck's own map of the field: a value disc, a policy disc, and the lens where they overlap.
-==An actor–critic is not a compromise between Lectures 8 and 10; it is their intersection.==
+The source deck draws the field as a value disc, a policy disc and the lens where they overlap.
+==An actor–critic is not a compromise between Lectures 8 and 10 but their intersection.==
 :::
 
 ::: reveal
 ::: keypoint
-The critic learns a value and weights the score; the actor learns the policy and takes the step.
-Lecture 8's engine, running inside a policy update.
+The critic learns a value and weights the score, and the actor learns the policy and takes the step.
+Lecture 8's learner runs inside a policy update.
 :::
 :::
 
@@ -879,13 +868,13 @@ Source p. 60 writes the deterministic version of this box; the stochastic one is
 
 ### Rung 5 — stop after $n$ steps and bootstrap
 ::: widget pg-trajectory {"mode":"nstep"}
-The same episode, the lines now stop at $t+n$ and read the rest off the critic.
-==The sampled part is short and noisy, the bootstrapped part is biased by whatever error $V$ carries.==
+In the same episode the lines now stop at $t+n$, and the critic supplies the rest.
+==The sampled part is short and noisy, and the bootstrapped part carries the critic's error as bias.==
 :::
 
 ::: reveal
 ::: keypoint
-$n=1$ is the one-step actor–critic; $n=T$ is REINFORCE with a baseline.
+$n=1$ is the one-step actor–critic, and $n=T$ is REINFORCE with a baseline.
 This is Lecture 8's Monte Carlo against TD dial, moved to the weight on the score.
 :::
 :::
@@ -904,33 +893,32 @@ Source p. 46's figure, the direct sequel to p. 37's: the same timeline, the dash
 :::
 
 $$\begin{aligned}
-\hat A^{(k)}_t&=\sum_{l=0}^{k-1}\gamma^l\,\delta_{t+l}=-V(s_t)+r_{t+1}+\gamma r_{t+2}+\cdots+\gamma^{k-1}r_{t+k}+\gamma^kV(s_{t+k}) &&\red{\scriptstyle\text{rung 5's } k\text{-step return minus } V(s_t)\text{, which telescopes into TD errors}}\\
+\hat A^{(k)}_t&=\sum_{l=0}^{k-1}\gamma^l\,\delta_{t+l}=-V(s_t)+r_{t+1}+\gamma r_{t+2}+\cdots+\gamma^{k-1}r_{t+k}+\gamma^kV(s_{t+k}) &&\red{\scriptstyle\text{rung 5's } k\text{-step advantage; it telescopes into TD errors}}\\
 \step{1}{\hat A^{\mathrm{GAE}(\gamma,\lambda)}_t}&\step{1}{=(1-\lambda)\big(\hat A^{(1)}_t+\lambda\hat A^{(2)}_t+\lambda^2\hat A^{(3)}_t+\cdots\big)} &&\step{1}{\red{\scriptstyle\text{average every } k \text{ with weight } \lambda^{k-1}}}\\
-\step{2}{}&\step{2}{=\sum_{l=0}^{\infty}(\gamma\lambda)^l\,\delta_{t+l}} &&\step{2}{\red{\scriptstyle\text{one running sum of TD errors; } \lambda=0 \text{ is rung 4, } \lambda=1 \text{ is rung 3}}}
+\step{2}{}&\step{2}{=\sum_{l=0}^{\infty}(\gamma\lambda)^l\,\delta_{t+l}} &&\step{2}{\red{\scriptstyle\lambda=0 \text{ is rung 4, } \lambda=1 \text{ is rung 3}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-GAE is ==a $\lambda$-weighted average of every $n$-step advantage==: Lecture 8's Monte Carlo against TD dial, now on the weight.
-$\gamma$ does double duty here, as the problem's discount and as a second variance dial.
+GAE is ==a $\lambda$-weighted average of every $n$-step advantage.==
+$\lambda$ turns Lecture 8's Monte Carlo against TD dial, now on the weight.
 :::
 :::
 
 ::: note
-Source pp. 42–43, the paper's equations (11)–(19) re-typed from the screenshots. The telescoping on line 0: adjacent V terms cancel pairwise, leaving the first and the last. λ = 0 recovers the one-step TD advantage, low variance and biased by the critic's error; λ = 1 recovers the Monte Carlo advantage, unbiased and as noisy as REINFORCE. The paper's framing sentence: γ "allows us to reduce variance by downweighting rewards corresponding to delayed effects, at the cost of introducing bias". Lecture 8 drew the same dial for MC against TD.
+γ does double duty here, as the problem's discount and as a second variance dial. Source pp. 42–43, the paper's equations (11)–(19) re-typed from the screenshots. The telescoping on line 0: adjacent V terms cancel pairwise, leaving the first and the last. λ = 0 recovers the one-step TD advantage, low variance and biased by the critic's error; λ = 1 recovers the Monte Carlo advantage, unbiased and as noisy as REINFORCE. The paper's framing sentence: γ "allows us to reduce variance by downweighting rewards corresponding to delayed effects, at the cost of introducing bias". Lecture 8 drew the same dial for MC against TD.
 :::
 
-### Two more dials — parallel workers, and data from another policy
+### Where else the data may come from — parallel workers, or another policy
 ::: cols
 ::: col A3C and A2C · parallelism in place of replay (Mnih et al., 2016)
-Several workers run the environment in parallel.\
-Each forms an $n$-step target for the shared parameters.\
+Several workers run the environment in parallel, and each forms an $n$-step target.\
 A2C waits for every worker and makes one batched update.\
 A3C lets each worker update when it is ready.\
 Parallel workers diversify recent experience, as a buffer does.
 :::
 ::: col.accent Off-policy gradient · the importance ratio (Degris et al., 2012)
-Lecture 6's importance ratio, with the policy as the proposal: data from a behaviour policy $\beta$ estimate an expectation under $\pi_\theta$ at a fixed state, for any $h$:
+Data from a behaviour policy $\beta$ estimate an expectation under $\pi_\theta$ at a fixed state, through Lecture 6's importance ratio:
 
 $$\E_{a\sim\pi_\theta}[h(s,a)]=\E_{a\sim\beta}\Big[\frac{\pi_\theta(a\mid s)}{\beta(a\mid s)}\,h(s,a)\Big]$$
 
@@ -941,19 +929,19 @@ It does not correct which states $\beta$ visits.
 
 ::: reveal
 ::: keypoint
-Hold on to the ratio $\pi_\theta/\beta$.
-==It is the object that returns in Act 4== as the size of a policy step.
+Keep the ratio $\pi_\theta/\beta$ in mind.
+==It returns in Act 4== as the size of a policy step.
 :::
 :::
 
 ::: note
-Source pp. 44–47 for A3C: "parallelism decorrelates the agents' data into a more stationary process" and "stabilizes learning, playing a role of experience replay buffer"; the A2C against A3C schematic is an external figure. Source pp. 39–40 for the off-policy gradient: with d^β the behaviour policy's state distribution, the gradient is approximated by dropping the π_θ ∇Q^π term, and Degris, White and Sutton show the approximation still reaches a local optimum. The ratio requires β(a|s) > 0 wherever π_θ puts mass. Neither dial changes the ladder's weight; both change where the data come from.
+Source pp. 44–47 for A3C: "parallelism decorrelates the agents' data into a more stationary process" and "stabilizes learning, playing a role of experience replay buffer"; the A2C against A3C schematic is an external figure. Source pp. 39–40 for the off-policy gradient: with d^β the behaviour policy's state distribution, the gradient is approximated by dropping the π_θ ∇Q^π term, and Degris, White and Sutton show the approximation still reaches a local optimum. The ratio requires β(a|s) > 0 wherever π_θ puts mass. Neither change touches the ladder's weight; both change where the data come from.
 :::
 
 ### The ladder so far — one gradient, the weight changed
 ::: widget mdp-pictures {"mode":"ladder","start":0,"upto":5,"plates":[{"title":"REINFORCE","line":"for each step t of a finished episode:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{R(τ)} ]","note":"the whole return weights every score","loop":"one episode per update"},{"title":"Reward to go","line":"for each step t:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{\\sum_{t′ ≥ t} r_{t′+1}} ]","note":"only what the action could still cause","loop":"one episode per update"},{"title":"Baseline","line":"for each step t:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, ( \\sum_{t′ ≥ t} r_{t′+1} \\red{− b(s_t)} ) ]","note":"anything action-independent is free","loop":"refit b each update"},{"title":"Advantage","line":"for each step t:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{A^π(s_t,a_t)} ]","note":"Q − V: better than this state's average","loop":"needs a learned V"},{"title":"Actor–critic","line":"for each transition (s, a, r, s′):","formula":"∇_θ J ≈ \\text{E}[ ∇_θ \\log π_θ(a|s) \\, \\red{δ} ],\\quad δ = r + γ V_w(s′) − V_w(s)","note":"the TD error: one step sampled, the rest bootstrapped","loop":"one transition per update"},{"title":"GAE","line":"for each step t, with λ ∈ [0,1]:","formula":"∇_θ J ≈ \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{\\sum_l (γλ)^l δ_{t+l}} ]","note":"TD(λ) for the advantage","loop":"λ dials MC against TD"}]}
-Six rungs, one formula: ==the score never changes, the weight on it does==, in red.
-==Every rung still averages over the policy's own sampled actions, noisy and used once: that is the next problem.==
+Six rungs share one formula: ==the score never changes, and the weight on it does==, in red.
+==Every rung still averages over the policy's own sampled actions, noisy and used once, and that is the next problem.==
 :::
 
 ::: note
@@ -961,8 +949,6 @@ Read it with Lecture 8's ladder in mind: there MC → TD → SARSA → Q-learnin
 :::
 
 ### Check — what a baseline does
-{q: 2}
-
 ::: quiz REINFORCE's gradient estimate is unbiased but very noisy.<br>Subtracting a state-dependent baseline $b(s_t)$ from the return:
 - Reduces variance but introduces bias, which must be corrected later
 - =Preserves the expected gradient; a well-chosen action-independent baseline reduces variance
@@ -974,15 +960,13 @@ The expected score is zero, so E[∇ log π · b(s)] = 0 for any b that does not
 ## Act 3 — the policy's own randomness costs twice
 {short: ACT 3, num: Act 3}
 
+::: qstrip 3
+:::
+
 **Q3.** The expectation over the policy's own actions makes every estimate noisy, and ties every batch to the policy that collected it.\
 What if the actor chose one action, and that expectation were gone?
 
 ### One expectation, two costs — noise, and data used once
-{q: 3}
-
-::: qstrip
-:::
-
 **Where every expectation so far stood** — over the actions the policy itself samples, along its own trajectories:
 
 $$\nabla_\theta J=\E_{\tau\sim\pi_\theta}\Big[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,\Psi_t\Big]\qquad\red{\scriptstyle\text{every rung of Act 2: } \tau \text{ from the current } \pi_\theta}$$
@@ -990,7 +974,7 @@ $$\nabla_\theta J=\E_{\tau\sim\pi_\theta}\Big[\sum_t\nabla_\theta\log\pi_\theta(
 ::: reveal
 ::: small
 **Noise** — each sampled action is one draw from $\pi_\theta$, and Act 2 could only shrink what that draw costs.
-**Data used once** — the batch must come from $\pi_\theta$ itself, so after one step it is thrown away; Lecture 8's replay buffer is off limits.
+**Data used once** — the batch must come from $\pi_\theta$ itself, so it is thrown away after one step, and Lecture 8's replay buffer is off limits.
 :::
 :::
 
@@ -1007,14 +991,14 @@ Source p. 39: REINFORCE and the vanilla actor–critic are on-policy, "training 
 
 ### Why deterministic — the inner expectation disappears
 ::: widget backup-tree {"mode":"deterministic"}
-The $Q$ backup with a stochastic policy: at each successor the next action is averaged over $\pi$.
-Make the policy deterministic, $a=\mu(s)$, and ==the fan collapses to one edge: only the environment is left inside the expectation.==
+With a stochastic policy the $Q$ backup averages the next action over $\pi$ at each successor.
+Make the policy deterministic, $a=\mu(s)$, and ==the fan collapses to one edge, so only the environment is left inside the expectation.==
 :::
 
 ::: reveal
 ::: keypoint
-One change, two gains: ==no inner integral to sample, so less variance==, and a target $r+\gamma Q(s',\mu(s'))$ that needs no next action from the data.
-So the critic can be trained ==off-policy==, from any transitions with coverage, as Q-learning's max allowed in Lecture 8; $\mu(s')$ replaces the max.
+One change brings two gains: ==no inner integral to sample, so less variance==, and a target $r+\gamma Q(s',\mu(s'))$ that needs no next action from the data.
+So the critic trains ==off-policy== from any transitions, as Lecture 8's max allowed, with $\mu(s')$ in place of the max.
 :::
 :::
 
@@ -1026,43 +1010,38 @@ Source p. 54, the cleanest argument in the DDPG half: with a stochastic π, "env
 {fill: top, math: compact, sub: Silver, Lever, Heess, Degris, Wierstra and Riedmiller, "Deterministic Policy Gradient Algorithms" · ICML 2014}
 
 ::: paper
-- Why it is here | The theorem that lets an actor be improved by the critic's slope rather than by returns.
+- Why it is here | The theorem that improves an actor by the critic's slope, not by returns.
 - What it is | DeepMind theory: the deterministic gradient, the limit of the stochastic one.
-- Why it matters | It made continuous control by actor–critic tractable; DDPG, TD3 and Lecture 12 build on it.
-:::
-
-::: small
-**What breaks** — Act 2's actor needs a score from its own episodes; a critic trained from replay knows the slope of the return but has no score to hand over.
-**The change** — a deterministic actor $a=\mu_\theta(s)$, improved by differentiating the critic through the action.
+- Why it matters | DDPG, TD3 and Lecture 12 build on it.
 :::
 
 $$\begin{aligned}
-J(\pi_\theta)&=\int_{\mathcal S}\rho^{\pi}(s)\int_{\mathcal A}\pi_\theta(a\mid s)\,r(s,a)\,da\,ds &&\red{\scriptstyle\text{the stochastic objective: } \rho^\pi \text{ is Act 1's } d^\pi\text{, discounted; two integrals}}\\
-\step{1}{J(\mu_\theta)}&\step{1}{=\int_{\mathcal S}\rho^\mu(s)\,r\big(s,\mu_\theta(s)\big)\,ds} &&\step{1}{\red{\scriptstyle\text{deterministic: one integral instead of two, the variance argument as an absence}}}\\
-\step{2}{\nabla_\theta J(\mu_\theta)}&\step{2}{=\int_{\mathcal S}\rho^\mu\,\nabla_\theta\mu_\theta\;\nabla_ar\big|_{a=\mu_\theta}\,ds+\int_{\mathcal S}\nabla_\theta\rho^\mu\;r\,ds} &&\step{2}{\red{\scriptstyle\text{product rule: through the action now, and through the states visited later}}}\\
-\step{3}{}&\step{3}{=\E_{s\sim\rho^\mu}\Big[\nabla_\theta\mu_\theta(s)\;\red{\nabla_aQ^\mu(s,a)\big|_{a=\mu_\theta(s)}}\Big]} &&\step{3}{\red{\scriptstyle\text{unroll the second term with the backup, as in Route 1: now plus later is } Q^\mu\text{, so } r \text{ becomes } Q}}
+J(\pi_\theta)&=\int_{\mathcal S}\rho^{\pi}(s)\int_{\mathcal A}\pi_\theta(a\mid s)\,r(s,a)\,da\,ds &&\red{\scriptstyle\text{the stochastic objective}}\\
+\step{1}{J(\mu_\theta)}&\step{1}{=\int_{\mathcal S}\rho^\mu(s)\,r\big(s,\mu_\theta(s)\big)\,ds} &&\step{1}{\red{\scriptstyle\text{deterministic: one integral, not two}}}\\
+\step{2}{\nabla_\theta J(\mu_\theta)}&\step{2}{=\int_{\mathcal S}\rho^\mu\,\nabla_\theta\mu_\theta\;\nabla_ar\big|_{a=\mu_\theta}\,ds+\int_{\mathcal S}\nabla_\theta\rho^\mu\;r\,ds} &&\step{2}{\red{\scriptstyle\text{product rule: the action, then the states visited}}}\\
+\step{3}{}&\step{3}{=\E_{s\sim\rho^\mu}\Big[\nabla_\theta\mu_\theta(s)\;\red{\nabla_aQ^\mu(s,a)\big|_{a=\mu_\theta(s)}}\Big]} &&\step{3}{\red{\scriptstyle\text{unroll the second term as in Way 1, and } r \text{ becomes } Q^\mu}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-No score and no return: ==the actor follows $\nabla_aQ$ uphill==, and it is the stored argmax the opening wall asked for.
-The deterministic gradient is the limit of the stochastic one as the policy's spread goes to zero.
+The actor needs no score and no return: ==it follows $\nabla_aQ$ uphill.==
+It is the stored argmax that the opening slides asked for.
 :::
 :::
 
 ::: note
-Source pp. 56–59: ρ^μ is the discounted state distribution of p. 56, Act 1's d^π with γ^k weights; line 0 is p. 58's stochastic objective, line 1 its deterministic twin. Line 1 already contains the future: ρ^μ weights every state by how often, discounted, the policy visits it, so the integral of the immediate reward r against ρ^μ is the total discounted reward. Line 2 is the honest product rule, the step the paper skips: θ sits in two places, in μ_θ inside r, which gives the slope of the reward now, and in ρ^μ itself, because a changed policy visits different states later; the second term is the awkward one, exactly as the state distribution was the awkward part of Route 1. Line 3 is the paper's Theorem 1 on p. 57, written at once in the expectation form of p. 58: unrolling ∇_θρ^μ through the backup, as Route 1 unrolled d^π, adds to ∇_a r the effect of the action on everything after it, and reward now plus everything later is Q^μ, which is why r becomes Q and the second term disappears; the actor follows the critic uphill. Line 2 drops the arguments to fit; they are those of line 1, with ∇_a r taken at a = μ_θ(s). Then the theorem's two remarks, the deterministic policy as the limiting case of the stochastic one when the action distribution collapses to a point mass, and "we expect the stochastic policy to require more samples as it integrates the data over the whole state and action space". What it takes to implement, p. 59: a policy whose gradient in θ is easy, and a critic whose gradient in a is easy; in DDPG both are networks. Theorem 2 of the paper, quoted on p. 59 as a known fact: the deterministic gradient is the limit of the stochastic one.
+What breaks: Act 2's actor needs a score from its own episodes, and a critic trained from replay knows the slope of the return but has no score to hand over. The change: a deterministic actor a = μ_θ(s), improved by differentiating the critic through the action. The deterministic gradient is the limit of the stochastic one as the policy's spread goes to zero. Source pp. 56–59: ρ^μ is the discounted state distribution of p. 56, Act 1's d^π with γ^k weights; line 0 is p. 58's stochastic objective, line 1 its deterministic twin. Line 1 already contains the future: ρ^μ weights every state by how often, discounted, the policy visits it, so the integral of the immediate reward r against ρ^μ is the total discounted reward. Line 2 is the honest product rule, the step the paper skips: θ sits in two places, in μ_θ inside r, which gives the slope of the reward now, and in ρ^μ itself, because a changed policy visits different states later; the second term is the awkward one, exactly as the state distribution was the awkward part of Way 1. Line 3 is the paper's Theorem 1 on p. 57, written at once in the expectation form of p. 58: unrolling ∇_θρ^μ through the backup, as Way 1 unrolled d^π, adds to ∇_a r the effect of the action on everything after it, and reward now plus everything later is Q^μ, which is why r becomes Q and the second term disappears; the actor follows the critic uphill. Line 2 drops the arguments to fit; they are those of line 1, with ∇_a r taken at a = μ_θ(s). Then the theorem's two remarks, the deterministic policy as the limiting case of the stochastic one when the action distribution collapses to a point mass, and "we expect the stochastic policy to require more samples as it integrates the data over the whole state and action space". What it takes to implement, p. 59: a policy whose gradient in θ is easy, and a critic whose gradient in a is easy; in DDPG both are networks. Theorem 2 of the paper, quoted on p. 59 as a known fact: the deterministic gradient is the limit of the stochastic one.
 :::
 
-### Nobody implements the theorem — autograd does
+### The theorem in code — one loss line, and autograd does the rest
 **The actor loss, in code** — source p. 68: write the critic's value of the actor's action and call `.backward()`:
 
 $$\texttt{pi\_loss}=-Q_w\big(s,\mu_\theta(s)\big),\qquad\frac{\partial Q_w(s,\mu_\theta(s))}{\partial\theta}=\frac{\partial Q_w}{\partial a}\Big|_{a=\mu_\theta(s)}\frac{\partial\mu_\theta(s)}{\partial\theta}=\nabla_\theta\mu_\theta(s)\,\nabla_aQ_w(s,a)\big|_{a=\mu_\theta(s)}$$
 
 ::: reveal
 ::: keypoint
-The chain rule autograd computes ==is== the deterministic policy gradient.
-The theorem's content is which expectation it stands under: states from the data, the critic's slope at the actor's action.
+The chain rule that autograd computes ==is== the deterministic policy gradient.
+The theorem says which expectation it stands under: states from the data, and the critic's slope at the actor's action.
 :::
 :::
 
@@ -1077,11 +1056,6 @@ Source p. 68, a PyTorch snippet beside the maths: pi_loss = −Q(s, mu(s)); pi_l
 - Why it is here | The algorithm of Act 3: a deterministic actor, a critic trained from replay, Lecture 8's stabilisers.
 - What it is | A DeepMind paper: the deterministic gradient with deep networks on twenty simulated tasks, some from pixels.
 - Why it matters | The reference continuous-control method of its time; its ablation: "target networks matter a lot".
-:::
-
-::: small
-**What breaks** — the theorem needs a critic $Q_w$, and a critic trained on its own targets was Lecture 8's instability.
-**The change** — Lecture 8's replay buffer and target copies, permitted now because the target reads $\mu(s')$, not the data's next action.
 :::
 
 ::: cols
@@ -1104,12 +1078,12 @@ $w^-\leftarrow\tau w+(1-\tau)w^-$, not copied every $C$ steps.\
 
 ::: reveal
 ::: keypoint
-Lecture 8's recipe with the max replaced: ==the critic learns from replay, the actor climbs it.==
+This is Lecture 8's recipe with the max replaced: ==the critic learns from replay, and the actor climbs it.==
 :::
 :::
 
 ::: note
-Source pp. 48–50 and 66–67: the timeline DQN (2013) → DPG (ICML 2014) → DDPG (ICLR 2016); the architecture, a value network and a deterministic policy network, the action fed back into the critic, the OU process added to the action, "+ target network, + experience replay". Soft target updates with τ ≪ 1 every step rather than DQN's hard copy every C steps, a small real difference from Lecture 8. The source's critic loss on p. 66 is missing a bracket; the intended form is written here.
+What breaks: the theorem needs a critic Q_w, and a critic trained on its own targets was Lecture 8's instability. The change: Lecture 8's replay buffer and target copies, permitted now because the target reads μ(s'), not the data's next action. Source pp. 48–50 and 66–67: the timeline DQN (2013) → DPG (ICML 2014) → DDPG (ICLR 2016); the architecture, a value network and a deterministic policy network, the action fed back into the critic, the OU process added to the action, "+ target network, + experience replay". Soft target updates with τ ≪ 1 every step rather than DQN's hard copy every C steps, a small real difference from Lecture 8. The source's critic loss on p. 66 is missing a bracket; the intended form is written here.
 :::
 
 ### Algorithm — DDPG
@@ -1133,18 +1107,19 @@ The box the next demo runs, on the heater: a quadratic critic, a one-parameter a
 
 ### DDPG, run on the heater — the actor climbs the critic
 ::: widget ddpg-gain {"seed":2}
-A quadratic critic $Q_w(x,u)$ fitted by TD from a replay buffer, the actor $u=-kx$ climbing $\partial Q/\partial u$; $\gamma=0.9$ here, so that a stationary critic exists.
-Early on the critic is wrong and ==the actor follows it anyway==; then both settle on the discounted Riccati gain, $0.588$ rather than $0.618$.
+A quadratic critic $Q_w(x,u)$ is fitted by TD from a replay buffer, and the actor $u=-kx$ climbs $\partial Q/\partial u$.
+Early on the critic is wrong and ==the actor follows it anyway==, and then both settle on the discounted Riccati gain.
 :::
 
 ::: reveal
 ::: keypoint
-The dashed curve is the true critic of the current gain, which the agent never sees; the amber arrow is the slope the actor follows.
+The dashed curve is the true critic of the current gain, which the agent never sees.
+The amber arrow is the slope the actor follows.
 :::
 :::
 
 ::: note
-γ = 0.9 here, so that a stationary critic exists under exploration noise; the discounted Riccati gain is 0.588, against 0.618 for the undiscounted problem of Acts 1 and 2. Verified in node: the true critic of any gain is exactly quadratic, w = (−1 − γP_k, −2γP_k, −1 − γP_k) with P_k = (1 + k²)/(1 − γ(1 − k)²); from k = 1.15 the gain falls to about 0.2 while the critic is still wrong, then returns and settles at 0.59 by update 300 with the critic's weights within 0.01 of the exact ones. Turning the target copies off changes nothing visible on this linear problem, so the widget has no such switch; "target networks matter" is the paper's finding on MuJoCo, not something this heater can show.
+γ = 0.9 here, so that a stationary critic exists under exploration noise; the discounted Riccati gain is 0.588 rather than 0.618, against 0.618 for the undiscounted problem of Acts 1 and 2. Verified in node: the true critic of any gain is exactly quadratic, w = (−1 − γP_k, −2γP_k, −1 − γP_k) with P_k = (1 + k²)/(1 − γ(1 − k)²); from k = 1.15 the gain falls to about 0.2 while the critic is still wrong, then returns and settles at 0.59 by update 300 with the critic's weights within 0.01 of the exact ones. Turning the target copies off changes nothing visible on this linear problem, so the widget has no such switch; "target networks matter" is the paper's finding on MuJoCo, not something this heater can show.
 :::
 
 ### $\mu_\theta(s)$ and $K$ — the same role, a different procedure
@@ -1160,8 +1135,8 @@ The dashed curve is the true critic of the current gain, which the agent never s
 
 ::: reveal
 ::: keypoint
-Same role, a state-to-action feedback rule; different procedure, and different guarantees.
-On the heater the learned gain sits beside the Riccati gain, which is the one place the two can be compared.
+Both are a state-to-action feedback rule, obtained by different procedures with different guarantees.
+On the heater the learned gain sits beside the Riccati gain, the one place where the two can be compared.
 :::
 :::
 
@@ -1169,31 +1144,28 @@ On the heater the learned gain sits beside the Riccati gain, which is the one pl
 This is Lecture 9's closing promise kept: "a learned actor μ_θ(s) is a more general policy class in the same place; it is not guaranteed to recover this optimum". The demo compares them on the one system where the optimum is known. Success on an LQ benchmark illustrates the feedback role; it is not a convergence guarantee for policy gradients or DDPG.
 :::
 
-### A deterministic actor explores nothing — and uniform noise is the wrong repair
+### Exploration for a deterministic actor — correlated noise, not independent noise
 ::: widget pg-pictures {"mode":"noise"}
-White noise against an Ornstein–Uhlenbeck path over one episode, and their running sums beneath.
-==A pendulum swing-up needs the sum to grow in one direction==; independent noise averages to nothing.
+White noise and an Ornstein–Uhlenbeck path run over one episode, with their running sums beneath.
 :::
 
 ::: reveal
 ::: small
-Random actions send the update where the critic has no evidence: Lecture 5's surrogate-exploitation hazard, in an RL costume.
-Exploring unseen states needs action that is consistent along the episode, not resampled each step.
-On real hardware, rapid random input changes strain actuators.
+==A pendulum swing-up needs the sum to grow in one direction==, and independent noise averages to nothing.
 :::
 :::
 
 ::: reveal
 ::: keypoint
-Hence temporally correlated noise $\epsilon_t$, $d\epsilon_t=-\kappa\,\epsilon_t\,dt+\sigma\,dW_t$, added to $\mu_\theta(s)$: exploration that pushes rather than jitters.
+So DDPG adds correlated noise $\epsilon_t$, $d\epsilon_t=-\kappa\,\epsilon_t\,dt+\sigma\,dW_t$, to $\mu_\theta(s)$: it pushes rather than jitters.
 :::
 :::
 
 ::: note
-Source pp. 62–65. The three reasons of p. 63 are verbatim in substance; the third is the only place in the course where a physical constraint decides an algorithm. The pendulum of p. 64: push in a consistent direction until near upright, then alternate; a random behaviour policy "might find it, but only after consuming a lot of samples". The OU process of p. 65 is written with κ for the mean-reversion rate, because θ is the policy parameter everywhere else in this lecture. The demo on the heater used Gaussian noise, which is enough for a one-dimensional linear system.
+Random actions send the update where the critic has no evidence, which is Lecture 5's surrogate-exploitation problem again. The third reason of the source, p. 63: on real hardware, rapid random input changes strain actuators. Source pp. 62–65. The three reasons of p. 63 are verbatim in substance; the third is the only place in the course where a physical constraint decides an algorithm. The pendulum of p. 64: push in a consistent direction until near upright, then alternate; a random behaviour policy "might find it, but only after consuming a lot of samples". The OU process of p. 65 is written with κ for the mean-reversion rate, because θ is the policy parameter everywhere else in this lecture. The demo on the heater used Gaussian noise, which is enough for a one-dimensional linear system.
 :::
 
-### TD3 — the actor loves the critic's mistakes
+### TD3 — the actor climbs where the critic is wrong
 {sub: Fujimoto, van Hoof and Meger, "Addressing Function Approximation Error in Actor-Critic Methods" · ICML 2018}
 
 ::: paper
@@ -1203,7 +1175,7 @@ Source pp. 62–65. The three reasons of p. 63 are verbatim in substance; the th
 :::
 
 ::: widget pg-pictures {"mode":"spike"}
-The critic over the actions, blue, against the true value, dashed; ==the actor climbs to the highest point it can see, and finds the mistake.==
+The blue critic is wrong in places against the dashed truth, and ==the actor climbs to its highest point, which is the mistake.==
 :::
 
 ::: reveal
@@ -1217,11 +1189,6 @@ The picture, in words. DDPG's actor picks the action where Q_w is highest, but Q
 :::
 
 ### Algorithm — TD3, the lines that differ from DDPG
-::: small
-**What breaks** — the actor climbs wherever $Q_w$ is too high, and the critic's own errors are exactly where it is too high.
-**The change** — a smaller, smoother target from two critics, and an actor that waits for the critic to settle.
-:::
-
 ::: algorithm TD3, the lines that differ from DDPG | two critics $Q_{w_1},Q_{w_2}$, a delay $d$, target noise $\epsilon\sim\mathcal N(0,\sigma)$ clipped to $[-c,c]$
 [target action] $\tilde a'\leftarrow\operatorname{clip}\big(\mu_{\theta^-}(s')+\operatorname{clip}(\epsilon,-c,c),\,a_{\min},a_{\max}\big)$ // a little noise on the actor's action, kept in range: the neighbourhood, not one point
 [critics] $y\leftarrow r+\gamma\,\red{\min_{i=1,2}}Q_{w_i^-}(s',\tilde a')$ // ask both critics, believe the smaller: a mistake must fool both
@@ -1232,19 +1199,19 @@ everything else is the DDPG box; the smoothing noise lives inside the target, th
 
 ::: reveal
 ::: keypoint
-A smaller target addresses one error mechanism; it is not a certified lower bound on the true return.
-Critics can share errors, which is where Lecture 12 begins.
+A smaller target removes one error mechanism, and it is not a certified lower bound on the true return.
+Two critics can share an error, and Lecture 12 begins there.
 :::
 :::
 
 ::: note
-As Lecture 8 set SARSA against Q-learning by the one line that differs, this box lists only TD3's three changed lines; the rest is DDPG's. Read each line with the previous slide's words: the first is "too narrow", the second "too high", the lit line "too fast". The two clips: the inner one keeps the noise within ±c, the outer one keeps the action inside the allowed range. Numbers for the board, if asked: r = 1, γ = 0.9, target action 0.6 after smoothing, critics 8 and 6 at that action: y = 1 + 0.9 × 6 = 6.4 against 8.2 from the first critic alone; a terminal transition gives y = 1. The two critics each regress to this target, and on delayed steps the actor climbs the first critic.
+What breaks: the actor climbs wherever Q_w is too high, and the critic's own errors are exactly where it is too high. The change: a smaller, smoother target from two critics, and an actor that waits for the critic to settle. As Lecture 8 set SARSA against Q-learning by the one line that differs, this box lists only TD3's three changed lines; the rest is DDPG's. Read each line with the previous slide's words: the first is "too narrow", the second "too high", the lit line "too fast". The two clips: the inner one keeps the noise within ±c, the outer one keeps the action inside the allowed range. Numbers for the board, if asked: r = 1, γ = 0.9, target action 0.6 after smoothing, critics 8 and 6 at that action: y = 1 + 0.9 × 6 = 6.4 against 8.2 from the first critic alone; a terminal transition gives y = 1. The two critics each regress to this target, and on delayed steps the actor climbs the first critic.
 :::
 
 ### SAC — DDPG with the point turned into a spread
 ::: widget pg-pictures {"mode":"spread"}
-DDPG's one point explores nothing by itself; make the actor a spread of actions and exploration is its own.
-Left alone the spread shrinks back onto the peak, so ==the objective must pay for staying spread.==
+DDPG's one point explores nothing by itself, so make the actor a spread of actions.
+Left alone, the spread shrinks back onto the peak, so ==the objective must pay for staying spread.==
 :::
 
 ::: reveal
@@ -1267,24 +1234,19 @@ Four states of one picture. One: DDPG's point on a peak of Q(s,·). Two: the one
 - Why it matters | With PPO, a default continuous-control algorithm since 2018; Lecture 11's MBPO trains it.
 :::
 
-::: small
-**What breaks** — a spread of actions, trained for reward alone, collapses back to DDPG's point.
-**The change** — pay the policy for staying spread: the entropy of its actions joins the reward.
-:::
-
 **The objective** — the return, with the entropy $\mathcal H$ of the action distribution added at every step, $\alpha_H>0$ the temperature:
 
 $$J(\pi)=\E_\pi\Big[\sum_t\gamma^t\big(r_{t+1}\;\red{+\;\alpha_H\,\mathcal H(\pi(\cdot\mid s_t))}\big)\Big]$$
 
 ::: reveal
 ::: keypoint
-The temperature $\alpha_H$ is the width of the spread: large and the actor tries everything, zero and it is DDPG.
+The temperature $\alpha_H$ sets the width of the spread, from DDPG at zero to trying everything when it is large.
 ==Entropy is part of what is optimised==, so a state that leaves many good actions open is itself worth more.
 :::
 :::
 
 ::: note
-Numbers for the board, if asked: two actions with rewards 2 and 1.8 at α_H = 0.5; always the first scores 2, each with probability one half scores 1.9 + 0.5 log 2 = 2.247, so the mixture wins between these two candidates. Continuous SAC uses a density and differential entropy. Against an exploration bonus: ε-greedy or added noise change how data are collected and are thrown away at the end; here the entropy is in the objective, it propagates through the Bellman equation, and the optimal policy is itself stochastic. α_H is the temperature, not a step size; the 2019 version tunes it automatically. PPO's entropy bonus is the seed, SAC's objective the plant.
+What breaks: a spread of actions, trained for reward alone, collapses back to DDPG's point. The change: pay the policy for staying spread, so the entropy of its actions joins the reward. Numbers for the board, if asked: two actions with rewards 2 and 1.8 at α_H = 0.5; always the first scores 2, each with probability one half scores 1.9 + 0.5 log 2 = 2.247, so the mixture wins between these two candidates. Continuous SAC uses a density and differential entropy. Against an exploration bonus: ε-greedy or added noise change how data are collected and are thrown away at the end; here the entropy is in the objective, it propagates through the Bellman equation, and the optimal policy is itself stochastic. α_H is the temperature, not a step size; the 2019 version tunes it automatically. PPO's entropy bonus is the seed, SAC's objective the plant.
 :::
 
 ### DDPG and SAC, side by side — one change and what it forces
@@ -1303,7 +1265,7 @@ Numbers for the board, if asked: two actions with rewards 2 and 1.8 at α_H = 0.
 ::: reveal
 ::: keypoint
 A stochastic actor can learn from replay for the same reason DDPG's can.
-==The buffer supplies facts about the world; the policy's own choice is never read from it, it is asked again today.==
+==The buffer supplies facts about the world, and the next action is asked of today's actor, never read from the buffer.==
 :::
 :::
 
@@ -1334,8 +1296,6 @@ Against TD3's box line by line: the behaviour policy is the actor itself; the ta
 :::
 
 ### Check — the deterministic gradient
-{q: 3}
-
 ::: quiz DDPG trains a critic $Q(s,a)$ and a deterministic actor $\mu(s)$.<br>How does the actor get its gradient?
 - By finite differences on the environment
 - By sampling actions and weighting their scores by returns, $\nabla_\theta\log\pi_\theta(a\mid s)\,G_t$, as in REINFORCE
@@ -1347,23 +1307,21 @@ The critic is a differentiable surrogate for how good this action is here, so th
 ## Act 4 — the policy collects its own next batch
 {short: ACT 4, num: Act 4}
 
+::: qstrip 4
+:::
+
 **Q4.** The estimate has been repaired; the update has not been looked at.\
 The policy collects its own next batch, so how far dare one step move it?
 
 ### The policy makes its own next batch
-{q: 4}
-
-::: qstrip
-:::
-
 ::: widget pg-pictures {"mode":"loop"}
-In supervised learning a bad step costs one bad update; the next minibatch comes from the same fixed dataset and pulls you back.
-Here ==the next batch is collected by the policy the step produced==, and a step that leaves the region the batch describes is self-reinforcing.
+In supervised learning a bad step costs one bad update, because the next minibatch comes from the same fixed dataset and pulls the model back.
+Here ==the policy that the step produced collects the next batch==, so a bad step reinforces itself.
 :::
 
 ::: reveal
 ::: keypoint
-The parameter step is the wrong thing to bound: a tiny change in $\theta$ can change the behaviour a lot, a large one not at all.
+The parameter step is the wrong thing to bound, because a tiny change in $\theta$ can change the behaviour a lot and a large one not at all.
 What must be bounded is ==the distance between the old and the new action distributions.==
 :::
 :::
@@ -1376,33 +1334,28 @@ Press one: one large step out of the region where the batch is evidence; the gra
 {math: compact, sub: Schulman, Levine, Moritz, Jordan and Abbeel, "Trust Region Policy Optimization" · ICML 2015}
 
 ::: paper
-- Why it is here | The repair of the weakness Act 2 left open: a step set by a learning rate.
+- Why it is here | The repair of Act 2's open weakness: a step set by a learning rate.
 - What it is | Berkeley: a monotonic-improvement bound, and a surrogate maximised inside a KL ball.
-- Why it matters | The theory behind PPO, and where Lecture 1's trust region re-enters in a new metric.
+- Why it matters | The theory behind PPO, and Lecture 1's trust region in a new metric.
 :::
 
-::: small
-**What breaks** — Act 2's actor–critic steps $\theta\leftarrow\theta+\alpha\nabla J$, and nothing says how large a safe $\alpha$ is; a bad step collects its own next batch.
-**The change** — measure the step by how far the behaviour moves, bound that by $\delta$, and judge the step on the old batch through the ratio.
-:::
-
-**The constrained step** — what to push, how far, and a check that the direction is still Act 2's:
+**The constrained step** — the objective, the bound, and the direction:
 
 $$\begin{aligned}
-\max_\theta\ L(\theta)&=\E_{s\sim\rho^{\pi_{\mathrm{old}}},\,a\sim\pi_{\mathrm{old}}}\Big[\red{\frac{\pi_\theta(a\mid s)}{\pi_{\mathrm{old}}(a\mid s)}}\,\hat A(s,a)\Big] &&\red{\scriptstyle\text{good actions likelier, bad ones rarer; the ratio is by how much}}\\
-\step{1}{}&\step{1}{\quad\text{s.t.}\quad\E_{s\sim\rho^{\pi_{\mathrm{old}}}}\big[D_{\mathrm{KL}}\big(\pi_{\mathrm{old}}(\cdot\mid s)\,\|\,\pi_\theta(\cdot\mid s)\big)\big]\le\delta} &&\step{1}{\red{\scriptstyle\text{only as far as the old batch is evidence: the behaviour moves by at most } \delta}}\\
-\step{2}{\nabla_\theta L(\theta_{\mathrm{old}})}&\step{2}{=\E_{s\sim\rho^{\pi_{\mathrm{old}}},\,a\sim\pi_{\mathrm{old}}}\big[\nabla_\theta\log\pi_\theta(a\mid s)\,\hat A(s,a)\big]} &&\step{2}{\red{\scriptstyle\text{at } \theta_{\mathrm{old}} \text{ the ratio's gradient is the score: Act 2's direction}}}
+\max_\theta\ L(\theta)&=\E_{s\sim\rho^{\pi_{\mathrm{old}}},\,a\sim\pi_{\mathrm{old}}}\Big[\red{\frac{\pi_\theta(a\mid s)}{\pi_{\mathrm{old}}(a\mid s)}}\,\hat A(s,a)\Big] &&\red{\scriptstyle\text{make good actions likelier; the ratio says by how much}}\\
+\step{1}{}&\step{1}{\quad\text{s.t.}\quad\E_{s\sim\rho^{\pi_{\mathrm{old}}}}\big[D_{\mathrm{KL}}\big(\pi_{\mathrm{old}}(\cdot\mid s)\,\|\,\pi_\theta(\cdot\mid s)\big)\big]\le\delta} &&\step{1}{\red{\scriptstyle\text{the behaviour moves by at most } \delta}}\\
+\step{2}{\nabla_\theta L(\theta_{\mathrm{old}})}&\step{2}{=\E_{s\sim\rho^{\pi_{\mathrm{old}}},\,a\sim\pi_{\mathrm{old}}}\big[\nabla_\theta\log\pi_\theta(a\mid s)\,\hat A(s,a)\big]} &&\step{2}{\red{\scriptstyle\text{at } \theta_{\mathrm{old}} \text{ the slope is Act 2's score}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-Lecture 1's trust region, with the radius measured in ==behaviour space== instead of parameter space.
-The direction is Act 2's policy gradient; what is new is the ruler for the step.
+Lecture 1's trust region returns, with its radius measured in ==behaviour space==.
+The direction is Act 2's policy gradient, and the ruler for the step is new.
 :::
 :::
 
 ::: note
-Where it comes from: REINFORCE (Williams 1992) has two weaknesses, the variance of the return as a weight and a step whose size is a learning rate in parameter space. Act 2 repaired the first with the baseline, the advantage and the critic; the second was untouched, and on-policy it is worse than it looks, because a step that leaves the region the batch describes collects its own next batch from the spoiled policy and nothing pulls it back. The idea of measuring the step in behaviour is Kakade's natural policy gradient (2002); the surrogate and the monotonic-improvement bound are Kakade and Langford's conservative policy iteration (2002); TRPO makes the pair work for a deep policy. What it does not repair: the batch is still used once and thrown away, the sample inefficiency of every on-policy method, which Act 3 paid for differently.
+What breaks: Act 2's actor–critic steps θ ← θ + α∇J, and nothing says how large a safe α is; a bad step collects its own next batch. The change: measure the step by how far the behaviour moves, bound that by δ, and judge the step on the old batch through the ratio. Where it comes from: REINFORCE (Williams 1992) has two weaknesses, the variance of the return as a weight and a step whose size is a learning rate in parameter space. Act 2 repaired the first with the baseline, the advantage and the critic; the second was untouched, and on-policy it is worse than it looks, because a step that leaves the region the batch describes collects its own next batch from the spoiled policy and nothing pulls it back. The idea of measuring the step in behaviour is Kakade's natural policy gradient (2002); the surrogate and the monotonic-improvement bound are Kakade and Langford's conservative policy iteration (2002); TRPO makes the pair work for a deep policy. What it does not repair: the batch is still used once and thrown away, the sample inefficiency of every on-policy method, which Act 3 paid for differently.
 
 Source pp. 75–76: the off-policy objective with β, then β = π_old and the KL constraint; "in this way the old and new policies would not diverge too much", and the professor's own "(why?)" after the monotonic improvement claim, left as an exercise. Line 0 reads as Act 2's instruction, good actions likelier and bad ones rarer: the ratio is larger than one where the new policy picks the action more often, so raising it where Â > 0 and lowering it where Â < 0 raises L, and the expectation is over the old batch, which is the only data there is. Line 1 is the ruler: the average KL over the states the old policy visits, not a parameter distance. Line 2 is the check that nothing has been lost: the ratio equals one at θ_old and its gradient there is the score, so the surrogate's slope is the Act 2 policy gradient and TRPO moves in the same direction with a bounded step. The bound uses the maximum KL over states; the practical average-KL version does not by itself guarantee monotonic real return. Against Lecture 1's successive convexification: a quadratic model of f becomes a linear model of the advantage, the trust radius ρ in parameter space becomes the KL radius δ in behaviour space, and accept-or-shrink becomes a backtracking line search on the sampled KL and the surrogate improvement.
 :::
@@ -1414,15 +1367,15 @@ Source pp. 75–76: the off-policy objective with β, then β = π_old and the K
 
 $$\begin{aligned}
 L(\theta)&\approx g^\top(\theta-\theta_{\mathrm{old}}),\qquad g=\nabla_\theta L(\theta_{\mathrm{old}}) &&\red{\scriptstyle L\text{: the previous slide's surrogate, linearised}}\\
-\step{1}{\bar D_{\mathrm{KL}}}&\step{1}{\approx\tfrac12(\theta-\theta_{\mathrm{old}})^\top H\,(\theta-\theta_{\mathrm{old}}),\qquad H \text{ the Fisher matrix}} &&\step{1}{\red{\scriptstyle\text{the KL is zero and flat at } \theta_{\mathrm{old}}\text{; } H \text{ is its Hessian there}}}\\
+\step{1}{\bar D_{\mathrm{KL}}}&\step{1}{\approx\tfrac12(\theta-\theta_{\mathrm{old}})^\top H\,(\theta-\theta_{\mathrm{old}}),\qquad H \text{ the Fisher matrix}} &&\step{1}{\red{\scriptstyleH \text{ is the KL's Hessian at } \theta_{\mathrm{old}}}}\\
 \step{2}{\theta_{\mathrm{new}}}&\step{2}{=\theta_{\mathrm{old}}+\sqrt{\frac{2\delta}{g^\top H^{-1}g}}\;H^{-1}g} &&\step{2}{\red{\scriptstyle\text{a linear function on an ellipsoid: the natural gradient}}}\\
 \step{3}{H^{-1}g}&\step{3}{\ \text{by conjugate gradient; then backtrack on the sampled KL}} &&\step{3}{\red{\scriptstyle\text{Lecture 1's accept-or-shrink}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-Second-order machinery for a first-order idea: stay where the surrogate is trusted.
-PPO keeps the idea and throws the machinery away.
+This is second-order machinery for a first-order idea, which is to stay where the surrogate is trusted.
+PPO keeps the idea and drops the machinery.
 :::
 :::
 
@@ -1457,31 +1410,19 @@ Algorithm 1 of Schulman et al. 2015 in the previous slide's symbols: g and H are
 - Why it matters | The default policy-gradient method since; the RL stage of InstructGPT was trained with it.
 :::
 
-::: small
-**What breaks** — TRPO buys its guarantee with a conjugate-gradient solve and a line search on every step.
-**The change** — clip the ratio inside the objective, so that it goes flat outside the region and no constraint is needed.
-:::
-
 **The clipped surrogate** — with the ratio $r(\theta)=\pi_\theta(a\mid s)/\pi_{\mathrm{old}}(a\mid s)$, the paper's letter, not a reward:
 
 $$J^{\mathrm{CLIP}}(\theta)=\E\Big[\min\big(r(\theta)\,\hat A,\ \red{\operatorname{clip}\big(r(\theta),\,1-\epsilon,\,1+\epsilon\big)}\,\hat A\big)\Big]$$
 
 ::: reveal
 ::: keypoint
-No conjugate gradient, no line search.
-Once the ratio leaves $[1-\epsilon,1+\epsilon]$ in the direction of the push, the objective goes flat: ==the incentive is removed.==
-:::
-:::
-
-::: reveal
-::: small
-With shared actor–critic parameters the practical objective adds $-c_1(V_\theta(s)-V_{\mathrm{target}})^2$ for the critic and $+c_2\,\mathcal H(\pi_\theta(\cdot\mid s))$ for exploration.
-Clipping is not a hard bound on every ratio or on the KL.
+PPO needs no conjugate gradient and no line search.
+Once the ratio leaves $[1-\epsilon,1+\epsilon]$ in the direction of the push, the objective goes flat and ==the incentive is gone.==
 :::
 :::
 
 ::: note
-Source pp. 77–78: "given that TRPO is relatively complicated and we still want to implement a similar constraint, PPO simplifies it by using a clipped surrogate objective while retaining similar performance", and the reason, that without a limit on the distance between θ_old and θ the surrogate would be maximised with extremely large updates and big ratios. The shared-parameter objective of p. 78 with c_1, c_2 and the entropy bonus "to encourage sufficient exploration".
+What breaks: TRPO buys its guarantee with a conjugate-gradient solve and a line search on every step. The change: clip the ratio inside the objective, so that it goes flat outside the region and no constraint is needed. With shared actor–critic parameters the practical objective adds −c_1 (V_θ(s) − V_target)² for the critic and +c_2 H(π_θ(·|s)) for exploration; clipping is not a hard bound on every ratio or on the KL. Source pp. 77–78: "given that TRPO is relatively complicated and we still want to implement a similar constraint, PPO simplifies it by using a clipped surrogate objective while retaining similar performance", and the reason, that without a limit on the distance between θ_old and θ the surrogate would be maximised with extremely large updates and big ratios. The shared-parameter objective of p. 78 with c_1, c_2 and the entropy bonus "to encourage sufficient exploration".
 :::
 
 ### Algorithm — PPO
@@ -1502,10 +1443,10 @@ the demo two slides on runs the lit line to its end on one batch, with and witho
 Compare REINFORCE's box: the same collect, a GAE advantage in place of the return, and the one new thing, several epochs on the same batch. Without the clip those epochs would maximise a surrogate far from where it is trusted; the next two slides show why that matters.
 :::
 
-### The clip, and the asymmetry nobody mentions
+### The clip is one-sided — a bad action that is already too likely is still pushed down
 ::: widget ppo-clip {"eps":0.2}
-The clipped objective as a function of the ratio, for a good action and a bad one.
-For $\hat A>0$ the gradient is ==exactly zero above $1+\epsilon$==; for $\hat A<0$ it is zero below $1-\epsilon$ and ==stays alive above $1+\epsilon$.==
+The clipped objective is drawn against the ratio, for a good action and for a bad one.
+For $\hat A>0$ the gradient is ==exactly zero above $1+\epsilon$==, and for $\hat A<0$ it ==stays alive above $1+\epsilon$.==
 :::
 
 ::: reveal
@@ -1521,13 +1462,14 @@ Numbers for the board, ε = 0.2: advantage +2 and ratio 1.4 give 2.8 unclipped, 
 
 ### PPO, run on the gain — maximise the surrogate to the end
 ::: widget ppo-gain {"seed":1}
-The heater's Gaussian gain policy: one batch under $k_{\mathrm{old}}$, then the surrogate maximised over $k$ on that batch, fully.
-==The plain surrogate keeps promising as $k$ leaves $k_{\mathrm{old}}$ and the gain jumps anywhere; the clipped one goes flat and the step stays small.==
+One batch is collected under $k_{\mathrm{old}}$, and then the surrogate is maximised over $k$ on that batch to the end.
+==The plain surrogate keeps promising as $k$ leaves $k_{\mathrm{old}}$, and the clipped one goes flat so the step stays small.==
 :::
 
 ::: reveal
 ::: keypoint
-The batch is evidence about gains near the one that collected it; the clip is what lets PPO take several epochs on it safely.
+The batch is evidence only about gains near the one that collected it.
+The clip lets PPO take several epochs on it safely.
 :::
 :::
 
@@ -1548,7 +1490,7 @@ Verified in node, seeds 1 to 4, ε = 0.2: full maximisation of the plain surroga
 ::: reveal
 ::: keypoint
 Compare return, environment steps and computation under one evaluation protocol.
-TD3 is the deterministic off-policy comparison; Lecture 12 removes further interaction altogether.
+TD3 is the deterministic off-policy comparison, and Lecture 12 removes further interaction altogether.
 :::
 :::
 
@@ -1557,8 +1499,6 @@ Both use stochastic neural policies in continuous control. PPO's clip is not a h
 :::
 
 ### Check — why large policy changes are discouraged
-{q: 4}
-
 ::: quiz PPO discourages large policy updates through its clipped surrogate.<br>Why are large changes risky?
 - The gradient estimate becomes biased
 - The value function stops converging
@@ -1570,12 +1510,12 @@ On-policy data are only evidence about policies near the one that gathered them.
 ## Closing
 {short: CLOSING}
 
-Both lineages have now had the model taken away. The grid is full.
+Both lineages have now lost the model, and the grid is full.
 
-### Where we are — the cell, filled
+### Where we are — both model-free cells filled
 ::: widget control-grid {"cells":["vrl","prl"],"arrow":"both","dim":true}
-Both model-free cells are done, one deletion each.
-==Delete the model, sample instead==: made twice, one lecture apart.
+Both model-free cells are filled, one deletion each.
+==Delete the model and sample instead== was done twice, one lecture apart.
 :::
 
 ::: reveal
@@ -1591,8 +1531,8 @@ The same figure as the opening with both model-free cells lit and both arrows em
 
 ### The ladder, complete — one gradient, then two tokens changed
 ::: widget mdp-pictures {"mode":"ladder","start":0,"upto":5,"plates":[{"title":"REINFORCE","line":"for each step t of a finished episode:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{R(τ)} ]","note":"the whole return weights every score","loop":"one episode per update"},{"title":"Advantage","line":"for each step t, with a learned baseline:","formula":"∇_θ J = \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{(\\sum_{t′≥t} r_{t′+1} − b(s_t))} ]","note":"reward to go, minus what the state usually gives","loop":"refit b each update"},{"title":"Actor–critic, GAE","line":"for each step t, with a critic V_w:","formula":"∇_θ J ≈ \\text{E}[ \\sum_t ∇_θ \\log π_θ(a_t|s_t) \\, \\red{\\sum_l (γλ)^l δ_{t+l}} ]","note":"TD errors in place of returns: bias for variance","loop":"one transition per update"},{"title":"DPG, DDPG, TD3, SAC","line":"for each replayed state s, an actor that climbs the critic:","formula":"∇_θ J = \\text{E}_{s∼ρ}[ \\red{∇_θ μ_θ(s) \\, ∇_a Q_w(s,a)|_{a=μ_θ(s)}} ]","note":"the score is gone; SAC samples the action and adds an entropy bonus","loop":"off-policy, from a buffer"},{"title":"TRPO","line":"for a batch under π_old, inside a KL ball:","formula":"\\max_θ \\text{E}[ \\red{π_θ(a|s)/π_{old}(a|s)} \\, Â ] \\quad \\text{s.t.}\\quad \\text{KL}(π_{old} ‖ π_θ) ≤ δ","note":"the ratio measures the step; the ball bounds it","loop":"one constrained step per batch"},{"title":"PPO","line":"for K epochs on the same batch:","formula":"\\max_θ \\text{E}[ \\min( r Â, \\red{\\text{clip}(r, 1−ε, 1+ε)} Â ) ]","note":"the constraint becomes a flat objective","loop":"K epochs per batch"}]}
-Each plate fixes what the one above it broke: ==the noisy weight, the policy's own randomness, the unbounded step.==
-Six plates, and every method of the lecture is one of them with one token changed.
+Each plate repairs what the one above it left: ==the noisy weight, the policy's own randomness, the unbounded step.==
+Every method of the lecture is one of these six plates with one token changed.
 :::
 
 ::: note
@@ -1606,8 +1546,8 @@ The Act 2 ladder is compressed to its first and last rungs here so that the othe
 | the value field $V(t,x)$, HJB | the critic $V_w$, $Q_w$ | a learned value |
 | the feedback law $u=-Kx$ | the actor $\pi_\theta(a\mid s)$, $\mu_\theta(s)$ | a learned controller |
 | known dynamics $\dot x=f(x,u)$ | sampled transitions $(s,a,r,s')$ | the environment itself |
-| the backup over states | Route 1: the gradient's own backup | $P$ as a weight, never differentiated |
-| conditions along one trajectory | Route 2: the score along one episode | the log-derivative trick |
+| the backup over states | Way 1: the gradient's own backup | $P$ as a weight, never differentiated |
+| conditions along one trajectory | Way 2: the score along one episode | the log-derivative trick |
 | solve Riccati or HJB | gradient ascent on $J(\theta)$ | stochastic optimisation |
 | controllability of $(A,B)$ | sufficient exploration | a reachability assumption, either way |
 :::
@@ -1615,7 +1555,7 @@ The Act 2 ladder is compressed to its first and last rungs here so that the othe
 ::: reveal
 ::: keypoint
 Nothing here is a new principle.
-==Policy gradient is optimal control with $f$ deleted and replaced by data==; the two routes of Act 1 are Lecture 9's two views, learned.
+==Policy gradient is optimal control with $f$ deleted and replaced by data==, and the two ways of Act 1 are Lecture 9's two views, learned.
 :::
 :::
 
@@ -1623,7 +1563,7 @@ Nothing here is a new principle.
 Read column three: Lecture 9's programme with the one piece we no longer own swapped out. DDPG's actor is the learned cousin of LQR's gain; REINFORCE uses trajectories as Pontryagin did, but the score-function gradient is a different mathematical argument from the costate equations, and the table says "view", not "derivation".
 :::
 
-### What we hand on
+### What Lecture 11 inherits — the trust region, and the off-policy actors
 ::: flow |
 - **Lecture 10 leaves** | the trust-region machinery, a KL ball and a clip; SAC and TD3 as the off-policy actors
 - !**Lecture 11 puts the model back** | learned, and lets the two lineages rejoin
@@ -1631,7 +1571,7 @@ Read column three: Lecture 9's programme with the one piece we no longer own swa
 
 ::: reveal
 ::: small
-Lecture 11 adds a learned model: MBPO trains SAC on short synthetic rollouts, Dreamer trains an actor and a critic in latent imagination.
+Lecture 11 adds a learned model, and MBPO trains SAC on its short rollouts.
 Lecture 12 starts from TD3 and adds behaviour cloning when fresh interaction is unavailable.
 :::
 :::
@@ -1655,7 +1595,7 @@ Lecture 1 and TRPO both control where a local approximation is trusted, in diffe
 :::
 
 ::: note
-ρ^π(s→s',k) on the Route 1 slide is the k-step reach probability, not a distribution over states; d^π and ρ^μ are. Three clashes to say aloud: θ is the policy parameter everywhere, so the OU rate is κ; the source uses β for a general behaviour policy and μ′ for DDPG's, which is μ_θ plus noise; α is a step size and α_H the entropy temperature. Q is the action value here, not Lecture 9's cost weight.
+ρ^π(s→s',k) on the Way 1 slide is the k-step reach probability, not a distribution over states; d^π and ρ^μ are. Three clashes to say aloud: θ is the policy parameter everywhere, so the OU rate is κ; the source uses β for a general behaviour policy and μ′ for DDPG's, which is μ_θ plus noise; α is a step size and α_H the entropy temperature. Q is the action value here, not Lecture 9's cost weight.
 :::
 
 ### Reading guide — learn feedback, then test the critic and the data regime
@@ -1672,12 +1612,12 @@ Multi-agent DDPG (Lowe et al., 2017) belongs to the multi-agent face of the map 
 Derive REINFORCE and DPG first; then compare PPO and SAC as two complete procedures.
 :::
 
-### The dynamics never solved, only experienced; the controller learned, not derived.
+### The dynamics were experienced, never solved, and the controller was learned, not derived.
 {layout: standout}
 
 A policy that outputs the action; a gradient that needs no model; a critic for the weight;\
 replay for the critic; a bound on the step.\
-Each fixed what the one before it broke.
+Each repaired what the one before it left.
 
 ### Questions?
 {layout: standout}

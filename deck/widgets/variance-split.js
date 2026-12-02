@@ -206,14 +206,14 @@ IE437.widget('variance-split', function (host, opts) {
       'sum &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' + L.total.toFixed(8) + '<br>' +
       'var(θ) &nbsp;&nbsp;' + L.priorVar.toFixed(8) + '</span>' +
       '<hr style="border:0;border-top:1px solid rgba(22,24,29,.12);margin:7px 0">' +
-      'between share = <b>n/(n+α+β)</b> = ' + L.n + '/' + (L.n + L.a + L.b) +
+      'between share <b>n/(n+α+β)</b><br>= ' + L.n + '/' + (L.n + L.a + L.b) +
       ' = <b>' + (100 * share).toFixed(1) + '%</b>';
 
     var note;
     if (L.n <= 2) note = 'With almost no data the posteriors barely move: nearly all the variance is still <b>within</b>, waiting to be resolved.';
     else if (share > 0.85) note = 'The data now explains <b>' + (100 * share).toFixed(0) +
       '%</b> of the prior variance. Each posterior is a spike; what is left is where the spike landed.';
-    else note = 'The between share is <b>exactly the weight Chapter 2 put on the data</b> in the posterior mean — the same n/(n+α+β), arrived at from variance rather than from the mean.';
+    else note = 'The between share is <b>exactly the weight Chapter 2 put on the data</b> in the posterior mean, the same n/(n+α+β) arrived at from variance rather than from the mean.';
     host.querySelector('[data-note]').innerHTML = note;
   }
 

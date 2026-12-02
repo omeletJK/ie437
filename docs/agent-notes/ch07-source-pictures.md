@@ -87,3 +87,38 @@ diagram, redraw the recurring family as one multi-mode widget and crop only what
 its own right (a map, a published figure). Keep the act structure; change what each slide shows,
 not the order. Related: [one-figure-format-per-story](one-figure-format-per-story.md),
 [examples-as-pictures](examples-as-pictures.md), [simplify-confusing-slides](simplify-confusing-slides.md).
+
+## The whole-course pass applied (2026-12-01)
+
+Backlog item 4 of `whole-course-pass.md`, done after Ch 10 in the same session.
+
+- *Algorithm boxes (A6).* The three `::: block Algorithm` panels became `::: algorithm` boxes in
+  the Ch 8 form: iterative policy evaluation (repeat, reset Δ, for each state, remember, the lit
+  backup line, track Δ, until Δ < ε; footer: one array, as Sutton and Barto), policy improvement
+  (for each state, for each action, lookahead, the lit choose line; footer: π' = π is the Bellman
+  optimality condition), value iteration (repeat, for each state, the lit max backup, until, read
+  off; footer: no policy during the loop, two arrays). The two other old panels, Bellman's
+  principle and the source deck's arrow forward, are quotations and stay as `::: block`.
+- *Titles (A2).* "the arena" → "the setting" (the act name and the MDP slide); "the rewards along
+  the road ahead" → "the discounted rewards the policy collects from s", the route picture named
+  only in its caption; "Two halves of one machine" → "Dynamic programming has two moves — evaluate,
+  then improve"; "the dance behind both" → "two processes that meet at one point"; "a machine that
+  turns one table into another" → "one sweep, written as a map from table to table" (the widget
+  keeps its machine); "Three things we have not paid for" → "Three things value iteration needs —
+  the model twice, and a table"; "one parent established" → "the Bellman equation, with the model
+  still in hand"; "the deepest crossing" → "from one choice to a choice at every state". "γ is the
+  invoice" became "a γ nearer 1 costs more sweeps". The coin stays: it is the slide's example.
+- *The strip (A1)* as in Ch 10 and 11: the learning-route slide carries the four questions unlit,
+  each Act divider lights its own, the first content slides and the Checks lost theirs.
+- *Plain sentences and one sentence per line (A13, A4).* The deck had 53 blocks with a sentence
+  starting mid-line, nearly all two-sentence captions and keypoints on one line, and the four quiz
+  questions; every one was split or rewritten as one sentence, the quiz questions with `<br>`, and
+  two widget notes (`value-propagation`, `contraction-rate`) given a line break between their
+  sentences. The in-place/asynchronous prose slide was cut to two short paragraphs and a keypoint,
+  its downstream remark to the note.
+- *Density (A3).* Mean 77.8 → 72.5; the optimality derivation 324 → 221 and the V*/Q* slide 269 →
+  220 by shortening the red annotations, which KaTeX counts word by word; the contraction proof
+  172 → 151. Those two derivations stay above the 170 guide because their formulas are long.
+- *Checks.* `_wrap.mjs` 0/0; the walk found eight slides 3–18 px over after the split captions
+  (a plain sentence per line is one line more than a list), fixed by folding a caption back to one
+  sentence or a keypoint to one line; the final walk is recorded in `whole-course-pass.md`.

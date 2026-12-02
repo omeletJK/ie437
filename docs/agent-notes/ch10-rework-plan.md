@@ -575,3 +575,45 @@ slide's keypoint reads "one change, two gains"; the SAC comparison table gained 
 stores"; the SAC box hands over with "Acts 2 and 3 repaired the estimate … nothing yet bounds the
 update itself", and Q4 opens on the same sentence. The TD3, TRPO and PPO slides of the parallel
 session already said their sentence and were not touched.
+
+## The whole-course pass applied (2026-12-01)
+
+The first chapter of the pass (`whole-course-pass.md`, backlog item 2), done in the session that
+ran the Ch 11 work, under the professor's two sentences of 2026-11-30: apply the Ch 11 principles
+everywhere; the message of every slide must come through at once, in simple sentences.
+
+- *Titles (A2).* "The debt Lecture 8 left, and the hand Lecture 9 held out" → "What this lecture
+  must deliver — a continuous action, and no model"; "The wall, argued twice" → "Why Q-learning
+  fails on a continuous action — two options, and both break"; "The wall, measured" → "The two
+  options, counted — a grid of bins against one forward pass"; "One honest detour" → "Why not
+  identify the system first — the controller is all we need"; "Nobody implements the theorem" →
+  "The theorem in code — one loss line, and autograd does the rest"; "TD3 — the actor loves the
+  critic's mistakes" → "TD3 — the actor climbs where the critic is wrong"; "The clip, and the
+  asymmetry nobody mentions" → "The clip is one-sided — a bad action that is already too likely is
+  still pushed down"; "What we hand on" → "What Lecture 11 inherits — the trust region, and the
+  off-policy actors"; the two "Where we are" slides say which cell; "Two more dials" → "Where else
+  the data may come from". "Rung n" stays: the ladder is on the summary slides and the rungs are
+  its literal steps. "The wall" also left the Act 1 question and the quotation block's label.
+- *Route → Way (A11)*, 27 places, including the two-views table and the translation table.
+- *The strip (A1, as Ch 11 on 2026-11-30):* the learning-route slide carries the four questions
+  unlit (`{q: 0}`) and says "four questions, four acts"; each Act divider carries `::: qstrip n`;
+  the first content slide of each act and the Check slides lost theirs, so no slide shows two
+  systems at once.
+- *Density (A3):* the "What breaks / The change" blocks of the six card slides (DPG, DDPG, TD3's
+  box, SAC's objective, TRPO, PPO) moved into the notes, the theorem slide's five-line gloss cut to
+  three, the Way 2 and baseline glosses to the notes, and the red annotations of every derivation
+  shortened to a clause. Mean visible words 98.3 → 88.5, the longest slide 317 → 175 (TRPO's card
+  and derivation), slides over 110 unchanged at 25, almost all derivations.
+- *Plain sentences (A13):* every caption, keypoint and lede re-read; about sixty lines rewritten
+  with the subject and verb together ("Lecture 9's column of the grid, with the model gone" → "This
+  is Lecture 9's column of the grid, with the model gone"; "Two debts, one lecture" → "This lecture
+  has two things to deliver"), contrasts put on two lines instead of a semicolon, and the heater's
+  equations stated once on the learning-route slide rather than in the REINFORCE caption.
+- *Checks:* `_wrap.mjs` 0/0; the full walk 83 slides, 0 flagged, 0 console errors. Three slides
+  overflowed after the rewrite because a plain sentence runs longer than a list (the exploration
+  slide, TD3's picture, the exploration slide again by 2 px, which is the widget filling the
+  slide) and were shortened back.
+
+What the pass did not touch: the demos (A10), the ladder plates, the algorithm boxes, the notes'
+content. The learning-route lede still wraps its first sentence over two lines; that is one
+sentence, which the rule allows.

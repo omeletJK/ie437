@@ -134,8 +134,8 @@ IE437.widget('contraction-rate', function (host, opts) {
       'sweeps to 1e&minus;3&nbsp; <b>' + (reach < 0 ? '> ' + KMAX : reach) + '</b>';
     host.querySelector('[data-note]').innerHTML =
       'The dashed line is the <i>a priori</i> bound γ<sup>k</sup>&middot;‖V&#8320;&minus;V*‖, and the ' +
-      'measured error never crosses it. Its slope is log&#8321;&#8320;(γ) by construction; that the blue ' +
-      'curve <b>runs parallel to it</b> is the contraction, not an assumption.';
+      'measured error never crosses it.<br>Its slope is log&#8321;&#8320;(γ) by construction, and the blue ' +
+      'curve <b>runs parallel to it</b> because of the contraction.';
   }
   IE437.slider(host.querySelector('[data-sl]'), {
     bare: true, min: 0, max: GAMMAS.length - 1, step: 1, value: gi,

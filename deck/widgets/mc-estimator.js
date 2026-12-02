@@ -262,7 +262,7 @@ IE437.widget('mc-estimator', function (host, opts) {
       'variance ratio &nbsp;<b>' + (ratio < 1 ? '÷ ' + (1 / ratio).toFixed(0) : '× ' + ratio.toFixed(0)) + '</b>';
 
     var note;
-    if (ratio < 0.02) note = 'The proposal sits on the event, so almost every draw carries information. <b>Both lines still fall as 1/&radic;N</b> — this one simply starts three decades lower.';
+    if (ratio < 0.02) note = 'The proposal sits on the event, so almost every draw carries information.<br><b>Both lines still fall as 1/&radic;N</b>, and this one starts three decades lower.';
     else if (ratio < 0.9) note = 'Helping. The proposal overlaps the shaded region, the weights stay near one, and the constant drops.';
     else if (ratio < 3) note = 'Neither better nor worse than sampling from p itself. Unbiased, and pointless.';
     else note = 'Failing. The proposal almost never lands in the event, so the estimate sits at <b>a confident zero</b> and is rescued only by rare, enormous weights — which is why the early points fall <i>below</i> the line and the later ones above it.';

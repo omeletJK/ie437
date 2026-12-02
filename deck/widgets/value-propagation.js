@@ -150,11 +150,11 @@ IE437.widget('value-propagation', function (host, opts) {
     var nx = sweep(V, useMax), conv = true;
     for (var i = 0; i < S; i++) if (Math.abs(V[i] - nx[i]) > 5e-4) conv = false;
     host.querySelector('[data-note]').innerHTML = useMax
-      ? ('The max backup is value iteration. It reaches V* — minus the distance to the nearest corner — '
+      ? ('The max backup is value iteration.<br>It reaches V*, minus the distance to the nearest corner, '
         + 'in <b>3</b> sweeps, and the arrows never change after that.'
         + (conv ? '<br><br><b>Values converged.</b>' : ''))
-      : ('The expectation backup is policy evaluation of the random walk. '
-        + 'Its values head for &minus;14, &minus;20, &minus;22 and take dozens of sweeps to arrive — '
+      : ('The expectation backup is policy evaluation of the random walk.<br>'
+        + 'Its values head for &minus;14, &minus;20, &minus;22 and take dozens of sweeps to arrive, '
         + 'but the arrows are optimal from <b>k = ' + (firstOpt < 0 ? '?' : firstOpt) + '</b> onward.'
         + (conv ? '<br><br><b>Values converged.</b>' : ''));
   }
