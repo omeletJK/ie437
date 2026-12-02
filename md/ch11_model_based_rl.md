@@ -1179,22 +1179,49 @@ At $\phi=0$ the plan is 0, below the expert's 1, and $d\ell/d\phi=-\tfrac12$ say
 The widget prints φ, u*, du*/dφ on the left in blue and ℓ, dℓ/dφ on the right in red as φ moves. Drag φ to 2: the plan reaches the expert's action, the red bar vanishes, dℓ/dφ = 0. Drag past it: the sign flips and the gradient says to lower φ. This slide is the course's own on-ramp to the paper's derivation, which the next slide gives in the paper's notation.
 :::
 
-### Is the $\argmin$ differentiable? Yes, through the condition it satisfies
+### Is the $\argmin$ differentiable? Yes, through its KKT conditions — the theorem
 {math: compact}
 
-The one-number trick for any planner: the plan $z^*$ solves a condition $F=0$, and the condition is differentiated instead of the plan.
-In the one-number planner $F(u,\phi)=2u-\phi$; for the LQR, $F$ is the KKT system, the Lagrangian's zero gradient.
+::: lede
+Any optimisation layer works like the one-number planner: its answer satisfies the KKT conditions, so we differentiate them.
+:::
+
+::: block Theorem | the implicit function theorem, applied to the KKT conditions of an optimisation layer
+The layer is $z^*(\phi)=\argmin_z c(z;\phi)$ subject to $h(z;\phi)=0$; its KKT conditions are $F(z^*,\nu^*;\phi)=0$.\
+If the KKT matrix $K=\partial_{(z,\nu)}F$ is invertible at the answer, then $z^*$ is differentiable in $\phi$, and
+
+$$\underbrace{\frac{d(z^*,\nu^*)}{d\phi}=-K^{-1}\,\partial_\phi F}_{\text{the answer's slope, from the conditions}}\qquad\underbrace{\frac{d\ell}{d\phi}=\nabla_{z^*}\ell^\top\,\frac{dz^*}{d\phi}}_{\text{the chain rule, as before}}$$
+:::
+
+::: reveal
+**What it says** — move $\phi$, and the answer moves just enough to keep its KKT conditions true.\
+**What it needs** — one optimum and an invertible $K$, which a strictly convex problem gives.\
+**What it costs** — one linear solve with $K$, the matrix the forward solve already factored.
+:::
+
+::: note
+Read the symbols aloud the first time: c is the layer's cost, h its equality constraints, ν (nu) their multipliers; F stacks the KKT conditions, the Lagrangian's zero gradient ∇_z c + ∇_z hᵀν = 0 and feasibility h = 0; K = ∂F/∂(z, ν) is "the KKT matrix", and ∂_φF says how the conditions shift when φ shifts. For an MPC layer, z stacks the states and controls, c is the summed stage cost and h is the dynamics, so φ enters through h. The picture for the board: a valley whose floor tilts as φ turns; its lowest point slides with it, and the lowest point is pinned down by "slope zero", so we follow where the slope stays zero instead of chasing the lowest point. The theorem is the classical implicit function theorem: F continuously differentiable, F = 0 at the answer, K invertible there; then the answer is a differentiable function of φ near that point, with the slope above. Strict convexity in z and independent constraint rows make K invertible. Inequality constraints add the complementary-slackness rows λ_i g_i = 0 to F; the result holds while the set of active constraints does not change, which is the "stable active set" of the next slide's note. In the one-number planner there is no constraint: F = 2u − φ, K = 2, ∂_φF = −1, and the formula gives du*/dφ = ½, the value derived by hand. Added 2026-12-02 at the professor's request: the general statement first, then its proof on the next slide. The source states it through OptNet (Amos and Kolter, 2017), pp. 129–131 and 137–141; no card, because the step it carries is the classical theorem.
+:::
+
+### Why it holds — the one-number move, written for a system
+{math: compact}
+
+::: lede
+The proof is the one-number planner's derivation, with the KKT matrix $K$ where the number 2 stood.
+:::
 
 $$\begin{aligned}
-F(z^*,\phi)&=0 &&\red{\scriptstyle\text{the condition the plan satisfies}}\\
-\step{1}{}&\step{1}{\partial_zF\,dz^*+\partial_\phi F\,d\phi=0\quad\Rightarrow\quad \frac{dz^*}{d\phi}=-(\partial_zF)^{-1}\,\partial_\phi F} &&\step{1}{\red{\scriptstyle\text{differentiate the condition: one linear solve}}}\\
-\step{2}{}&\step{2}{\partial_zF=\begin{bmatrix}Q&A^\top\\A&0\end{bmatrix}\ \text{ for the LQR, } z \text{ the stacked states and controls}} &&\step{2}{\red{\scriptstyle\text{the matrix the forward solve already factored}}}
+&\mathrlap{\scriptstyle w=(z,\nu)\ \text{the answer and its multipliers};\quad F\ \text{the KKT conditions};\quad K=\partial_wF\ \text{the KKT matrix}}\\[3pt]
+&F\big(w^*(\phi);\phi\big)=0\ \text{ for every } \phi &&\red{\scriptstyle\text{the condition the answer satisfies; in the toy } F=2u-\phi}\\
+\step{1}{}&\step{1}{K\,\frac{dw^*}{d\phi}+\partial_\phi F=0} &&\step{1}{\red{\scriptstyle\text{differentiate both sides in } \phi\text{; in the toy } 2\,du^*/d\phi-1=0}}\\
+\step{2}{}&\step{2}{\frac{dw^*}{d\phi}=-K^{-1}\,\partial_\phi F} &&\step{2}{\red{\scriptstyle\text{one linear solve; in the toy } du^*/d\phi=\tfrac12}}\\
+\step{3}{}&\step{3}{K=\begin{bmatrix}Q&A^\top\\A&0\end{bmatrix}\ \text{ for the LQR, } z \text{ the stacked states and controls}} &&\step{3}{\red{\scriptstyle\text{the matrix the forward solve already factored}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-The backward pass is one more solve with the forward pass's matrix; ==for an LQR that solve is itself an LQR==, a Riccati sweep.
-Yes only in part: it needs one optimum and an invertible matrix, which a strictly convex problem gives.
+The backward pass is one more solve with the forward pass's matrix.
+==For an LQR that solve is itself an LQR, a Riccati sweep.==
 :::
 :::
 
