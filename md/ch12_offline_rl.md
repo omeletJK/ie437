@@ -350,6 +350,57 @@ A model fitted on fixed data, and an optimiser that goes where the model is wron
 Lecture 5's slide "The optimiser is an adversary", and its signed bound: the loss of the chosen design is the error at the best design plus the over-estimate at the chosen one, and the optimiser selects for the second. CMU's undergraduate course enters conservative Q-learning through exactly this one-step problem (fit a reward model, the policy lands on a spurious peak, push the model down there) without naming offline model-based optimisation; this course can name it, because the students have seen it. The COMs paper says the same in one sentence: its objective is inspired by offline RL, where "a similar objective is used to learn conservative value functions" (Trabucco et al., 2021, §3.1). What is new today is on the next slide.
 :::
 
+### What time adds — the selected error is copied into every earlier state
+::: widget offline-pictures {"mode":"chain","scale":1.1}
+One logged episode, and at its last state the max over actions nobody took.
+The error the max selects enters the target of the state before it, and then of every state before that.
+:::
+
+::: reveal
+::: keypoint
+In Lecture 5 the surrogate's error was selected once, and the loss was paid once.
+==Here the same error is selected once and then copied, discounted but uncorrected, into every earlier value.==
+:::
+:::
+
+::: note
+This is the first of three slides on what the horizon adds; the table three slides on collects them. The picture is the last press of the slice slide, written on the backup: there the eight logged actions rose by three units in one sweep with no new observation, because the max at the next state had found a peak off the data and the target copied it back. On the chain the copy is discounted, γε at the state before, γ²ε two states before, so one error of size ε adds up to ε/(1−γ) over the past of a long episode, ten times ε at γ = 0.9. And a fresh error is selected at every state, which is why the bounds for value learning on a fixed log carry a 1/(1−γ)² factor (Kumar et al., 2019); Ross and Bagnell's O(εT²) for cloning is the same compounding for a policy. Lecture 5's signed bound had no such factor: the loss of the chosen design was the error at the best design plus the over-estimate at the chosen one, paid once. Say plainly that nothing in the picture tests any of the four values: online the policy would act on the raised value at s₀ and the environment would answer; here the log is the whole world.
+:::
+
+### What time adds — the new policy reaches states the operator never visited
+::: widget log-pictures {"mode":"states","scale":1.15}
+The states in the log, and the states a policy learned from it drives the heater to.
+At a state with no logged row the critic answers from nothing, and the policy acts on the answer.
+:::
+
+::: reveal
+::: keypoint
+In Lecture 5 the model was asked at one design, the one we chose.
+==Here it is asked along the new policy's whole path, and the path leaves the log.==
+:::
+:::
+
+::: note
+The state side of distributional shift: at deployment the new policy's state distribution d^π differs from the operator's d^{π_β}, and the critic and the policy are both used there. The slice slide showed the action side at one state; this is the other axis of the plane. The numbers, from the shared log and the helper (deck/widgets/_offlinelog.js): the logged states run from −0.51 to 1.16 and pile up at the set-point. The greedy policy of the naive critic after five sweeps pushes with the full action −2.5 at every state, and from the 24 evaluation starts its twelve steps visit 288 states, every one between −4.6 and −1.4: the heater of Lectures 9 to 11 has no wall, the band of ±1.2 is where the operator kept it, and the true return of this policy is −191. The third strip is the subtle case: even Lecture 9's best gain 0.588, run from the deployment's own starts, visits states below −0.5 in its first steps, because the operator's episodes happened to start above −0.5. A good policy drifts a little, a bad one a lot, and the critic is asked at both. Keeping the new policy's actions close to the operator's bounds how far the states can drift, which is one argument for Q2; it does not remove the drift. Lecture 5's model was asked at exactly one point, and the trust region kept that point near the data.
+:::
+
+### What time adds — there is more to gain than the best logged run
+::: widget offline-pictures {"mode":"gain","scale":1.0}
+Left, Lecture 5: the most the data holds is its best design, and an optimiser can move a little past it.
+Right, today: two logged runs that each waste one leg, and the route the backup makes of their good legs.
+:::
+
+::: reveal
+::: keypoint
+With one decision there is nothing to join, so Lecture 5 could only move a little past its best design.
+==With a sequence, the backup that copied the error on the first slide is the same backup that joins two runs into a better one.==
+:::
+:::
+
+::: note
+Row three is the gain, and the reason to accept rows one and two. The diamond is the stitching slide's (offline-stitch, seed 3): both logged routes cost 7, tabular Q-learning on their twenty transitions returns S → A₁ → M → B₂ → G at cost 4, Q(S, up) = −4, Q(M, down) = −2. The point to make here, not made on the stitching slide, is that stitching and compounding are one mechanism: the target at M copies the value of the continuation into S's up-branch. When that value was measured, by log 2's second half, the copy is stitching; when it was the fit's peak at an action nobody took, the copy is the first slide's error. So the copy cannot be removed without losing the gain, and every method of Q2 and Q3 is a way to let the measured values through and stop the invented ones. Kim et al.'s 2025 survey of offline model-based optimisation draws the line between that field and this one at exactly this: sequential credit assignment. Lecture 5's panel is a cartoon of its surrogate chart; the eight dots and the blue ring are placed by hand.
+:::
+
 ### What time adds — three things Lecture 5 did not have
 ::: table center
 |   | **Lecture 5: one decision** | **today: a sequence of decisions** |
@@ -363,12 +414,12 @@ Lecture 5's slide "The optimiser is an adversary", and its signed bound: the los
 ::: keypoint
 Offline design optimisation is this lecture's problem with a horizon of one.
 The first two repairs carry over from Lectures 5 and 6.
-==The table's rows are why those two are not the whole story.==
+==The three rows are why those two are not the whole story.==
 :::
 :::
 
 ::: note
-The professor's own framing in the Beamer draft: offline RL = offline design optimisation + the temporal dimension + Bellman coupling. Row one is compounding: an error at time t enters the value of every earlier time, and the theory's bounds carry a 1/(1−γ)² factor (Kumar et al., 2019; cloning's O(εT²) of Ross and Bagnell is the same effect for a policy). Row two is the state side of distributional shift: at deployment the new policy's state distribution d^π differs from the operator's d^{π_β}; keeping the policy's actions close to the operator's bounds how far the states can drift. Row three is the gain: with one decision there is nothing to stitch. The 2025 survey of offline model-based optimisation by Kim et al. draws the line between the two fields at exactly this: sequential credit assignment.
+The summary of the three slides before it, in the professor's own framing from the Beamer draft: offline RL = offline design optimisation + the temporal dimension + Bellman coupling. Row one is compounding, the 1/(1−γ)² factor; row two is the state side of distributional shift, d^π against d^{π_β}; row three is stitching, and the reason to accept the other two. What the rows mean for the repairs, said once here before the next slide names them: because of row one, conservatism has to act at every backup, not once, and a small optimism is multiplied; because of row two, bounding the actions is also what bounds the states; because of row three, too much conservatism gives the gain away, which is why every dial in this lecture has two bad ends and why Q3 ends with a backup that never asks about an unseen action. Kim et al. (2025) draw the line between offline model-based optimisation and offline RL at sequential credit assignment.
 :::
 
 ### Three places to repair one backup

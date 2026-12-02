@@ -187,6 +187,27 @@
                     the left part, "off the log they disagree". Step 1
                     their pointwise minimum as one heavy blue curve, "the
                     minimum of the five"; the five thin curves fade.
+   mode "states"  what time adds, row two (slide 1.12b): the new policy
+                  reaches states the operator never visited. One state
+                  axis, x from −4.9 to 1.5, and three strips of dots over
+                  it, each a set of states jittered vertically
+                  (IE437.rng(5)). Step 0 the top strip: the 240 logged
+                  states in green, "the operator's states", and a pale
+                  green band across the panel over the stretch the log
+                  covers (its least and greatest x, −0.51 … 1.16), "where
+                  the log has rows". Step 1 the middle strip in blue: the
+                  states the greedy policy of the naive critic (sweep 5,
+                  the slice's) drives the heater to in twelve steps from
+                  the 24 evaluation starts, 288 states, all between −4.6
+                  and −1.4 (the heater has no wall; the band is where the
+                  operator kept it), "the greedy policy of the fitted
+                  critic" and in red "no logged row at any of them". Step 2
+                  the bottom strip: the same twelve steps under the best
+                  gain, 0.588, from the same starts; most states lie in
+                  the band and the starts below −0.5 do not, "even the
+                  best gain, from the deployment's own starts". Stepped
+                  (2).  780 × 232.
+
    mode "onestep" Lecture 5's chart beside today's slice. Left, "Lecture
                   5: a design x, a surrogate, an optimiser": the toy of
                   Ch 5's surrogate-exploit (the same hidden function, the
@@ -800,10 +821,42 @@ IE437.widget('log-pictures', function (host, opts) {
     drawTilt();
     return { reset: function () { li = LI0; dial.set(li, false); drawTilt(); }, finish: function () { li = LIF; dial.set(li, false); drawTilt(); } };
   }
-  var DRAW = { plane: drawPlane, slice: drawSlice, onestep: drawOneStep };
+  /* ============================================================ states ============================================================ */
+  function drawStates(k) {
+    var W = 780, H = 232, s = svg(W, H), g = layer(s);
+    var px = 40, pw = 700, py = 14, ph = 186, XL = -4.9, XR = 1.5, ROW = [py + 32, py + 92, py + 158], JIT = 13;
+    function X(x) { return px + (x - XL) / (XR - XL) * pw; }
+    E('rect', { x: px, y: py, width: pw, height: ph, fill: PANEL, stroke: PANEL2 }, g);
+    var xs = L.D.map(function (d) { return d.x; }), lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+    E('rect', { x: X(lo), y: py, width: X(hi) - X(lo), height: ph, fill: GREEN, 'fill-opacity': .09 }, g);
+    for (var v = -4; v <= 1; v++) {
+      E('line', { x1: X(v), x2: X(v), y1: py + ph, y2: py + ph + 4, stroke: SLATE }, g);
+      lab(g, X(v), py + ph + 16, v < 0 ? '−' + (-v) : String(v), { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE });
+    }
+    lab(g, X(XR) - 16, py + ph + 16, 'state', { 'text-anchor': 'end', 'font-size': 11.5, fill: SLATE }); mth(g, X(XR) - 12, py + ph + 16, 'x', { 'font-size': 11.5, fill: SLATE });
+    lab(g, (X(lo) + X(hi)) / 2, py + 12, 'where the log has rows', { 'text-anchor': 'middle', 'font-size': 11, fill: GREEN, 'font-weight': 600 });
+    var R = IE437.rng(5);
+    function strip(gp, vals, y, c) { vals.forEach(function (x) { E('circle', { cx: X(Math.max(XL, Math.min(XR, x))), cy: y + (R() * 2 - 1) * JIT, r: 2.6, fill: c, 'fill-opacity': .75, stroke: '#fff', 'stroke-width': .6 }, gp); }); }
+    function rollout(pol) { var out = []; L.STARTS.forEach(function (x0) { var x = x0, t; for (t = 0; t < 12; t++) { x = IE437.heater.step(x, pol(x)); out.push(x); } }); return out; }
+    strip(g, xs, ROW[0], GREEN);
+    lab(g, px + 8, ROW[0] - JIT - 6, 'the operator’s states: 240 logged', { 'font-size': 12, fill: GREEN, 'font-weight': 600 });
+    if (k >= 1) {
+      var g1 = layer(s), naive = rollout(L.greedy(L.naive(L.RIDGE, 60).ws[SWEEP - 1]));
+      strip(g1, naive, ROW[1], BLUE);
+      lab(g1, px + 8, ROW[1] - JIT - 6, 'the greedy policy of the fitted critic: 12 steps from the same starts', { 'font-size': 12, fill: BLUE, 'font-weight': 600 });
+      lab(g1, X(lo) - 10, ROW[1] + JIT + 13, 'no logged row at any of them', { 'text-anchor': 'end', 'font-size': 12, fill: RED, 'font-weight': 600 });
+    }
+    if (k >= 2) {
+      var g2 = layer(s), best = rollout(function (x) { return -KS * x; });
+      strip(g2, best, ROW[2], BLUE);
+      lab(g2, px + 8, ROW[2] - JIT - 6, 'even the best gain, from the deployment’s own starts', { 'font-size': 12, fill: BLUE, 'font-weight': 600 });
+    }
+  }
+  var DRAW = { plane: drawPlane, slice: drawSlice, onestep: drawOneStep, states: drawStates };
   var draw = DRAW[MODE] || drawPlane, n;
   if (draw === drawPlane) n = { intro: 1, clone: 0, filtered: 1, modes: 1, lines: LINES ? LINES.length : 0 }[PVAR];
   else if (draw === drawSlice) n = { naive: 3, online: 2, fence: 1, pull: 2, cql: 2, ensemble: 1 }[VAR] || 0;
+  else if (draw === drawStates) n = 2;
   else n = 1;
   function render(i) { mount.innerHTML = ''; clipN = 0; draw(Math.max(0, Math.min(n, i | 0))); }
   render(0);

@@ -845,3 +845,36 @@ earlier chapters and are not in CI.
 - `offline-divergence.js` and `conservative-cql.js`: delete, or keep for reference.
 - The demos pause the page for a second or two on first entry (the learners are computed in the
   browser and cached); entering the slides in lecture order spreads the cost.
+
+## Revision — "What time adds" as three picture slides and a summary (2026-12-02)
+
+The professor asked, after reading the table slide 1.12 ("What time adds — three things Lecture
+5 did not have"), for the three rows to be explained more fully. By the slide rules (a picture
+plus one key sentence; numbers in the note) that is three slides, one per row, with the table
+kept as their summary. Q1 is now 17 slides and Session 1 is 40; the deck is 85 with the
+dividers. The plan's own 1.12 row had asked for "three lines, one per press, each with a small
+mark on the tree", and the table had replaced it; this revision is closer to the plan than the
+table was.
+
+| slide | picture | the one sentence |
+|---|---|---|
+| 1.12a The selected error is copied into every earlier state | `offline-pictures` `chain` (new, drawn, 3 presses): four states of one logged episode, the max's fan at the last one as on the backup tree; +ε at the argmax, then +γε, +γ²ε, +γ³ε under the earlier values with red arrows, and the line "Lecture 5 stopped at the first arrow" | In Lecture 5 the error was selected once and the loss paid once; here it is selected once and copied, discounted but uncorrected, into every earlier value. |
+| 1.12b The new policy reaches states the operator never visited | `log-pictures` `states` (new, computed, 2 presses): three strips over one state axis, the 240 logged states, the naive greedy policy's 288 rollout states (all between −4.6 and −1.4: the heater has no wall), and the best gain's rollout from the same starts (its starts below −0.5 off the log) | In Lecture 5 the model was asked at one design; here along the new policy's whole path, and the path leaves the log. |
+| 1.12c There is more to gain than the best logged run | `offline-pictures` `gain` (new, drawn, 1 press): Lecture 5's dots with the best design ringed and a short step past it; the stitching diamond with the joined route at cost 4 | With one decision there is nothing to join; with a sequence the backup that copied the error is the backup that joins two runs. |
+| 1.12d the table | unchanged; its keypoint's last line now says "the three rows"; its note states what each row means for the repairs | Offline design optimisation is this lecture's problem with a horizon of one. |
+
+The point the three slides add, which the table could not carry: compounding and stitching are
+one mechanism, the target copying the next state's value back. A measured value copied is
+stitching; the fit's peak at an untried action copied is the error. So the copy cannot be
+removed without losing the gain, and every method of Q2 and Q3 is a way of letting the measured
+values through and stopping the invented ones. That sentence is in 1.12c's note and the table's.
+
+Measured after the change: the Chrome walk over every press of all 85 slides is clean (no
+overflow, overlap, slide past the footer or console error; the IQL three-losses slide reports a
+pre-existing "shrunk" div of 5 px that is not from this change); `_wrap.mjs` 0 / 0; the four
+slides read 64, 64, 84 and 99 visible words. The numbers behind the `states` picture were
+checked in node (`_w12e_states.mjs`): logged x from −0.509 to 1.159, the naive policy's rollout
+states in −4.6 … −1.4 with true return −191.3, the best gain's rollout mostly inside the band.
+The engine's press order is unchanged: the reveal (the keypoint) opens before the widget's
+steps, as on every widget slide of the chapter. The patch scripts that made the change were
+deleted; `_w12e_shots.mjs` (the four-slide walk) and `_w12e_states.mjs` remain at the root.

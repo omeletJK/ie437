@@ -212,6 +212,38 @@
                      51) and (seed + 52)). In slate "the shape of Nakamoto et
                      al. (2023), Figs. 1 and 3; not its data". Stepped (1).
                      760 × 250.
+   mode "chain"      what time adds, row one (slide 1.12a): the selected
+                     error is copied into every earlier state. Four states
+                     of one logged episode in a row, s_0 … s_3, joined by
+                     thick green arrows labelled a_t, r_t, with a green
+                     bracket over them, "given: four rows of one logged
+                     episode"; at s_3 the three actions the max reads, thin
+                     red edges to three small nodes with the red max arc and
+                     "generated" over them, as on the backup tree; under
+                     each state its value Q(s_t, a_t). Step 1 the argmax's
+                     node gets a red "+ε", "selected by the max", as
+                     Lecture 5's optimiser selected the surrogate's error.
+                     Step 2 a red arrow from the fan to s_2's value, which
+                     gains "+γε": "copied into the target of s_2". Step 3
+                     two more arrows, s_1 gains "+γ²ε" and s_0 "+γ³ε", "and
+                     into every earlier state", and under the row in red
+                     "Lecture 5 stopped at the first arrow: one decision,
+                     the error selected once". Stepped (3).  780 × 236.
+   mode "gain"       what time adds, row three (slide 1.12c): with one
+                     decision there is nothing to join. Two panels. Left,
+                     "Lecture 5: one decision": value against design, eight
+                     green dots, the best logged design ringed in green and
+                     named; step 1 a short blue arrow from it to a blue ring
+                     a little higher nearby, "a little better, near the
+                     data", and under the panel "one decision: nothing to
+                     join". Right, "today: a sequence of decisions": the
+                     stitching diamond of offline-stitch at two thirds
+                     scale, S, A₁, A₂, M, B₁, B₂, G, the two logged routes
+                     with their leg costs and "cost 7" each; step 1 the
+                     joined route S → A₁ → M → B₂ → G thick blue, the other
+                     legs faded, "cost 4: better than either logged run",
+                     and under the panel "every step of it was logged; the
+                     backup at M joined them". Stepped (1).  780 × 262.
    opts.scale        draws any mode's figure that many times larger on the
                      slide (the viewBox scales the text with it), as
                      plan-pictures does.
@@ -866,9 +898,121 @@ IE437.widget('offline-pictures', function (host, opts) {
     word(g, W / 2, H - 8, 'the shape of Nakamoto et al. (2023), Figs. 1 and 3; not its data', { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE });
   }
 
-  var DRAW = { loop: drawLoop, explosion: drawExplosion, tokens: drawTokens, luck: drawLuck,
+  /* ============================================================ chain ============================================================ */
+  function drawChain(k) {
+    var W = 780, H = 236, s = svg(W, H);
+    var SY = 80, RS = 17, SX = [70, 232, 394, 556], FX = 690, FR = 10, FY = [SY - 46, SY, SY + 46], ARG = 0, VY = 150, EY = 178, i;
+    var big = E('marker', { id: uid + 'B', viewBox: '0 0 10 10', refX: 9, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 12, markerHeight: 12, orient: 'auto' }, s.querySelector('defs'));
+    E('path', { d: 'M0 0L10 5L0 10Z', fill: GREEN }, big);
+    function edge(gp, x1, y1, r1, x2, y2, r2, c, extra) {
+      var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
+      return arrow(gp, x1 + ux * (r1 + 2), y1 + uy * (r1 + 2), x2 - ux * (r2 + 3), y2 - uy * (r2 + 3), c, extra);
+    }
+    /* the logged episode: four states and three taken transitions, every one a row of the log */
+    var g0 = layer(s);
+    for (i = 0; i < 3; i++) {
+      edge(g0, SX[i], SY, RS, SX[i + 1], SY, RS, GREEN, { 'stroke-width': 2.6, 'marker-end': 'url(#' + uid + 'B)' });
+      mix(g0, (SX[i] + SX[i + 1]) / 2, SY - 9, ['$a_' + i, ', ', '$r_' + i], { 'text-anchor': 'middle', 'font-size': 11, fill: GREEN });
+    }
+    SX.forEach(function (x, t) {
+      E('circle', { cx: x, cy: SY, r: RS, fill: '#fff', stroke: BLUE, 'stroke-width': 1.7 }, g0);
+      tx(g0, x, SY + 4.5, 's_' + t, { 'text-anchor': 'middle', 'font-size': 12 });
+      tx(g0, x, VY, 'Q(s_' + t + ',a_' + t + ')', { 'text-anchor': 'middle', 'font-size': 11.5 });
+    });
+    var bx0 = SX[0] - RS - 3, bx1 = SX[3] + RS + 3, by = SY - RS - 14;
+    path(g0, [[bx0, by + 6], [bx0, by], [bx1, by], [bx1, by + 6]], { stroke: GREEN, 'stroke-width': 1.5 });
+    word(g0, (bx0 + bx1) / 2, by - 8, 'given: four rows of one logged episode', { 'text-anchor': 'middle', 'font-size': 12, fill: GREEN, 'font-weight': 600 });
+    /* at s_3 the max reads three actions; nobody took the one it picks */
+    FY.forEach(function (y, j) {
+      var best = j === ARG;
+      edge(g0, SX[3], SY, RS, FX, y, FR, RED, { 'stroke-width': best ? 2.2 : 1.3, opacity: best ? 1 : .6 });
+      E('circle', { cx: FX, cy: y, r: FR, fill: '#fff', stroke: GREEN, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, g0);
+    });
+    var a0 = Math.atan2(FY[0] - SY, FX - SX[3]) - 0.16, a1 = Math.atan2(FY[2] - SY, FX - SX[3]) + 0.16, AR = 34;
+    E('path', { d: 'M' + (SX[3] + AR * Math.cos(a0)).toFixed(1) + ' ' + (SY + AR * Math.sin(a0)).toFixed(1) + ' A' + AR + ' ' + AR + ' 0 0 1 ' + (SX[3] + AR * Math.cos(a1)).toFixed(1) + ' ' + (SY + AR * Math.sin(a1)).toFixed(1), fill: 'none', stroke: RED, 'stroke-width': 1.6 }, g0);
+    word(g0, SX[3] + AR + 4, SY + 4, 'max', { 'font-size': 11, fill: RED, 'font-weight': 600 });
+    word(g0, FX, FY[0] - FR - 9, 'generated', { 'text-anchor': 'middle', 'font-size': 12, fill: RED, 'font-weight': 600 });
+    /* step 1: the fit's error at the action the max picks */
+    if (k >= 1) {
+      var g1 = layer(s);
+      E('circle', { cx: FX, cy: FY[ARG], r: FR + 5, fill: 'none', stroke: RED, 'stroke-width': 1.8 }, g1);
+      tx(g1, FX + FR + 10, FY[ARG] + 4, '+ε', { 'font-size': 12.5, fill: RED });
+      word(g1, FX, FY[2] + FR + 17, 'selected by the max', { 'text-anchor': 'middle', 'font-size': 11.5, fill: RED, 'font-weight': 600 });
+    }
+    /* steps 2 and 3: the error enters the target of s_2, then of s_1 and s_0 */
+    var INC = ['+γ^{3}ε', '+γ^{2}ε', '+γε'];
+    function copy(gp, from, to, lbl) {
+      arrow(gp, from, EY - 4, to, EY - 4, RED, { 'stroke-width': 1.6 });
+      tx(gp, SX[lbl], EY + 18, INC[lbl], { 'text-anchor': 'middle', 'font-size': 12.5, fill: RED });
+    }
+    if (k >= 2) {
+      var g2 = layer(s);
+      copy(g2, FX - 30, SX[2] + 34, 2);
+      word(g2, (FX + SX[2]) / 2, EY - 10, 'copied into the target of s₂', { 'text-anchor': 'middle', 'font-size': 11.5, fill: RED, 'font-weight': 600 });
+    }
+    if (k >= 3) {
+      var g3 = layer(s);
+      copy(g3, SX[2] - 34, SX[1] + 34, 1); copy(g3, SX[1] - 34, SX[0] + 34, 0);
+      word(g3, (SX[0] + SX[2]) / 2, EY - 10, 'and into every earlier state', { 'text-anchor': 'middle', 'font-size': 11.5, fill: RED, 'font-weight': 600 });
+      word(g3, W / 2, H - 8, 'Lecture 5 stopped at the first arrow: one decision, the error selected once', { 'text-anchor': 'middle', 'font-size': 12.5, fill: RED, 'font-weight': 600 });
+    }
+  }
+
+  /* ============================================================ gain ============================================================ */
+  function drawGain(k) {
+    var W = 780, H = 262, s = svg(W, H), g = layer(s);
+    var PW = 350, PH = 176, PY = 30, LX = 24, RX = 414;
+    function title(x, str) { word(g, x + PW / 2, 18, str, { 'text-anchor': 'middle', 'font-size': 12.5, fill: INK, 'font-weight': 600 }); }
+    /* ---- left: Lecture 5, one decision ---- */
+    title(LX, 'Lecture 5: one decision');
+    E('rect', { x: LX, y: PY, width: PW, height: PH, fill: PANEL, stroke: PANEL2 }, g);
+    word(g, LX + PW / 2, PY + PH + 16, 'design', { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE });
+    word(g, LX - 10, PY + PH / 2, 'value', { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE, transform: 'rotate(-90 ' + (LX - 10) + ' ' + (PY + PH / 2) + ')' });
+    var DES = [[0.08, 0.22], [0.17, 0.40], [0.27, 0.30], [0.36, 0.54], [0.46, 0.44], [0.62, 0.68], [0.52, 0.26], [0.86, 0.34]], BEST = 5;
+    function X(u) { return LX + 18 + u * (PW - 36); }
+    function Y(v) { return PY + PH - 16 - v * (PH - 40); }
+    DES.forEach(function (d) { E('circle', { cx: X(d[0]), cy: Y(d[1]), r: 4, fill: GREEN, stroke: '#fff', 'stroke-width': .8 }, g); });
+    var bx = X(DES[BEST][0]), byy = Y(DES[BEST][1]);
+    E('circle', { cx: bx, cy: byy, r: 8, fill: 'none', stroke: GREEN, 'stroke-width': 2 }, g);
+    word(g, bx + 13, byy + 4, 'best logged design', { 'font-size': 11.5, fill: GREEN, 'font-weight': 600 });
+    if (k >= 1) {
+      var g1 = layer(s), nx = X(0.70), ny = Y(0.84);
+      arrow(g1, bx + 7, byy - 7, nx - 6, ny + 6, BLUE, { 'stroke-width': 2 });
+      E('circle', { cx: nx, cy: ny, r: 6.5, fill: 'none', stroke: BLUE, 'stroke-width': 2.2 }, g1);
+      word(g1, nx - 12, ny + 4, 'a little better, near the data', { 'text-anchor': 'end', 'font-size': 11.5, fill: BLUE, 'font-weight': 600 });
+      word(g1, LX + PW / 2, H - 8, 'one decision: nothing to join', { 'text-anchor': 'middle', 'font-size': 12.5, fill: INK, 'font-weight': 600 });
+    }
+    /* ---- right: today, the stitching diamond of offline-stitch ---- */
+    title(RX, 'today: a sequence of decisions');
+    var SC = 0.66, OX = RX + 12 - 56 * SC, OY = PY + 10 - 50 * SC + 22;
+    var NODE = [['S', 56, 138], ['A₁', 176, 50], ['A₂', 176, 226], ['M', 296, 138], ['B₁', 416, 50], ['B₂', 416, 226], ['G', 520, 138]].map(function (n) { return { n: n[0], x: OX + n[1] * SC, y: OY + n[2] * SC }; });
+    var EDGE = [[0, 1, 1, 1], [0, 2, 4, 2], [1, 3, 1, 1], [2, 3, 1, 2], [3, 4, 4, 1], [3, 5, 1, 2], [4, 6, 1, 1], [5, 6, 1, 2]];   /* from, to, cost, which log drove it */
+    var JOIN = { '0-1': 1, '1-3': 1, '3-5': 1, '5-6': 1 }, NR = 14;
+    EDGE.forEach(function (e) {
+      var A = NODE[e[0]], B = NODE[e[1]], on = !!JOIN[e[0] + '-' + e[1]], c = k >= 1 ? (on ? BLUE : SLATE) : (e[3] === 1 ? SLATE : AMBER);
+      var dx = B.x - A.x, dy = B.y - A.y, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
+      var x1 = A.x + ux * (NR + 2), y1 = A.y + uy * (NR + 2), x2 = B.x - ux * (NR + 3), y2 = B.y - uy * (NR + 3);
+      var op = k >= 1 && !on ? .3 : 1;
+      arrow(g, x1, y1, x2, y2, c, { 'stroke-width': k >= 1 && on ? 3.2 : 2.2, opacity: op });
+      word(g, (x1 + x2) / 2, (y1 + y2) / 2 + ((y1 + y2) / 2 < NODE[3].y ? -9 : 17), '−' + e[2], { 'text-anchor': 'middle', 'font-size': 11, fill: c, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', opacity: op });
+    });
+    NODE.forEach(function (v, i) {
+      E('circle', { cx: v.x, cy: v.y, r: NR, fill: i === 3 ? PANEL2 : '#fff', stroke: i === 3 ? INK : SLATE, 'stroke-width': i === 3 ? 2 : 1.2 }, g);
+      word(g, v.x, v.y + 4.5, v.n, { 'text-anchor': 'middle', 'font-size': 12.5, fill: INK, 'font-weight': 700 });
+    });
+    if (k === 0) {
+      word(g, NODE[1].x, NODE[1].y - NR - 10, 'log 1, cost 7', { 'text-anchor': 'middle', 'font-size': 11, fill: SLATE, 'font-weight': 600 });
+      word(g, NODE[2].x, NODE[2].y + NR + 17, 'log 2, cost 7', { 'text-anchor': 'middle', 'font-size': 11, fill: AMBER, 'font-weight': 600 });
+    } else {
+      var g2 = layer(s);
+      word(g2, NODE[3].x, NODE[2].y + NR + 17, 'cost 4: better than either logged run', { 'text-anchor': 'middle', 'font-size': 11.5, fill: BLUE, 'font-weight': 600 });
+      word(g2, RX + PW / 2, H - 8, 'every step of it was logged; the backup at M joined them', { 'text-anchor': 'middle', 'font-size': 12.5, fill: BLUE, 'font-weight': 600 });
+    }
+  }
+
+  var DRAW = { loop: drawLoop, explosion: drawExplosion, tokens: drawTokens, luck: drawLuck, chain: drawChain, gain: drawGain,
     arms: drawArms, expectile: drawExpectile, mopo: drawMopo, bottlenecks: drawBottlenecks, horizon: drawHorizon, reweight: drawReweight, support: drawSupport, dip: drawDip };
-  var STEPS = { loop: 2, explosion: 1, tokens: 2, luck: 2, arms: 2, expectile: 0, mopo: 2, bottlenecks: 2, horizon: 1, reweight: 2, support: 2, dip: 1 };
+  var STEPS = { loop: 2, explosion: 1, tokens: 2, luck: 2, chain: 3, gain: 1, arms: 2, expectile: 0, mopo: 2, bottlenecks: 2, horizon: 1, reweight: 2, support: 2, dip: 1 };
   var draw = DRAW[MODE] || drawLoop, n = STEPS[MODE] == null ? 1 : STEPS[MODE];
   if (MODE === 'luck' && !ASK) n = 0;
   function render(i) { mount.innerHTML = ''; draw(Math.max(0, Math.min(n, i | 0))); }
