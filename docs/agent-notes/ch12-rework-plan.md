@@ -927,3 +927,21 @@ past the footer, no overlap, no console error, `_wrap.mjs` 0 / 0; the same pre-f
 fill overflow of a few pixels as every derivation slide with a pinned keypoint. One title and
 two glosses were shortened after the first build (the title wrapped and stranded a word; the
 glosses ran past the panel's right edge).
+
+## Revision — TD3+BC's objective built from TD3 and cloning (2026-12-02)
+
+The professor asked for the intuition and the derivation behind TD3+BC's actor objective. A
+derivation slide now stands before the paper card, "TD3's term plus cloning's term — the actor
+stops where the slope meets the pull", one line per press: TD3's actor objective (Lecture 10,
+climb the critic's slope at the actor's action); cloning of a deterministic actor as Lecture 2's
+maximum likelihood with a fixed variance, which is least squares to the logged action; the budget
+problem of Q2 with the squared distance in place of the KL; the Lagrangian, divided by μ and by
+the critic's mean size, so that ω = 1/μ is a unit-free exchange rate; and at one state the
+derivative, the weighted slope against the pull 2(u − a), zero where the actor stops. Keypoint:
+ω → 0 copies the operator, ω → ∞ is TD3 and Q1's failure, and between them the actor leaves the
+logged action by the step the critic's slope pays for. The card follows and now reads as the
+conclusion; the slope-against-pull picture draws the last line.
+
+Q2 is 21 slides, the deck 83 (88 with dividers). Walked over every press: nothing past the
+footer, no overlap, no console error, `_wrap.mjs` 0 / 0. The first build's title wrapped to two
+lines and its glosses ran past the panel; both were shortened.

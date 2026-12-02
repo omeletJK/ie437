@@ -669,7 +669,7 @@ AWR Eq. 10. Press 1 is the importance-sampling identity of Lecture 6's CbAS slid
   [advantage] $A_i\leftarrow Q_w(s_i,a_i)-V_\psi(s_i)$ // better or worse than average
   ! [learn] $\theta\leftarrow\theta+\alpha_\theta\nabla_\theta\frac1N\sum_i\red{e^{A_i/\lambda}}\log\pi_\theta(a_i\mid s_i)$ // weighted cloning
 ---
-$y_i$ and $A_i$ are numbers, with no gradient through them; for a Gaussian $\pi_\theta$ with mean $\mu_\theta(s)$ the lit line lowers $\frac1N\sum_ie^{A_i/\lambda}\big(\mu_\theta(s_i)-a_i\big)^2$; AWAC draws $a_i'$ from $\pi_\theta$
+$y_i$ and $A_i$ are numbers, with no gradient through them; for a Gaussian $\pi_\theta$ with mean $\mu_\theta(s)$, $\log\pi_\theta(a_i\mid s_i)=-\big(\mu_\theta(s_i)-a_i\big)^2/2\sigma^2+\text{const}$; AWAC draws $a_i'$ from $\pi_\theta$
 :::
 
 ::: note
@@ -728,6 +728,34 @@ The max can no longer reach the rise off the log, and it can still choose the be
 
 ::: note
 BCQ Eqs. 11–13: G is a conditional variational autoencoder of the log's actions, Lecture 6's generator; n = 10 samples; a small perturbation network moves each sample by at most Φ to allow improvement beyond the samples; the target is a weighted mix of the minimum and the maximum of two critics. This is the same max restricted to the log's actions that makes the heater's demo converge. Two descendants in one line each. BEAR (Kumar et al., 2019) asks only that the policy stay inside the support of the log, with a kernel distance (MMD) computed from a few samples. BRAC (Wu, Tucker and Nachum, 2019) writes the family as a penalty in the actor or in the value and reports a negative result worth remembering: the choice of distance, adaptive multipliers and large ensembles matter little, and tuning matters most. The names BRAC-p and BRAC-v in later tables are D4RL's.
+:::
+
+### TD3's term plus cloning's term — the actor stops where the slope meets the pull
+{math: compact}
+
+::: lede
+Lecture 10's actor climbs the critic; offline the climb ends where the critic is wrong.
+Add the pull of behaviour cloning, and price the budget as before, one line per press.
+:::
+
+$$\begin{aligned}
+&\mathrlap{\scriptstyle \pi_\theta\ \text{a deterministic actor, one action per state};\quad (s,a)\ \text{a row of the log};\quad \overline{\lvert Q\rvert}\ \text{the mean size of the critic's values on the batch}}\\[4pt]
+\text{TD3:}\quad&\max_\theta\ \E_{s\sim\mathcal D}\big[\,Q\big(s,\pi_\theta(s)\big)\big] &&\red{\scriptstyle\text{Lecture 10: climb the critic's slope at the actor's action}}\\[2pt]
+\step{1}{\text{cloning:}}\quad&\step{1}{\max_\theta\ \E_{(s,a)\sim\mathcal D}\big[\log\mathcal N\big(a;\,\pi_\theta(s),\sigma^2\big)\big]\;=\;\min_\theta\ \E_{(s,a)\sim\mathcal D}\big[\big(\pi_\theta(s)-a\big)^2\big]} &&\step{1}{\red{\scriptstyle\text{Lecture 2: maximum likelihood with a fixed variance}}}\\[2pt]
+\step{2}{\text{both:}}\quad&\step{2}{\max_\theta\ \E\big[Q\big(s,\pi_\theta(s)\big)\big]\quad\text{subject to}\quad \E\big[\big(\pi_\theta(s)-a\big)^2\big]\le\epsilon} &&\step{2}{\red{\scriptstyle\text{the budget problem, for a deterministic actor}}}\\[2pt]
+\step{3}{\text{priced:}}\quad&\step{3}{\max_\theta\ \E\Big[Q\big(s,\pi_\theta(s)\big)-\mu\big(\pi_\theta(s)-a\big)^2\Big]\;\;\propto\;\;\max_\theta\ \E\Big[\tfrac{\omega}{\overline{\lvert Q\rvert}}\,Q\big(s,\pi_\theta(s)\big)-\big(\pi_\theta(s)-a\big)^2\Big]} &&\step{3}{\red{\scriptstyle \omega=1/\mu, \text{ and } Q \text{ scaled by its size: no units}}}\\[2pt]
+\step{4}{\text{at one } s\text{:}}\quad&\step{4}{\frac{d}{du}\Big[\tfrac{\omega}{\overline{\lvert Q\rvert}}\,Q(s,u)-(u-a)^2\Big]=\tfrac{\omega}{\overline{\lvert Q\rvert}}\,\frac{\partial Q}{\partial u}-2\,(u-a)=0} &&\step{4}{\red{\scriptstyle u=\pi_\theta(s) \text{: weighted slope equals pull back}}}
+\end{aligned}$$
+
+::: reveal
+::: keypoint
+At $\omega\to0$ the actor copies the operator, and at $\omega\to\infty$ it is TD3, Q1's failure.
+==Between them it leaves the logged action by exactly the step the critic's slope pays for.==
+:::
+:::
+
+::: note
+The slide builds the next slide's objective from two things the students have: Lecture 10's deterministic policy gradient (the chain rule ∇_θ Q(s, π_θ(s)) = ∇_a Q · ∇_θ π_θ, which is why the actor "climbs the critic") and Lecture 2's maximum likelihood. Press 1: for a Gaussian with a fixed variance the log-likelihood is −(π_θ(s) − a)²/2σ² plus a constant, so cloning a deterministic actor is least squares to the logged action; this is the cloning of Q1 written for an actor. Press 2 is slide 28's problem with the KL replaced by the squared distance, the natural distance for a deterministic policy. Press 3 is the Lagrangian as on the budget-problem slide; dividing the whole objective by μ changes nothing about the maximiser, and 1/μ is the paper's α, written ω here. The paper then divides Q by its mean absolute size on the batch, treated as a constant (no gradient), so that the first term is of order ω whatever the reward scale: that is how one setting, 2.5, serves every locomotion task. Press 4 is the one-dimensional picture that the slide after next draws: the critic's slope in the action, weighted by ω, against the pull 2(u − a); the actor settles where they balance. Say the two limits before the keypoint: with ω = 0 the first term is gone and u = a; with ω → ∞ the pull is gone and the actor runs up the critic's rise off the log, which is Q1's slice. What the pull is attached to is the row's own action a, not a model of the operator: on a log of two shifts that pulls towards their average, which is the problem of the slide "Two operators, and their average is an action nobody took".
 :::
 
 ### TD3+BC — one term added to Lecture 10's TD3
