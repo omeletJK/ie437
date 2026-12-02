@@ -597,31 +597,58 @@ A large $\lambda$ returns the operator, and a small $\lambda$ keeps only the bes
 Lecture 6, "A KL-regularised view of candidate distributions": the maximiser of E_q[f̂] − (1/β) KL(q‖p) is q* = p e^{βf̂}/Z, by writing the objective as (log Z − KL(q‖q*))/β. Put p = π_β, f̂ = A, β = 1/λ; λ is the multiplier of the budget ε, called the temperature. AWR Eq. 8 and AWAC's closed form are this line; the professor's 2023 deck derives it by the Lagrangian on p. 37. The four night-shift actions sit near −0.15 and the four day-shift actions near −0.40. Lecture 6 also warned what the tilt does not do: the KL is an average, not a leash, and it cannot put mass where p has none. For a policy that is a comfort and a limit: the tilted policy never proposes an action the operator did not take, which is the slide after next. The keypoint's second line is the bridge to the next slide: π* is written with the operator's density and its normaliser, and the log holds neither, only 240 rows the operator drew. The next slide removes both.
 :::
 
-### A formula is not a program — fit a network to the tilted policy from the log alone
+### A formula is not a program — fitting a network needs only draws from $\pi^\star$
 {math: compact}
 
 ::: lede
-$\pi^\star$ needs three things we do not have: its density, the operator's density, and $Z(s)$.
-Fit a network $\pi_\theta$ to it, and each press removes one of the three.
+$\pi^\star$ is written with the operator's density and $Z(s)$, and the log holds neither.
+Fit a network $\pi_\theta$ to it, one line per press, and watch what the fit needs.
 :::
 
 $$\begin{aligned}
-&\mathrlap{\scriptstyle \pi_\theta\ \text{the policy network, parameters } \theta;\quad Z(s)\ \text{the normaliser of } \pi^\star \text{, which depends on the state only}}\\[6pt]
-\theta^\star&=\argmin_\theta\ \E_{s\sim\mathcal D}\Big[D_{\mathrm{KL}}\big(\pi^\star(\cdot\mid s)\,\|\,\pi_\theta(\cdot\mid s)\big)\Big] &&\red{\scriptstyle\text{the projection: the network closest to the tilted policy}}\\
-\step{1}{}&\step{1}{=\argmax_\theta\ \E_{s\sim\mathcal D}\,\E_{a\sim\pi^\star(\cdot\mid s)}\big[\log\pi_\theta(a\mid s)\big]} &&\step{1}{\red{\scriptstyle\text{the rest of the KL does not contain } \theta}}\\
-\step{2}{}&\step{2}{=\argmax_\theta\ \E_{s\sim\mathcal D}\,\E_{a\sim\pi_\beta(\cdot\mid s)}\Big[\tfrac{e^{A(s,a)/\lambda}}{Z(s)}\,\log\pi_\theta(a\mid s)\Big]} &&\step{2}{\red{\scriptstyle \pi^\star \text{ is } \pi_\beta \text{ times a weight: draw from the operator, carry the weight}}}\\
-\step{3}{}&\step{3}{\approx\argmax_\theta\ \E_{(s,a)\sim\mathcal D}\Big[e^{A(s,a)/\lambda}\,\log\pi_\theta(a\mid s)\Big]} &&\step{3}{\red{\scriptstyle\text{the log's rows are the operator's draws; } Z(s) \text{ is dropped}}}
+&\mathrlap{\scriptstyle \pi_\theta\ \text{the policy network, parameters } \theta;\quad \text{every expectation over } a \text{ is at one state } s}\\[4pt]
+\pi^\star(a\mid s)&=\frac{\pi_\beta(a\mid s)\,e^{A(s,a)/\lambda}}{Z(s)} &&\red{\scriptstyle\text{the answer of the last two slides, with } Z(s) \text{ its normaliser}}\\[2pt]
+\theta^\star&=\argmin_\theta\ \E_{s\sim\mathcal D}\Big[D_{\mathrm{KL}}\big(\pi^\star(\cdot\mid s)\,\|\,\pi_\theta(\cdot\mid s)\big)\Big] &&\red{\scriptstyle\text{the projection: the network closest to } \pi^\star}\\
+\step{1}{}&\step{1}{=\argmin_\theta\ \E_{s\sim\mathcal D}\,\E_{a\sim\pi^\star(\cdot\mid s)}\big[\log\pi^\star(a\mid s)-\log\pi_\theta(a\mid s)\big]} &&\step{1}{\red{\scriptstyle\text{the KL written out, as an average under } \pi^\star}}\\
+\step{2}{}&\step{2}{=\argmax_\theta\ \E_{s\sim\mathcal D}\,\E_{a\sim\pi^\star(\cdot\mid s)}\big[\log\pi_\theta(a\mid s)\big]} &&\step{2}{\red{\scriptstyle \log\pi^\star \text{ has no } \theta \text{ in it: drop it, and the min becomes a max}}}
+\end{aligned}$$
+
+::: reveal
+::: keypoint
+Maximum likelihood, Lecture 2's: the fit needs draws from $\pi^\star$ and never its density.
+==But we cannot draw from $\pi^\star$ either, only from the log; the next slide turns one into the other.==
+:::
+:::
+
+::: note
+AWR Eq. 9. The projection uses the KL in the other direction from the budget's, KL(π*‖π_θ): the budget charged the new policy wherever it went and the operator did not; the projection averages over π*, and that direction is what makes press 2 maximum likelihood (Lecture 2), where only samples of the target distribution enter. Say what has been gained and what has not: π*'s density, which needs π_β and Z, has dropped out; but the average is still under π*, and nobody can sample π* without knowing it. The log is 240 draws from π_β. The next slide is the identity that converts one into the other.
+:::
+
+### Draws from the log stand in for draws from $\pi^\star$ — the importance weight
+{math: compact}
+
+::: lede
+An average under $\pi^\star$ is an average under $\pi_\beta$ with a weight on each draw, and the weight has no $\pi_\beta$ in it.
+:::
+
+$$\begin{aligned}
+&\mathrlap{\scriptstyle f\ \text{any function of the action};\quad w(s,a)\ \text{the importance weight, the ratio of the two densities};\quad \text{every expectation over } a \text{ is at one state } s}\\[4pt]
+\pi^\star(a\mid s)&=\frac{\pi_\beta(a\mid s)\,e^{A(s,a)/\lambda}}{Z(s)} &&\red{\scriptstyle\text{the tilted policy, as before}}\\[2pt]
+\step{1}{\E_{a\sim\pi^\star}\big[f(a)\big]}&\step{1}{=\int \pi^\star(a\mid s)\,f(a)\,da=\int \pi_\beta(a\mid s)\,\frac{\pi^\star(a\mid s)}{\pi_\beta(a\mid s)}\,f(a)\,da=\E_{a\sim\pi_\beta}\big[w(s,a)\,f(a)\big]} &&\step{1}{\red{\scriptstyle\text{multiply and divide by } \pi_\beta \text{: Lecture 6's importance sampling}}}\\[2pt]
+\step{2}{w(s,a)}&\step{2}{=\frac{\pi^\star(a\mid s)}{\pi_\beta(a\mid s)}=\frac{e^{A(s,a)/\lambda}}{Z(s)}} &&\step{2}{\red{\scriptstyle\text{the weight: } \pi_\beta \text{ cancels, and only } A \text{ and } Z \text{ remain}}}\\[2pt]
+\step{3}{\theta^\star}&\step{3}{=\argmax_\theta\ \E_{s\sim\mathcal D}\,\E_{a\sim\pi_\beta(\cdot\mid s)}\Big[\tfrac{e^{A(s,a)/\lambda}}{Z(s)}\,\log\pi_\theta(a\mid s)\Big]} &&\step{3}{\red{\scriptstyle\text{the last slide's line, with } f=\log\pi_\theta}}\\
+\step{4}{}&\step{4}{\approx\argmax_\theta\ \E_{(s,a)\sim\mathcal D}\Big[e^{A(s,a)/\lambda}\,\log\pi_\theta(a\mid s)\Big]} &&\step{4}{\red{\scriptstyle\text{the log's rows are the operator's draws; } Z(s) \text{ dropped}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
 Behaviour cloning, with each logged action weighted by how much better than average it was.
-==The operator is never modelled: the log's own rows are its samples.==
+==The operator is never modelled: the log's own rows are its samples, and the weight needs no $\pi_\beta$.==
 :::
 :::
 
 ::: note
-AWR Eqs. 9–10. The projection uses the KL in the other direction from the budget's, KL(π*‖π_θ): this is maximum likelihood, Lecture 2's, and it is why only samples of π* are needed. Press 2 is the importance-sampling identity of Lecture 6's CbAS slides: an average under π* is an average under π_β of the ratio π*/π_β, and that ratio is e^{A/λ}/Z with no π_β left in it. Press 3 has one approximation: Z(s) depends on the state, so dropping it reweights states; AWAC's authors tried estimating it and found that it made results worse (their Table I), and every implementation omits it. With λ → ∞ every weight is 1 and the line is the cloning objective of Q1. It is also Lecture 10's "weighted maximum likelihood" reading of the policy gradient, with a weight that can never be negative. Temperatures in the papers: AWR writes β = 0.05, AWAC λ = 0.3 or 1; IQL writes the weight as e^{β(Q−V)} with β = 3 or 10 an inverse temperature.
+AWR Eq. 10. Press 1 is the importance-sampling identity of Lecture 6's CbAS slides, for any f: multiply and divide the integrand by π_β, and the integral under π* becomes an average under π_β of the ratio of densities times f. Press 2 is the whole reason the method runs on a log: the ratio w = π*/π_β would need both densities, but π* is π_β times e^{A/λ}/Z, so the operator's density cancels and the weight is the advantage alone, scaled by λ and by Z. Press 3 applies the identity to the last slide's line with f = log π_θ. Press 4 has two moves: the outer average over states and the inner average over the operator's actions are one average over the rows of D, because each row (s, a) is a draw of π_β at its state; and Z(s) is dropped, which is an approximation (it depends on the state, so dropping it reweights states). AWAC's authors tried estimating Z and found that it made results worse (their Table I), and every implementation omits it. With λ → ∞ every weight is 1 and the line is the cloning objective of Q1. It is also Lecture 10's "weighted maximum likelihood" reading of the policy gradient, with a weight that can never be negative. Temperatures in the papers: AWR writes β = 0.05, AWAC λ = 0.3 or 1; IQL writes the weight as e^{β(Q−V)} with β = 3 or 10 an inverse temperature.
 :::
 
 ### Algorithm — advantage-weighted cloning
@@ -633,18 +660,20 @@ AWR Eqs. 9–10. The projection uses the KL in the other direction from the budg
 - Why it matters | No model of the operator is fitted; the same loop keeps working when new data may be added.
 :::
 
-::: algorithm Advantage-weighted cloning | input the log $\mathcal D$, a temperature $\lambda$; output a policy $\pi_\theta$
+::: algorithm Advantage-weighted cloning | input the log $\mathcal D$, a temperature $\lambda$, step sizes $\alpha_w,\alpha_\psi,\alpha_\theta$; output a policy $\pi_\theta$
+[initialise] the critic $Q_w$, the baseline $V_\psi$, the policy $\pi_\theta$
 [repeat]
-  [sample] a batch of $(s,a,r,s',a')$ from $\mathcal D$ // $a'$: the action the log took next
-  [learn] the critic: fit $Q_w(s,a)$ to $r+\gamma\,Q_w(s',a')$ // the value of the logged behaviour
-  [compute] $A(s,a)=Q_w(s,a)-V(s)$, $V(s)$ the average of $Q_w$ over the logged actions at $s$ // better or worse than average
-! [then] the policy: raise $\red{e^{A(s,a)/\lambda}}\log\pi_\theta(a\mid s)$ on the logged $(s,a)$ // weighted cloning
+  [sample] $N$ rows $(s_i,a_i,r_i,s_i',a_i')$ from $\mathcal D$ // $a_i'$: the action the log took next
+  [critic] $y_i\leftarrow r_i+\gamma\,Q_w(s_i',a_i')$; $\;w\leftarrow w-\alpha_w\nabla_w\frac1N\sum_i\big(Q_w(s_i,a_i)-y_i\big)^2$ // the value of the logged behaviour
+  [baseline] $\psi\leftarrow\psi-\alpha_\psi\nabla_\psi\frac1N\sum_i\big(V_\psi(s_i)-Q_w(s_i,a_i)\big)^2$ // its average over the logged actions
+  [advantage] $A_i\leftarrow Q_w(s_i,a_i)-V_\psi(s_i)$ // better or worse than average
+  ! [learn] $\theta\leftarrow\theta+\alpha_\theta\nabla_\theta\frac1N\sum_i\red{e^{A_i/\lambda}}\log\pi_\theta(a_i\mid s_i)$ // weighted cloning
 ---
-AWAC draws $a'$ from the policy being learned and repeats, so that the critic follows the policy as it improves; AWR used summed returns
+$y_i$ and $A_i$ are numbers, with no gradient through them; for a Gaussian $\pi_\theta$ with mean $\mu_\theta(s)$ the lit line lowers $\frac1N\sum_ie^{A_i/\lambda}\big(\mu_\theta(s_i)-a_i\big)^2$; AWAC draws $a_i'$ from $\pi_\theta$
 :::
 
 ::: note
-The box is the method as the heater's demo runs it: one evaluation of the logged behaviour, then one weighted fit. AWAC's own loop (Algorithm 1 and Eq. 13) samples a' from the current policy, which stays near the log because of how the policy is trained, takes the advantage against that policy's average, and alternates; IQL (Q3) removes even that sampling. AWAC was written for a different goal, offline pre-training followed by online fine-tuning: methods that fit a model of the operator (BCQ, BEAR, BRAC) improved very slowly once online, because the operator model had to be refitted to a growing mixture of data and the constraint became too tight; a method with no operator model does not have that problem. Q4 returns to fine-tuning. Critic-regularised regression (Wang et al., NeurIPS 2020) is the same family with a 0/1 weight: clone the actions whose advantage is positive. AWR and AWAC are arXiv-only on their records; AWAC's numbers are from dexterous manipulation with 25 human demonstrations and 500 cloned trajectories per task.
+The box is written so that it can be programmed line by line (the professor's request, 2026-12-02): every line is an assignment, with Lecture 10's step sizes and batch average. Three parameter vectors, three gradient steps per batch. The critic's step is Lecture 8's SARSA target on logged rows, so Q_w is the value of the logged behaviour. The baseline is a regression of V_ψ(s) onto Q_w(s, a) at the logged pairs: in a continuous state space no state appears twice, so "the average of Q over the logged actions at s" can only be computed as a fit, and the least-squares fit is that conditional average. The advantage is then a number per row. The lit line is the last line of the importance-weight slide with the batch in place of the expectation. For a Gaussian policy with fixed variance, log π_θ(a|s) = −(a − μ_θ(s))²/2σ² + const, so the step is weighted least squares on the logged actions; that is the form to program. The three steps can share one loop because the critic's uses neither V_ψ nor θ, and the baseline's does not use θ. The heater's demo runs the same three fits one after another to convergence (the critic, then V = v_0 + v_1 x², then the weighted least squares for the gain in closed form), which is the fixed point of this loop. In code the exponent is capped so that one row cannot carry an unbounded weight (IQL's implementation caps the weight at 100). AWAC's own loop (Algorithm 1 and Eq. 13) samples a' from the current policy, which stays near the log because of how the policy is trained, takes the advantage against that policy's average, and alternates; IQL (Q3) removes even that sampling. AWAC was written for a different goal, offline pre-training followed by online fine-tuning: methods that fit a model of the operator (BCQ, BEAR, BRAC) improved very slowly once online, because the operator model had to be refitted to a growing mixture of data and the constraint became too tight; a method with no operator model does not have that problem. Q4 returns to fine-tuning. Critic-regularised regression (Wang et al., NeurIPS 2020) is the same family with a 0/1 weight: clone the actions whose advantage is positive. AWR and AWAC are arXiv-only on their records; AWAC's numbers are from dexterous manipulation with 25 human demonstrations and 500 cloned trajectories per task.
 :::
 
 ### On the heater's log — the temperature is the dial
@@ -743,11 +772,12 @@ At ω = 0.1 the learned gain is 0.571, so the action at x = 1 is −0.57; the tr
 :::
 
 ### Algorithm — TD3+BC, the lines that differ from TD3
-::: algorithm TD3+BC, the lines that differ from TD3 | input the log $\mathcal D$, the weight $\omega$; output an actor $\pi_\theta$
+::: algorithm TD3+BC, the lines that differ from TD3 | input the log $\mathcal D$, the weight $\omega$, TD3's step size $\alpha_\theta$ and delay $d$; output an actor $\pi_\theta$
 [repeat]
-  ! [sample] a batch of $(s,a,r,s')$ from $\red{\text{the log } \mathcal D}$ // TD3 acted and stored; nothing acts here
-  [learn] the two critics on TD3's target // unchanged: the smaller of two critics, noise on the target action
-  ! [learn] the actor, at TD3's slower rate: raise $\tfrac{\omega}{\overline{\lvert Q\rvert}}\,Q_{w_1}\big(s,\pi_\theta(s)\big)-\red{\big(\pi_\theta(s)-a\big)^2}$ // the cloning term
+  ! [sample] $N$ rows $(s_i,a_i,r_i,s_i')$ from $\red{\text{the log } \mathcal D}$ // TD3 acted and stored; nothing acts here
+  [critics] TD3's two lines, on these rows: the smaller of two critics, noise on the target action // unchanged
+  [scale] $\overline{\lvert Q\rvert}\leftarrow\frac1N\sum_i\lvert Q_{w_1}(s_i,a_i)\rvert$ // a number: no gradient through it
+  ! [learn] $\theta\leftarrow\theta+\alpha_\theta\nabla_\theta\frac1N\sum_i\Big[\tfrac{\omega}{\overline{\lvert Q\rvert}}\,Q_{w_1}\big(s_i,\pi_\theta(s_i)\big)-\red{\big(\pi_\theta(s_i)-a_i\big)^2}\Big]$ // the cloning term; once per $d$ critic updates
 ---
 the paper uses $\omega=2.5$ on its benchmark and normalises the states; the heater's thin log needs far less
 :::
@@ -981,12 +1011,14 @@ Lecture 5, "The same disease, one rung up the course". The COMs paper says it in
 :::
 
 ### Algorithm — CQL, an actor-critic on the log with one term added
-::: algorithm CQL | input the log $\mathcal D$, the weight $\alpha$; output a critic $Q_w$ and a policy $\pi_\theta$
+::: algorithm CQL | input the log $\mathcal D$, the weight $\alpha$, step sizes $\alpha_w,\alpha_\theta$; output a critic $Q_w$ and a policy $\pi_\theta$
+[initialise] the critic $Q_w$, the policy $\pi_\theta$
 [repeat]
-  [sample] a batch of $(s,a,r,s')$ from $\mathcal D$
-  [compute] $y=r+\gamma\,Q_w(s',a')$ with $a'\sim\pi_\theta(\cdot\mid s')$ // the usual target
-  ! [learn] the critic: lower $\tfrac12\big(Q_w(s,a)-y\big)^2+\red{\alpha\big(Q_w(s,\tilde a)-Q_w(s,a)\big)}$, $\tilde a\sim\pi_\theta(\cdot\mid s)$ // the penalty
-  [learn] the policy: raise $Q_w(s,\tilde a)$, $\tilde a\sim\pi_\theta(\cdot\mid s)$ // Lecture 10's actor, with no constraint
+  [sample] $N$ rows $(s_i,a_i,r_i,s_i')$ from $\mathcal D$
+  [draw] $\tilde a_i\sim\pi_\theta(\cdot\mid s_i)$ and $a_i'\sim\pi_\theta(\cdot\mid s_i')$ // the policy's own actions, at $s_i$ and at $s_i'$
+  [target] $y_i\leftarrow r_i+\gamma\,Q_w(s_i',a_i')$ // the usual target, a number
+  ! [critic] $w\leftarrow w-\alpha_w\nabla_w\frac1N\sum_i\Big[\tfrac12\big(Q_w(s_i,a_i)-y_i\big)^2+\red{\alpha\big(Q_w(s_i,\tilde a_i)-Q_w(s_i,a_i)\big)}\Big]$ // the penalty
+  [learn] $\theta\leftarrow\theta+\alpha_\theta\nabla_\theta\frac1N\sum_iQ_w(s_i,\tilde a_i)$ // Lecture 10's actor: the gradient passes through $\tilde a_i$
 ---
 in practice the push-down uses a soft maximum over several sampled actions, and $\alpha$ is tuned per task
 :::
@@ -1181,14 +1213,16 @@ IQL Eqs. 5–7, with L_2^τ(u) = |τ − 1(u < 0)|u². Theorem 3: as τ → 1, V
 :::
 
 ### Algorithm — IQL
-::: algorithm IQL | input the log $\mathcal D$, an expectile $\tau$, a temperature $\lambda$; output a policy $\pi_\theta$
+::: algorithm IQL | input the log $\mathcal D$, an expectile $\tau$, a temperature $\lambda$, step sizes $\alpha_w,\alpha_\psi,\alpha_\theta$; output a policy $\pi_\theta$
+[initialise] the critic $Q_w$, the value $V_\psi$, the policy $\pi_\theta$
 [repeat]
-  [sample] a batch of $(s,a,r,s')$ from $\mathcal D$
-  ! [learn] the value: lower $L_2^{\tau}\big(Q_w(s,a)-V_\psi(s)\big)$ // an expectile over logged actions
-  ! [learn] the critic: fit $Q_w(s,a)$ to $r+\gamma\,\red{V_\psi(s')}$ // no action at $s'$
-[then] the policy: raise $e^{(Q_w(s,a)-V_\psi(s))/\lambda}\log\pi_\theta(a\mid s)$ on the logged $(s,a)$ // Q2's weighted cloning
+  [sample] $N$ rows $(s_i,a_i,r_i,s_i')$ from $\mathcal D$
+  ! [value] $\psi\leftarrow\psi-\alpha_\psi\nabla_\psi\frac1N\sum_i\red{L_2^{\tau}}\big(Q_w(s_i,a_i)-V_\psi(s_i)\big)$ // an expectile over logged actions
+  ! [critic] $y_i\leftarrow r_i+\gamma\,\red{V_\psi(s_i')}$; $\;w\leftarrow w-\alpha_w\nabla_w\frac1N\sum_i\big(Q_w(s_i,a_i)-y_i\big)^2$ // no action at $s_i'$
+  [advantage] $A_i\leftarrow Q_w(s_i,a_i)-V_\psi(s_i)$ // against the expectile, not the average
+  [learn] $\theta\leftarrow\theta+\alpha_\theta\nabla_\theta\frac1N\sum_ie^{A_i/\lambda}\log\pi_\theta(a_i\mid s_i)$ // Q2's weighted cloning
 ---
-the value and the critic never use the policy, so the policy can be taken out at the end
+$L_2^{\tau}(u)=\lvert\tau-\mathbb 1(u<0)\rvert\,u^2$; the value and the critic never use the policy, so its two lines can also run after the loop
 :::
 
 ::: reveal

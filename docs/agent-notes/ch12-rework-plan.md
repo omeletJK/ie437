@@ -906,3 +906,24 @@ opens; the committed version measures the same, so it is the pinned keypoint's r
 not this change. Lesson for the patch scripts: a replacement string passed to JavaScript's
 `String.replace` turns `$$` into `$`, which silently un-delimits a maths block; use a function
 replacement or check the build's slide for a raw `\begin{aligned}`.
+
+## Revision — weighted cloning derived with the importance weight written out (2026-12-02)
+
+The professor found the four-line derivation of weighted cloning hard to follow: the step from an
+average under π* to an average under π_β was one line, and π* itself was not on the slide. The
+slide is now two, each opening with π* = π_β e^{A/λ}/Z written at the top.
+
+- 2.7a "A formula is not a program — fitting a network needs only draws from π*": the
+  projection, the KL written out as an average under π*, and the min turned into a max once
+  log π* is dropped. Keypoint: maximum likelihood needs draws from π* and never its density,
+  but π* cannot be drawn from either, only the log.
+- 2.7b "Draws from the log stand in for draws from π* — the importance weight": for any f,
+  E_{π*}[f] = ∫ π_β (π*/π_β) f = E_{π_β}[w f]; then w = π*/π_β = e^{A/λ}/Z with π_β cancelled;
+  then the last slide's line with f = log π_θ; then the rows of D as the operator's draws and Z
+  dropped.
+
+Q2 is 20 slides, the deck 82 (87 with dividers). Both slides walked over every press: nothing
+past the footer, no overlap, no console error, `_wrap.mjs` 0 / 0; the same pre-final-press
+fill overflow of a few pixels as every derivation slide with a pinned keypoint. One title and
+two glosses were shortened after the first build (the title wrapped and stranded a word; the
+glosses ran past the panel's right edge).
