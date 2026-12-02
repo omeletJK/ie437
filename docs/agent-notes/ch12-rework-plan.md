@@ -878,3 +878,31 @@ states in −4.6 … −1.4 with true return −191.3, the best gain's rollout m
 The engine's press order is unchanged: the reveal (the keypoint) opens before the widget's
 steps, as on every widget slide of the chapter. The patch scripts that made the change were
 deleted; `_w12e_shots.mjs` (the four-slide walk) and `_w12e_states.mjs` remain at the root.
+
+## Revision — the budget problem proved, and the tilt marked as a formula (2026-12-02)
+
+The professor asked what slides 29 and 30 (the tilted policy; weighted cloning) add to each
+other, since both carry e^{A/λ}, and then asked for three things: the proof that the tilted
+policy answers the budget problem of slide 28, on the slides; one line on each of the two
+slides saying that the tilt is the form of the answer and not a program; and an opinion on
+telling slide 30 as "the computation of 29 from samples alone".
+
+- New slide 2.6a "The answer to the budget problem, in four lines": the priced objective
+  L(π) = E_π[A] − λ KL(π‖π_β), rewritten one line per press into λ log Z − λ KL(π‖π*), and the
+  keypoint that a KL is never negative, so π* is the best policy. It is Lecture 6's proof with
+  p = π_β, f̂ = A, β = 1/λ; AWR Eqs. 5–8; the 2023 deck p. 37. 165 visible words in the
+  derivation convention.
+- Slide 2.6 (the tilt widget) keeps its formula and widget; its keypoint's second line is now
+  "This is the form of the answer, not a program: we hold neither π_β nor Z(s), only the rows
+  they produced", and its note names that as the bridge.
+- Slide 2.7 is retitled "A formula is not a program — fit a network to the tilted policy from
+  the log alone", and its lede says π* needs three things the log does not hold (its density,
+  the operator's density, Z) and that each press removes one.
+
+Q2 is now 19 slides, the deck 81 (86 with dividers). Walk of slides 28–31 over every press:
+nothing past the footer, no overlap, no console error; `_wrap.mjs` 0 / 0. The tilt and the
+cloning slides report a 4–9 px fill scroll overflow at press 0 only, before their keypoint
+opens; the committed version measures the same, so it is the pinned keypoint's reserved space,
+not this change. Lesson for the patch scripts: a replacement string passed to JavaScript's
+`String.replace` turns `$$` into `$`, which silently un-delimits a maths block; use a function
+replacement or check the build's slide for a raw `\begin{aligned}`.

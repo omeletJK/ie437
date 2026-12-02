@@ -135,8 +135,8 @@ against an installed Google Chrome. See `docs/agent-notes/qa-visual-pass.md`.
   rebuilt since 2026-12-02 (`docs/agent-notes/ch12-rework-plan.md`): the professor's two older
   decks are reference only, the chapter is research streams from early to latest papers tied to
   Lectures 5 and 6, in two 90-minute sessions, on the heater with a two-shift log. Both sessions
-  are written (80 slides: opening, Q1 and Q2; then Q3, Q4 and the close; Q1's "What time adds"
-  is three picture slides and a table since 2026-12-02) with their widgets
+  are written (81 slides: opening, Q1 and Q2; then Q3, Q4 and the close; since 2026-12-02 Q1's
+  "What time adds" is three picture slides and a table, and Q2 proves the tilted policy) with their widgets
   (`_offlinelog`, `log-pictures`, `log-heater`, `offline-pictures`, two `backup-tree` modes), the
   appendix dissolved, the walk clean; the as-built record and the open points are at the end of
   the plan. A whole-course pass applying every settled rule to every chapter is planned for

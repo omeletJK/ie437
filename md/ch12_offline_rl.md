@@ -549,6 +549,33 @@ Lecture 10's TRPO bounded a KL distance to the last policy in the same way.
 Q and V here are the critic of the logged behaviour, learned on the log with the action the log took next in the target (SARSA on the log, which Q3 returns to), so no unseen action is read while learning them. The KL is taken in the direction that averages over π: it charges π wherever π goes and π_β does not, exactly the direction Lecture 6's tilt used ("q must stay where the generator lives"). Constraint methods written with an explicit distance are BEAR (MMD) and BRAC (KL and others); BRAC's finding was that the choice of distance matters less than tuning. AWR's own derivation starts from the improvement J(π) − J(π_β), replaces the new policy's state distribution by the operator's, and adds the KL budget (Peng et al., 2019, Eqs. 3–6).
 :::
 
+### The answer to the budget problem, in four lines
+{math: compact}
+
+::: lede
+Charge the budget as a price $\lambda$ instead of a limit $\epsilon$, and rewrite the objective until it is a distance to one policy.
+:::
+
+$$\begin{aligned}
+&\mathrlap{\scriptstyle \lambda\ \text{the multiplier of the budget, the temperature: a tighter budget } \epsilon \text{ is a larger } \lambda;\quad \text{everything below is at one state } s}\\[6pt]
+\mathcal L(\pi)&=\E_{a\sim\pi}\big[A(s,a)\big]-\lambda\,D_{\mathrm{KL}}\big(\pi\,\|\,\pi_\beta\big) &&\red{\scriptstyle\text{the problem of the last slide, its constraint priced}}\\
+\step{1}{}&\step{1}{=\lambda\,\E_{a\sim\pi}\Big[\tfrac{A(s,a)}{\lambda}+\log\pi_\beta(a\mid s)-\log\pi(a\mid s)\Big]} &&\step{1}{\red{\scriptstyle\text{the KL written out, } \lambda \text{ taken in front}}}\\
+\step{2}{}&\step{2}{=\lambda\,\E_{a\sim\pi}\Big[\log\big(\pi_\beta(a\mid s)\,e^{A(s,a)/\lambda}\big)-\log\pi(a\mid s)\Big]} &&\step{2}{\red{\scriptstyle\text{the two logs joined: the operator, tilted by } e^{A/\lambda}}}\\
+\step{3}{}&\step{3}{=\lambda\,\E_{a\sim\pi}\Big[\log\pi^\star(a\mid s)+\log Z(s)-\log\pi(a\mid s)\Big]} &&\step{3}{\red{\scriptstyle\text{name the tilted operator } \pi^\star=\pi_\beta e^{A/\lambda}/Z, \text{ with } Z \text{ its normaliser}}}\\
+\step{4}{}&\step{4}{=\lambda\log Z(s)-\lambda\,D_{\mathrm{KL}}\big(\pi\,\|\,\pi^\star\big)} &&\step{4}{\red{\scriptstyle Z \text{ does not depend on } a; \text{ what is left is a distance to } \pi^\star}}
+\end{aligned}$$
+
+::: reveal
+::: keypoint
+The first term does not depend on $\pi$, and a KL is never negative.
+==So the objective is largest when the distance is zero, and the best policy is $\pi^\star$, the operator tilted by the advantage.==
+:::
+:::
+
+::: note
+This is Lecture 6's proof ("A KL-regularised view of candidate distributions"), with p = π_β, f̂ = A and β = 1/λ; nothing in it knew what x was, and nothing here knows what s is. The price form and the budget form are the same problem: for every ε there is a λ at which the solution of one is the solution of the other (the Lagrangian; AWR Eqs. 5–8 do the same steps, the professor's 2023 deck on p. 37). The one fact used at the end is Gibbs' inequality, KL(π‖π*) ≥ 0 with equality only at π = π*, Lecture 2's. Say what λ does before the next slide shows it: large λ makes the tilt e^{A/λ} flat and returns the operator; small λ makes it steep and keeps only the best logged actions.
+:::
+
 ### The best policy under the budget is the operator, tilted by the advantage
 $$\begin{aligned}
 &\mathrlap{\scriptstyle \lambda\ \text{the temperature: the price of the budget } \epsilon \text{, its multiplier};\quad Z(s)\ \text{the normaliser, so that } \pi^\star \text{ sums to one}}\\[4pt]
@@ -561,21 +588,21 @@ The eight actions the log holds near the state $x=1$, and the share each has in 
 
 ::: reveal
 ::: keypoint
-Lecture 6 proved it for designs, with the budget written as a penalty, and nothing in the proof knew what $x$ was.
-==A large $\lambda$ returns the operator, and a small $\lambda$ keeps only the best of the logged actions.==
+A large $\lambda$ returns the operator, and a small $\lambda$ keeps only the best of the logged actions.
+==This is the form of the answer, not a program: we hold neither $\pi_\beta$ nor $Z(s)$, only the rows they produced.==
 :::
 :::
 
 ::: note
-Lecture 6, "A KL-regularised view of candidate distributions": the maximiser of E_q[f̂] − (1/β) KL(q‖p) is q* = p e^{βf̂}/Z, by writing the objective as (log Z − KL(q‖q*))/β. Put p = π_β, f̂ = A, β = 1/λ; λ is the multiplier of the budget ε, called the temperature. AWR Eq. 8 and AWAC's closed form are this line; the professor's 2023 deck derives it by the Lagrangian on p. 37. The four night-shift actions sit near −0.15 and the four day-shift actions near −0.40. Lecture 6 also warned what the tilt does not do: the KL is an average, not a leash, and it cannot put mass where p has none. For a policy that is a comfort and a limit: the tilted policy never proposes an action the operator did not take, which is the slide after next.
+Lecture 6, "A KL-regularised view of candidate distributions": the maximiser of E_q[f̂] − (1/β) KL(q‖p) is q* = p e^{βf̂}/Z, by writing the objective as (log Z − KL(q‖q*))/β. Put p = π_β, f̂ = A, β = 1/λ; λ is the multiplier of the budget ε, called the temperature. AWR Eq. 8 and AWAC's closed form are this line; the professor's 2023 deck derives it by the Lagrangian on p. 37. The four night-shift actions sit near −0.15 and the four day-shift actions near −0.40. Lecture 6 also warned what the tilt does not do: the KL is an average, not a leash, and it cannot put mass where p has none. For a policy that is a comfort and a limit: the tilted policy never proposes an action the operator did not take, which is the slide after next. The keypoint's second line is the bridge to the next slide: π* is written with the operator's density and its normaliser, and the log holds neither, only 240 rows the operator drew. The next slide removes both.
 :::
 
-### Fit a network to the tilted policy — weighted cloning
+### A formula is not a program — fit a network to the tilted policy from the log alone
 {math: compact}
 
 ::: lede
-$\pi^\star$ is a formula at each state, not a network.
-Fit a network $\pi_\theta$ to it, one line per press.
+$\pi^\star$ needs three things we do not have: its density, the operator's density, and $Z(s)$.
+Fit a network $\pi_\theta$ to it, and each press removes one of the three.
 :::
 
 $$\begin{aligned}
