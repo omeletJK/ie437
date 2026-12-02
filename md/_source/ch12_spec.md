@@ -1,5 +1,7 @@
 # Ch 12 · Offline Reinforcement Learning — authoring spec
 
+*Superseded on 2026-12-02 by `docs/agent-notes/ch12-rework-plan.md`: the four questions are kept, the chapter is rebuilt as research streams tied to Lectures 5 and 6, and Session 1 is built. This file is kept for its history.*
+
 **This file stands in for a `tex/` source.** Every other chapter has one; this chapter is new to the
 course (spine v3), so its act structure, thesis and equations are fixed here instead. Treat it
 exactly as the other chapters treat their tex: it settles the skeleton, and the substance is yours

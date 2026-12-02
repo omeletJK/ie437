@@ -101,6 +101,42 @@
                    u ∈ U. Step 2 writes V(k,x) = min_u { g + V(k+1,f) }
                    under it, the min red, "an optimisation, not a loop"
                    beside it in slate. Stepped (2). No options.
+   Chapter 12 takes the Q-learning picture to a fixed log. Only the
+   logged transition is drawn, level: s —a→ (s,a) —r→ s′, thick blue and
+   green as every taken edge, with a green bracket under it, "given: one
+   row of the log (s, a, r, s′)". Green is the data; red is what the
+   target generates. No faded tree stands behind it: the log holds this
+   row and nothing else here. Same panel as "qlearn" (760 × 324).
+   mode "offline"  Ch 12 slide 1.8 — step 1 adds the three actions at s′
+                   as thin red edges (values read, the argmax thicker:
+                   from nums.qnext, else the middle one), the red max arc
+                   and a red bracket over them, "generated: the max reads
+                   all three" ("both" of two). Step 2 marks which action
+                   the log holds at s′: a green tick in its node and "in
+                   the log" (nums.pick, else the bottom one; never the
+                   argmax: a pick that names it moves to another action);
+                   the other two read "nobody took this action here", so
+                   the max is seen choosing an action nobody took. Step 3
+                   writes y = r + γ max_{a′} Q(s′,a′), the max red, and
+                   "read by the target, executed by nobody". Stepped (3).
+                   nums {qnext[], pick} writes the values beside the nodes;
+                   a two-entry qnext draws two actions.
+                   {"policy": true} (slide 3.12): the arc gives way to ONE
+                   red edge a′ ∼ π(s′), at the argmax's place, the other
+                   two faded as actions not taken; the bracket reads
+                   "generated: the new policy's action" and step 3 writes
+                   y = r + γ Q(s′, π(s′)).
+   mode "insample" Ch 12 slides 3.13 and 3.15 — step 0 is the logged row
+                   plus the action the same episode took next at s′: a
+                   thick blue edge (taken, by the operator), its value
+                   green under the node as SARSA draws it, the other
+                   actions faded; "the action the log took next". Step 1
+                   writes y = r + γ Q(s′, a′_logged) and "this values the
+                   operator: Lecture 8's SARSA, on the log". Step 2 removes
+                   the action level: a value cone V(s′) leaves s′, the
+                   target is y = r + γ V(s′), "no action at s′ is read at
+                   all". Stepped (2). The logged action is the one
+                   "offline" ticks (same nums).
    Written lines: a negative number after an operator is parenthesised,
    0.9·(−1) − (−4); the red side note goes inline after a short line and
    on its own right-aligned row under a long one (names); the rows are
@@ -169,6 +205,13 @@ IE437.widget('backup-tree', function (host, opts) {
       var f = sp[i].getAttribute('font-size'); if (f) sp[i].setAttribute('font-size', Math.round(parseFloat(f) * k * 10) / 10);
       var dy = sp[i].getAttribute('dy'); if (dy) sp[i].setAttribute('dy', Math.round(parseFloat(dy) * k * 10) / 10);
     }
+    return t;
+  }
+  /* the upright prose (\text runs) of a maths label, set at its own size: the maths face sets small,
+     so a label mixing words and symbols gives each its size */
+  function sans(t, px) {
+    var sp = t.getElementsByTagName('tspan');
+    for (var i = 0; i < sp.length; i++) if (!sp[i].getAttribute('font-family')) sp[i].setAttribute('font-size', px);
     return t;
   }
   /* a chance node: green dashed circle, name above or below */
@@ -1009,18 +1052,145 @@ IE437.widget('backup-tree', function (host, opts) {
     }
   }
 
+  /* ============================================================
+     Chapter 12 — the Q-learning picture on a fixed log.
+     mode "offline"   (slide 1.8; {"policy": true} on slide 3.12) and
+     mode "insample"  (slides 3.13, 3.15). One row of the log is drawn
+     level and alone: s —a→ (s,a) —r→ s′, the edges thick blue and green
+     because they were taken, a green bracket under them ("given").
+     What the target adds at s′ is red ("generated"): in Lecture 8 the
+     red edges were read and not executed by the learner; in a log they
+     were executed by nobody. "insample" answers with the action the log
+     itself took next (blue, taken), then with no action at all, V(s′).
+     ============================================================ */
+  function drawLog(k, ins) {
+    var W = 760, H = 324, s = svg(W, H), n = NUMS, i;
+    var POLICY = !ins && !!opts.policy;
+    var cy = 165, root = [70, cy], RS = 18, C = [228, cy], RC = 14, P = [385, cy], RC2 = 12;
+    var nF = n && n.qnext && n.qnext.length === 2 ? 2 : 3, fans = [];
+    for (i = 0; i < nF; i++) fans.push([540, cy + (i - (nF - 1) / 2) * 66]);
+    /* the argmax at s′, as "qlearn" finds it; the logged action is another one, the bottom by default */
+    var ARG = 1;
+    if (n && n.qnext) { ARG = 0; for (i = 1; i < n.qnext.length; i++) if (n.qnext[i] > n.qnext[ARG]) ARG = i; }
+    if (ARG >= nF) ARG = nF - 1;
+    var LOG = n && n.pick != null && n.pick < nF ? n.pick : nF - 1;
+    if (LOG === ARG) LOG = ARG === nF - 1 ? 0 : nF - 1;
+    function val(j) { return n && n.qnext && n.qnext[j] != null ? ' = ' + n.qnext[j] : ''; }
+    function side(j) { return j === nF - 1 ? -1 : 1; }
+    function act(j) { return 'a′_' + (j + 1); }
+    var LX = fans[0][0] + RC2 + 7;                              /* where the labels beside the action nodes start */
+    /* a square bracket along y from x0 to x1, its ends turned towards the picture (dir −1 up, +1 down) */
+    function bracket(g, x0, x1, y, dir, c) {
+      E('path', { d: 'M' + x0 + ' ' + (y + 6 * dir) + 'L' + x0 + ' ' + y + 'L' + x1 + ' ' + y + 'L' + x1 + ' ' + (y + 6 * dir), fill: 'none', stroke: c, 'stroke-width': 1.5 }, g);
+    }
+
+    /* step 0: one row of the log, given */
+    var g0 = layer(s);
+    edge(g0, root[0], root[1], RS, C[0], C[1], RC, BLUE, { 'stroke-width': 2.6 });
+    elab(g0, root[0], root[1], C[0], C[1], ['a'], 1, { t: .5, d: 10, fs: 12, fill: BLUE });
+    chance(g0, C[0], C[1], RC, 's,a', 'below', 11.5);
+    edge(g0, C[0], C[1], RC, P[0], P[1], RC, GREEN, { 'stroke-width': 2.6 });
+    elab(g0, C[0], C[1], P[0], P[1], ['r'], 1, { t: .5, d: 10, fs: 12, fill: GREEN });
+    state(g0, root[0], root[1], RS, 's');
+    state(g0, P[0], P[1], RC, 's′', 12);
+    var bx0 = root[0] - RS - 2, bx1 = P[0] + RC + 2, by = cy + 40;
+    bracket(g0, bx0, bx1, by, -1, GREEN);
+    /* the label and the tuple are one centred line: the words in the deck's sans, the tuple in the maths face */
+    sans(IE437.math(g0, (bx0 + bx1) / 2, by + 21, '\\text{given: one row of the log\u00a0\u00a0}(s,\\,a,\\,r,\\,s′)', { fill: GREEN, 'font-size': 15.5, 'text-anchor': 'middle' }), 12.5);
+
+    if (!ins) {
+      /* step 1: what the target reads at s′ — generated, not given */
+      if (k >= 1) {
+        var g1 = layer(s), gLo = layer(s, FADE);
+        fans.forEach(function (f, j) {
+          var read = !POLICY || j === ARG, best = j === ARG;
+          if (read) edge(g1, P[0], P[1], RC, f[0], f[1], RC2, RED, { 'stroke-width': best ? 2.2 : 1.3, opacity: best ? 1 : .6 });
+          else edge(gLo, P[0], P[1], RC, f[0], f[1], RC2, BLUE);
+          var lbl = POLICY && best ? 'a′ ∼ π(s′)' : act(j);
+          elab(read ? g1 : gLo, P[0], P[1], f[0], f[1], [lbl], side(j), { t: POLICY && best ? .55 : .62, d: POLICY && best && f[1] !== P[1] ? 20 : 9, fs: 10.5, fill: best ? RED : SLATE });   /* the policy's label is wide: off a slanted edge it stands further out */
+          chance(read || k >= 2 ? g1 : gLo, f[0], f[1], RC2, '', 'right');
+          if (POLICY && best) tight(tx(g1, LX, f[1] + 4, 'Q(s′,π(s′))' + val(j), { fill: RED, 'font-size': 11.5 }));
+          else if (!POLICY) tight(tx(g1, LX, f[1] + 4, (best ? '\\max_{a′} Q(s′,a′)' : 'Q(s′,' + act(j) + ')') + val(j), { fill: RED, 'font-size': 11.5, opacity: best ? 1 : .7 }));
+        });
+        var fst = fans[0], lst = fans[nF - 1];
+        if (!POLICY) maxArc(g1, P[0], P[1], 52, deg(P[0], P[1], fst[0], fst[1]) - 8, deg(P[0], P[1], lst[0], lst[1]) + 8);
+        var ty = fst[1] - RC2 - 18;
+        bracket(g1, P[0] + RC + 16, fst[0] + RC2 + 3, ty, 1, RED);
+        tx(g1, P[0] + RC + 16, ty - 9, POLICY ? 'generated: the new policy’s action' : 'generated: the max reads ' + (nF === 2 ? 'both' : 'all three'), { fill: RED, 'font-size': 12.5 });
+      }
+      /* step 2: which of them the log holds — and it is not the one the target takes */
+      if (k >= 2) {
+        var g2 = layer(s);
+        fans.forEach(function (f, j) {
+          var x = LX, y = f[1] + 4;
+          if (!POLICY || j === ARG) y += 16;                     /* under the value written beside the node */
+          if (j === LOG) {
+            E('path', { d: 'M' + (f[0] - 5) + ' ' + (f[1] + .5) + 'L' + (f[0] - 1.5) + ' ' + (f[1] + 4.5) + 'L' + (f[0] + 5.5) + ' ' + (f[1] - 4.5),
+              fill: 'none', stroke: GREEN, 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g2);
+            tx(g2, x, y, 'in the log', { fill: GREEN, 'font-size': 12 });
+          } else tx(g2, x, y, 'nobody took this action here', { fill: SLATE, 'font-size': 12 });
+        });
+      }
+      /* step 3: the target, its generated part red */
+      if (k >= 3) {
+        var g3 = layer(s), y3 = rowY(H, 1, 0);
+        var t3 = line(g3, 30, y3, 'y = r + γ\\,\\red{' + (POLICY ? 'Q(s′,π(s′))' : '\\max_{a′} Q(s′,a′)') + '}');
+        note(g3, t3, y3, 'read by the target, executed by nobody', W);
+      }
+      return;
+    }
+
+    /* insample, steps 0 and 1: the action the same episode took next, as SARSA draws the chosen one */
+    var aL = 'a′_{\\text{logged}}';
+    if (k <= 1) {
+      var gF = layer(s, FADE), gA = layer(s), fl = fans[LOG];
+      fans.forEach(function (f, j) {
+        if (j === LOG) return;
+        edge(gF, P[0], P[1], RC, f[0], f[1], RC2, BLUE);
+        elab(gF, P[0], P[1], f[0], f[1], [act(j)], side(j), { t: .62, d: 9, fs: 10.5 });
+        chance(gF, f[0], f[1], RC2, '', 'right');
+      });
+      edge(gA, P[0], P[1], RC, fl[0], fl[1], RC2, BLUE, { 'stroke-width': 2.6 });
+      elab(gA, P[0], P[1], fl[0], fl[1], [aL], side(LOG), { t: .58, d: 11, fs: 10.5, fill: BLUE });
+      chance(gA, fl[0], fl[1], RC2, '', 'right');
+      tight(tx(gA, fl[0], fl[1] + RC2 + 14, 'Q(s′,' + aL + ')' + val(LOG), { 'text-anchor': 'middle', fill: GREEN, 'font-size': 11 }));
+      tx(gA, LX, fl[1] + 4, 'the action the log took next', { fill: BLUE, 'font-size': 12 });
+    } else {
+      /* step 2: no action level at all; the value of s′ itself stands in the target */
+      cone(layer(s), P[0], P[1], RC, 'V(s′)', 110, 44);
+    }
+    if (k >= 1) {
+      var gT = layer(s), yT = rowY(H, 1, 0);
+      var tT = line(gT, 30, yT, 'y = r + γ\\,\\red{' + (k >= 2 ? 'V(s′)' : 'Q(s′,' + aL + ')') + '}');
+      if (k < 2) note(gT, tT, yT, 'this values the operator: Lecture 8’s SARSA, on the log', W);
+      else {
+        /* the same side note with a symbol in it: the words at the note's size, s′ in the maths face */
+        var wT = 0; try { wT = tT.getComputedTextLength(); } catch (e) { }
+        if (!wT) wT = 110;
+        sans(IE437.math(gT, 30 + wT + 14, yT, '\\text{no action at }s′\\text{ is read at all}', { fill: RED, 'font-size': 13.75 }), 11);
+      }
+    }
+  }
+  function drawOffline(k) { drawLog(k, false); }
+  function drawInsample(k) { drawLog(k, true); }
+
   /* ---------- dispatch ---------- */
   var DRAW = { tree: drawTree, eval: drawEval, opt: drawOpt, qopt: drawQopt, improve: drawImprove,
     'return': drawReturn, sample: drawSample, sarsa: drawSarsa, qlearn: drawQlearn, continuum: drawContinuum,
-    score: drawScore, deterministic: drawDeterministic };
+    score: drawScore, deterministic: drawDeterministic, offline: drawOffline, insample: drawInsample };
   var STEPS = { tree: 3, eval: opts.q ? 2 : 3, opt: 1, qopt: 1, improve: 2,
     'return': 3, sample: NUMS ? (NUMS.mc && NUMS.mc.r2 != null ? 4 : 3) : 2, sarsa: NUMS ? 5 : 4, qlearn: NUMS ? 5 : 4, continuum: 2,
-    score: 2, deterministic: 2 };
+    score: 2, deterministic: 2, offline: 3, insample: 2 };
   var draw = DRAW[MODE] || drawEval, n = STEPS[MODE] == null ? 2 : STEPS[MODE];
+  /* Ch 12: {"from": i} starts a mount at step i and {"upto": j} ends it at step j, so that two slides can
+     share one mode (insample: SARSA on the log on one slide, V(s') on a later one). Absent, nothing changes. */
+  var FROM = opts.from == null ? 0 : Math.max(0, Math.min(n, +opts.from | 0));
+  var LAST = opts.upto == null ? n : Math.max(FROM, Math.min(n, +opts.upto | 0));
+  var n0 = n; n = LAST - FROM;
 
   function render(i) {
     mount.innerHTML = '';
-    draw(Math.max(0, Math.min(n, i | 0)));
+    draw(Math.max(0, Math.min(n0, (i | 0) + FROM)));
   }
   render(0);
   return {

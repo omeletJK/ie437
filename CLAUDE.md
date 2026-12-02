@@ -131,9 +131,14 @@ against an installed Google Chrome. See `docs/agent-notes/qa-visual-pass.md`.
   Act 2 with every rung derived in the body, DPG on the collapsed backup, four algorithm boxes,
   eight paper cards, the heater through all four acts (`ddpg-gain`, `ppo-gain`), the appendix
   dissolved; 81 slides after the comprehension pass, the one-format pass, the acts re-cut, both routes of the theorem rewritten one source page per slide and TD3 split into a picture and its box (2026-11-22 to 25), walk clean.
-  Ch 11 followed on 2026-11-28 to 30 (`docs/agent-notes/ch11-rework-plan.md`). Ch 12 is still
-  figure-free; re-authoring it from its source deck needs the original PDF, which is not in the
-  repository. A whole-course pass applying every settled rule to every chapter is planned for
+  Ch 11 followed on 2026-11-28 to 30 (`docs/agent-notes/ch11-rework-plan.md`). Ch 12 is being
+  rebuilt since 2026-12-02 (`docs/agent-notes/ch12-rework-plan.md`): the professor's two older
+  decks are reference only, the chapter is research streams from early to latest papers tied to
+  Lectures 5 and 6, in two 90-minute sessions, on the heater with a two-shift log. Both sessions
+  are written (77 slides: opening, Q1 and Q2; then Q3, Q4 and the close) with their widgets
+  (`_offlinelog`, `log-pictures`, `log-heater`, `offline-pictures`, two `backup-tree` modes), the
+  appendix dissolved, the walk clean; the as-built record and the open points are at the end of
+  the plan. A whole-course pass applying every settled rule to every chapter is planned for
   after the Ch 11 lecture: `docs/agent-notes/whole-course-pass.md` holds the rules, the
   measurements and the backlog (Ch 12 first).
 - Assignment 1 (Movie Programming, due 2026-10-09) is closed and graded. Nothing of the grading

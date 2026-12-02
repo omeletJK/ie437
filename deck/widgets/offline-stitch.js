@@ -171,9 +171,9 @@ IE437.widget('offline-stitch', function (host, opts) {
       '<div style="font:400 11px/1.5 var(--mono);color:var(--ink4);margin-top:2px">' +
       'sampling the clone instead of taking its mode: ' + expCost(0).toFixed(1) + '</div>';
     host.querySelector('[data-note]').innerHTML =
-      mode === 0 ? 'Neither log is good. One wastes its first leg, the other its second &mdash; and they cost the same.'
-      : mode === 1 ? 'Cloning reproduces what was driven. At <b>M</b> it copies the majority choice and turns up, into the expensive leg. In this example it costs 7. Cloning fits action frequencies; it does not use reward to select the cheaper continuation.'
-      : 'The backup at <b>M</b> compares two continuations that came from <b>different trajectories</b>. Bellman does not know or care which; it takes the max. Cost <b>4</b>, on a route no one drove.';
+      mode === 0 ? 'Each logged route wastes one leg.<br>Both cost the same.'
+      : mode === 1 ? 'The clone drives a logged route.<br>At <b>M</b> it copies the more common turn, up, into the expensive leg.<br>Cloning never reads the reward.'
+      : 'The backup at <b>M</b> compares two continuations from <b>different</b> logged runs.<br>It keeps the cheaper one.<br>The result is a route nobody drove.';
   }
 
   host.querySelectorAll('.wb').forEach(function (b) {
