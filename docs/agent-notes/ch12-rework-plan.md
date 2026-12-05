@@ -945,3 +945,36 @@ conclusion; the slope-against-pull picture draws the last line.
 Q2 is 21 slides, the deck 83 (88 with dividers). Walked over every press: nothing past the
 footer, no overlap, no console error, `_wrap.mjs` 0 / 0. The first build's title wrapped to two
 lines and its glosses ran past the panel; both were shortened.
+
+## Revision — Session 2's results derived, one line per press (2026-12-05)
+
+The professor asked whether the second half met the rule Q2 had just been brought to (no result
+stated without its derivation, one line per press), and on the review's answer: fix them all.
+Four places stated a result without the step that produces it; each now has it in the body.
+
+- **Expectile.** New slide before the picture, "The expectile of two logged values — where the
+  two weighted misses balance": the loss for two equally frequent values, the zero-slope
+  condition, the balance, m = (1−τ)q_low + τq_high, and the two ends (τ = ½ the mean, τ → 1 the
+  best logged value). The picture slide now carries only that answer as its formula. IQL's
+  notation row calls L_2^τ "the expectile's loss" (it used to point at a slide that never printed
+  it).
+- **CQL.** New slide after the box, "One backup solved at one state — each value moves with π
+  over π_β": a table critic with the target held fixed, the per-action stationarity condition,
+  Q̂ = y − α(π/π_β − 1), and the log's average left unchanged, which is "hold it up on the log"
+  as a formula. The guarantee slide now proves its bound: averaged over the policy the penalty is
+  αD(s) with D(s) = Σ_a π_β(π/π_β − 1)² ≥ 0 (χ², the paper's D_CQL); at the fixed point V̂ obeys
+  Bellman's equation for π with reward r − αD, so V̂ = V^π − α E_π[Σγ^t D(s_t)] ≤ V^π. Exact
+  backups; the paper's sampling-error term is in the note. Checked on a random 4-state, 3-action
+  MDP in numpy: the bound holds, the closed form matches to 1e−15, and seven entries of Q̂ sit
+  above their targets (not pointwise, as the keypoint says).
+- **Importance sampling.** The estimator is now derived: V(π) = E_{a∼π}[r] = E_{a∼π_β}[(π/π_β)r]
+  (Q2's identity with f = r, where π_β does not cancel) ≈ the average over the log. The
+  reweighting figure is at scale 0.8 so the slide fits.
+- **Horizon.** New slide after the ope-variance picture, "The weight's average stays one, and its
+  square grows exponentially": W = Πρ_t, E[W] = 1, E[W²] = (1 + D)^H with the same D as CQL's
+  guarantee. The widget's 1.64^H and its values at H = 1, 10, 24 are in the note.
+
+Ch 12 is 91 slides with dividers after this revision (three new slides). Walk clean, wrap 0 / 0,
+console errors 0. `tests/paper-selection.mjs`: the Ch 12 line named "Fit a network to the tilted
+policy", a heading the Q2 rework renamed; it now names "Algorithm — advantage-weighted". The test
+still stops earlier, on Ch 8 ("What comes after DQN"), which is the Ch 8 session's.

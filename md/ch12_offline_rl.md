@@ -1061,21 +1061,50 @@ One term in the critic's loss, and the policy maximises as it always did.
 CQL Algorithm 1, on top of SAC for continuous actions and of QR-DQN for discrete ones. The paper samples ten uniform and ten policy actions per state for the soft maximum and uses a policy learning rate several times smaller than the critic's, which its theory asks for. Training is several times slower than TD3+BC's (4 h 11 min against 39 min in Fujimoto and Gu's table).
 :::
 
-### What CQL guarantees — the policy's value is not overstated
+### One backup solved at one state — each value moves with $\pi$ over $\pi_\beta$
+{math: compact}
+
 $$\begin{aligned}
-&\mathrlap{\scriptstyle \hat Q\ \text{the learned critic};\quad V^{\pi}(s)\ \text{the true value of the learned policy } \pi \text{ from the state } s}\\[4pt]
-\E_{a\sim\pi}\big[\hat Q(s,a)\big]\ &\le\ V^{\pi}(s) &&\red{\scriptstyle\text{at the states of the log, with enough } \alpha \text{: what the critic says of its policy is a lower bound}}
+&\mathrlap{\scriptstyle \text{a table: one value } Q(s,a) \text{ per action};\quad \pi_\beta(a\mid s)>0\ \text{how often the log holds } a \text{ at } s;\quad \pi(a\mid s)\ \text{the policy's probability};\quad y(s,a)\ \text{the target, held fixed}}\\[4pt]
+\ell(Q)&=\tfrac12\sum_a\pi_\beta(a\mid s)\big(Q(s,a)-y(s,a)\big)^2+\alpha\sum_a\big(\pi(a\mid s)-\pi_\beta(a\mid s)\big)\,Q(s,a) &&\red{\scriptstyle\text{CQL's loss at } s\text{: its two averages as one sum}}\\
+\step{1}{0=\frac{\partial\ell}{\partial Q(s,a)}}&\step{1}{=\pi_\beta(a\mid s)\big(Q(s,a)-y(s,a)\big)+\alpha\big(\pi(a\mid s)-\pi_\beta(a\mid s)\big)} &&\step{1}{\red{\scriptstyle\text{one equation for each action}}}\\
+\step{2}{\hat Q(s,a)}&\step{2}{=y(s,a)-\alpha\Big(\red{\frac{\pi(a\mid s)}{\pi_\beta(a\mid s)}}-1\Big)} &&\step{2}{\red{\scriptstyle\text{divide by } \pi_\beta(a\mid s)\text{, solve}}}\\
+\step{3}{\textstyle\sum_a\pi_\beta(a\mid s)\,\hat Q(s,a)}&\step{3}{=\textstyle\sum_a\pi_\beta(a\mid s)\,y(s,a)-\alpha\big(1-1\big)} &&\step{3}{\red{\scriptstyle\text{on the log's average the penalty cancels}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-The bound is on the value of the policy, not on every entry of the critic.
+Where the policy acts more often than the operator, the value is pushed below its target.
+Where it acts less often, the value is lifted.
+==On the log's own average nothing moves: that is "hold it up on the log".==
+:::
+:::
+
+::: note
+The card's objective for a table critic at one state, with the target y held fixed for one backup: the averages over the log and over the policy are sums weighted by π_β(a|s) and π(a|s). Press 1 differentiates with respect to one entry Q(s, a); only the terms with that action survive. Press 2 divides by π_β(a|s), which needs π_β(a|s) > 0. Press 3 averages the answer over the log's actions: Σ π_β(π/π_β − 1) = Σπ − Σπ_β = 1 − 1 = 0. This is the update the paper writes in §3.1 for the objective with both terms, Q̂ = B^π Q̂ − α(π/π̂_β − 1), the step behind Theorem 3.2. The ratio is the one of Q2's importance weight. Two limits. An action the log never holds (π_β = 0) has no fit term, its derivative is απ > 0 at every value, and the value sinks without bound: the theory assumes the policy acts only where the log has data. And this is a table: on the heater the critic is a set of features shared between actions, so the push-down is spread and bounded, which is the slice picture after the card.
+:::
+
+### What CQL guarantees — the policy's value is not overstated
+{math: compact}
+
+$$\begin{aligned}
+&\mathrlap{\scriptstyle \hat V(s)=\sum_a\pi(a\mid s)\,\hat Q(s,a)\ \text{what the critic says of its policy};\quad V^\pi(s)\ \text{the policy's true value}}\\[4pt]
+\hat V(s)&=\textstyle\sum_a\pi(a\mid s)\,y(s,a)-\alpha\sum_a\pi(a\mid s)\Big(\frac{\pi(a\mid s)}{\pi_\beta(a\mid s)}-1\Big) &&\red{\scriptstyle\text{the last slide's } \hat Q\text{, averaged over the policy's actions}}\\
+\step{1}{}&\step{1}{=\textstyle\sum_a\pi(a\mid s)\,y(s,a)-\alpha\,\red{D(s)},\qquad D(s)=\sum_a\pi_\beta(a\mid s)\Big(\frac{\pi(a\mid s)}{\pi_\beta(a\mid s)}-1\Big)^2\ \ge 0} &&\step{1}{\red{\scriptstyle\text{the same sum as a square: both are } \sum_a\pi^2/\pi_\beta-1}}\\
+\step{2}{\hat V(s)}&\step{2}{=\textstyle\sum_a\pi(a\mid s)\big[r(s,a)-\alpha D(s)+\gamma\,\E_{s'}\hat V(s')\big]} &&\step{2}{\red{\scriptstyle\text{the target } y=r+\gamma\,\E_{s'}\hat V(s')\text{: Bellman's equation, reward } r-\alpha D}}\\
+\step{3}{\hat V(s)}&\step{3}{=\E_\pi\Big[\textstyle\sum_t\gamma^t\big(r_t-\alpha D(s_t)\big)\ \Big|\ s_0=s\Big]=V^\pi(s)-\alpha\,\E_\pi\Big[\textstyle\sum_t\gamma^tD(s_t)\ \Big|\ s_0=s\Big]} &&\step{3}{\red{\scriptstyle\text{its solution: } \pi\text{'s value for that reward}}}\\
+\step{4}{\hat V(s)}&\step{4}{\le V^\pi(s)} &&\step{4}{\red{\scriptstyle\text{every } D\ge0\text{: a lower bound}}}
+\end{aligned}$$
+
+::: reveal
+::: keypoint
+The bound is on the policy's average, not on every entry: the last slide lifted some entries.
 ==A critic that understates can be compared safely, and one that overstates is Q1's failure.==
 :::
 :::
 
 ::: note
-Theorem 3.2 of the paper, for the objective with both terms and μ = π; the paper says explicitly that this Q is not a pointwise lower bound, because the logged actions are pushed up. The pointwise bound (Theorem 3.1) belongs to the objective with the push-down alone, which nobody runs. The theory is for tables and linear critics. In practice: the weight is hard to tune and results in different code bases differ (CORL, 2023); CMU's graduate course says outright that CQL is unstable and too conservative in practice; a pessimistic value starts too low when the system is later allowed to act, which is Q4's fine-tuning slide. In the papers of 2025 and 2026 CQL has left the main comparison tables, and it stays in use in applications and at scale (Kumar et al., ICLR 2023; Q-Transformer, CoRL 2023).
+Theorem 3.2 of the paper, for the objective with both terms and μ = π, here with exact backups. Press 1 is algebra: Σπ(π/π_β − 1) = Σπ²/π_β − 1, and Σπ_β(π/π_β − 1)² = Σπ²/π_β − 2 + 1 is the same number; written as an average of squares it cannot be negative, and it is zero only when the policy acts as the operator does. D(s) is the χ² divergence of π from π_β, the paper's D_CQL. Press 2 uses the backup's target, y = r + γ E_{s'} V̂(s'), so V̂ satisfies Bellman's equation for π with every reward lowered by αD; press 3 is Lecture 7's statement that the solution of that equation is the discounted sum of the rewards along the policy's trajectories. With sampled backups the paper adds a sampling-error term, and the bound holds when α is large enough to cover it. The paper says explicitly that Q̂ is not a pointwise lower bound, because the logged actions are pushed up (the last slide). The pointwise bound (Theorem 3.1) belongs to the objective with the push-down alone, which nobody runs. The theory is for tables and linear critics. In practice: the weight is hard to tune and results in different code bases differ (CORL, 2023); CMU's graduate course says outright that CQL is unstable and too conservative in practice; a pessimistic value starts too low when the system is later allowed to act, which is Q4's fine-tuning slide. In the papers of 2025 and 2026 CQL has left the main comparison tables, and it stays in use in applications and at scale (Kumar et al., ICLR 2023; Q-Transformer, CoRL 2023).
 :::
 
 ### On the heater's log — the weight is the dial
@@ -1091,7 +1120,7 @@ With no penalty the critic reports more than the policy earns, and the policy ha
 :::
 
 ::: note
-Checked in node: the gain, what the policy earns, what its critic promised. α = 0: 1.22, −1.410, −0.634 (promised far more than it earns). 0.001: 0.65, −0.866, −0.847. 0.003: 0.575, −0.861, −0.875: the optimum's neighbour, and the promise is now below the earned return, the lower bound of the last slide in one number. 0.01: 0.50, −0.873, −0.896. 0.03: 0.45, −0.895, −0.951. 0.1: 0.41, −0.919, −1.148: the day shift's gain, and a promise far below the truth. Above 0.1 the alternation of critic and actor is unstable in this demo, so the dial stops there. Lecture 5's "Turning the dial", with the same two ends. There is no cloning term in this learner: the policy is free, and it is the critic that brings it back. The demo's fit carries no factor one half, so its α is twice the α of the formula two slides back.
+Checked in node: the gain, what the policy earns, what its critic promised. α = 0: 1.22, −1.410, −0.634 (promised far more than it earns). 0.001: 0.65, −0.866, −0.847. 0.003: 0.575, −0.861, −0.875: the optimum's neighbour, and the promise is now below the earned return, the lower bound of the guarantee slide in one number. 0.01: 0.50, −0.873, −0.896. 0.03: 0.45, −0.895, −0.951. 0.1: 0.41, −0.919, −1.148: the day shift's gain, and a promise far below the truth. Above 0.1 the alternation of critic and actor is unstable in this demo, so the dial stops there. Lecture 5's "Turning the dial", with the same two ends. There is no cloning term in this learner: the policy is free, and it is the critic that brings it back. The demo's fit carries no factor one half, so its α is twice the α of the formula two slides back.
 :::
 
 ### Let the data set the penalty — the minimum of an ensemble
@@ -1193,9 +1222,33 @@ The target now reads one action, and the log took it.
 y = r + γQ(s', a'_logged) evaluates the behaviour that produced the log; in Lecture 8's terms it is SARSA, the on-policy target, applied to somebody else's episodes. Used once and followed by one step of improvement it is a respectable method (Brandfonbrener et al., "Offline RL without off-policy evaluation", NeurIPS 2021), and it is the critic behind Q2's weighted cloning on the heater. Improvement needs a max, and the max is what read unseen actions. The question for the next slide: is there something between the average over the logged actions and their maximum that can be computed from the logged actions alone?
 :::
 
-### An expectile moves the average toward the best logged action
+### The expectile of two logged values — where the two weighted misses balance
+{math: compact}
+
 $$\begin{aligned}
-\tau\,\big(q_{\text{high}}-m\big)&=(1-\tau)\,\big(m-q_{\text{low}}\big) &&\red{\scriptstyle\text{the } \tau\text{-expectile } m \text{ of two equally frequent values: where the two weighted misses balance}}
+&\mathrlap{\scriptstyle q_{\text{low}}<q_{\text{high}}\ \text{the values of two logged actions at one state, equally frequent};\quad m\ \text{the fit};\quad \tau\ \text{between } \tfrac12 \text{ and } 1}\\[4pt]
+L(m)&=\tau\,\big(q_{\text{high}}-m\big)^2+(1-\tau)\,\big(m-q_{\text{low}}\big)^2 &&\red{\scriptstyle\text{the loss: } \tau \text{ where the fit is below the value, } 1-\tau \text{ where it is above}}\\
+\step{1}{0=L'(m)}&\step{1}{=-2\tau\,\big(q_{\text{high}}-m\big)+2(1-\tau)\,\big(m-q_{\text{low}}\big)} &&\step{1}{\red{\scriptstyle\text{the best fit is where the slope is zero}}}\\
+\step{2}{\tau\,\big(q_{\text{high}}-m\big)}&\step{2}{=(1-\tau)\,\big(m-q_{\text{low}}\big)} &&\step{2}{\red{\scriptstyle\text{the two weighted misses balance}}}\\
+\step{3}{m}&\step{3}{=(1-\tau)\,q_{\text{low}}+\tau\,q_{\text{high}}} &&\step{3}{\red{\scriptstyle\text{solved for } m\text{: a mix of the two logged values}}}\\
+\step{4}{}&\step{4}{\tau=\tfrac12:\ m=\tfrac12\big(q_{\text{low}}+q_{\text{high}}\big);\qquad \tau\to1:\ m\to q_{\text{high}}} &&\step{4}{\red{\scriptstyle\text{the mean, and in the limit the best logged value}}}
+\end{aligned}$$
+
+::: reveal
+::: keypoint
+The fit is a mix of the two logged values, weighted by $\tau$.
+==At $\tau=\tfrac12$ it is the mean, and as $\tau\to1$ it reaches the best logged value.==
+:::
+:::
+
+::: note
+Press by press. The loss is the expectile loss L_2^τ(u) = |τ − 1(u < 0)|·u² summed over the two logged values, with u = value − m: at q_high the fit is below the value (u > 0), so that miss is charged τ; at q_low it is above (u < 0), charged 1 − τ. At τ = 1/2 both weights are a half and the loss is ordinary least squares. Press 1 sets the derivative to zero; press 2 divides by 2 and moves one term across: the two misses, each weighted, are equal; press 3 collects m; press 4 reads off the two ends. With many logged actions the same zero-slope condition reads Σ_above τ(q − m) = Σ_below (1 − τ)(m − q), and as τ → 1 the fit goes to the largest logged value; that is the limit IQL states as a theorem (the IQL slide's note).
+:::
+
+### An expectile moves the average toward the best logged action
+
+$$\begin{aligned}
+m&=(1-\tau)\,q_{\text{low}}+\tau\,q_{\text{high}} &&\red{\scriptstyle\text{the last slide's answer: the blue level in the picture}}
 \end{aligned}$$
 
 ::: widget offline-pictures {"mode":"expectile"}
@@ -1210,7 +1263,7 @@ At $\tau=\tfrac12$ the fit is the mean of what was observed.
 :::
 
 ::: note
-The loss is L(u) = |τ − 1(u < 0)|·u², ordinary least squares at τ = 1/2. With values 2 and 6 the fit is 2 + 4τ: 4 at a half, 5.2 at 0.8, 5.6 at 0.9, 6 in the limit. An expectile is to the mean what a quantile is to the median. IQL's Figure 1 is this picture with a cloud of points. At a finite τ it is not a maximum, and with one logged action at a state it has nothing to climb, which is why the heater's log has two shifts.
+The picture of the last slide's answer. With values 2 and 6 the fit is 2 + 4τ: 4 at a half, 5.2 at 0.8, 5.6 at 0.9, 6 in the limit, which is what the slider shows. An expectile is to the mean what a quantile is to the median. IQL's Figure 1 is this picture with a cloud of points. At a finite τ it is not a maximum, and with one logged action at a state it has nothing to climb, which is why the heater's log has two shifts.
 :::
 
 ### IQL — three losses, and none reads an unseen action
@@ -1223,7 +1276,7 @@ The loss is L(u) = |τ − 1(u < 0)|·u², ordinary least squares at τ = 1/2. W
 :::
 
 $$\begin{aligned}
-&\mathrlap{\scriptstyle L_2^{\tau}(u)=\lvert\tau-\mathbb 1(u<0)\rvert\,u^2\ \text{the last slide's loss: } \tau \text{ on a fit that is too low, } 1-\tau \text{ on one that is too high}}\\[4pt]
+&\mathrlap{\scriptstyle L_2^{\tau}(u)=\lvert\tau-\mathbb 1(u<0)\rvert\,u^2\ \text{the expectile's loss: } \tau \text{ on a fit that is too low, } 1-\tau \text{ on one that is too high}}\\[4pt]
 L_V&=\E_{(s,a)\sim\mathcal D}\Big[L_2^{\red{\tau}}\big(Q(s,a)-V(s)\big)\Big] &&\red{\scriptstyle V(s)\text{: the } \tau\text{-expectile of } Q \text{ over the logged actions at } s}\\
 L_Q&=\E_{(s,a,r,s')\sim\mathcal D}\Big[\big(r+\gamma\,\red{V(s')}-Q(s,a)\big)^2\Big] &&\red{\scriptstyle\text{the critic's target reads } V(s')\text{: no action at } s' \text{ at all}}\\
 L_\pi&=-\,\E_{(s,a)\sim\mathcal D}\Big[e^{(Q(s,a)-V(s))/\lambda}\,\log\pi(a\mid s)\Big] &&\red{\scriptstyle\text{the policy: Q2's weighted cloning}}
@@ -1378,11 +1431,15 @@ Checked in node, promised against earned: Q-learning on the log 2.3 × 10⁷ aga
 :::
 
 ### Importance sampling — change the frequencies, not the rewards
+{math: compact}
+
 $$\begin{aligned}
-\hat V(\pi)&=\frac1n\sum_{j=1}^{n}\ \frac{\pi(a_j\mid s_j)}{\pi_\beta(a_j\mid s_j)}\ r_j &&\red{\scriptstyle\text{one decision per row: each logged reward, weighted by new probability over old}}
+V(\pi)&=\E_{s,\ a\sim\pi}\big[r\big] &&\red{\scriptstyle\text{what we want: the average reward the new policy would earn}}\\
+\step{1}{}&\step{1}{=\E_{s,\ a\sim\pi_\beta}\Big[\frac{\pi(a\mid s)}{\pi_\beta(a\mid s)}\,r\Big]} &&\step{1}{\red{\scriptstyle\text{Q2's identity with } f=r\text{; here } \pi_\beta \text{ does not cancel, so it must be known}}}\\
+\step{2}{\hat V(\pi)}&\step{2}{=\tfrac1n\sum\nolimits_{j=1}^{n}\ \frac{\pi(a_j\mid s_j)}{\pi_\beta(a_j\mid s_j)}\ r_j} &&\step{2}{\red{\scriptstyle\text{over the log's } n \text{ rows } (s_j,a_j,r_j)\text{: each reward weighted by new probability over old}}}
 \end{aligned}$$
 
-::: widget offline-pictures {"mode":"reweight","scale":0.9}
+::: widget offline-pictures {"mode":"reweight","scale":0.8}
 Ten logged shifts on two set-points, and a new policy that would choose between them differently.
 :::
 
@@ -1394,7 +1451,7 @@ The rewards are the ones that were measured.
 :::
 
 ::: note
-The operator used set-point A on 80% of shifts (outcome 1) and B on 20% (outcome 3): the log's average is 1.4. The new policy uses B on 90%: its true value is 2.8. Weights: 0.1/0.8 = 0.125 for an A-shift, 0.9/0.2 = 4.5 for a B-shift. With exactly two B-shifts among the ten the estimate is 2.8; with one it is 1.46 and with three 4.14, more than the best possible outcome, so the whole estimate rests on two or three rare rows. Dividing by the sum of the weights (weighted importance sampling) gives 2.60, 2.80, 2.88: biased and much steadier. It is Lecture 6's importance ratio and Lecture 10's PPO ratio. The operator's probabilities must be known or estimated, and the new policy must not put mass where the operator put none.
+Press 1 is the identity of Q2's importance-weight slide with f the reward: multiply and divide by π_β. In Q2 the tilted policy was π_β times a factor, so π_β cancelled from the ratio and no model of the operator was needed; here π is any new policy and π_β stays in the denominator, so the operator's probabilities must be recorded or estimated. Press 2 replaces the average under π_β by the log's rows. The operator used set-point A on 80% of shifts (outcome 1) and B on 20% (outcome 3): the log's average is 1.4. The new policy uses B on 90%: its true value is 2.8. Weights: 0.1/0.8 = 0.125 for an A-shift, 0.9/0.2 = 4.5 for a B-shift. With exactly two B-shifts among the ten the estimate is 2.8; with one it is 1.46 and with three 4.14, more than the best possible outcome, so the whole estimate rests on two or three rare rows. Dividing by the sum of the weights (weighted importance sampling) gives 2.60, 2.80, 2.88: biased and much steadier. It is Lecture 6's importance ratio and Lecture 10's PPO ratio. The operator's probabilities must be known or estimated, and the new policy must not put mass where the operator put none.
 :::
 
 ### Over many steps the weights multiply, and a few episodes carry everything
@@ -1411,6 +1468,27 @@ One ratio per step, multiplied along the episode.
 
 ::: note
 The widget's problem: H decisions, two actions, the operator a coin flip, the new policy choosing the good action nine times in ten; the per-step ratio is 1.8 or 0.2. With 200 logged episodes the root-mean-square error of ordinary importance sampling is 0.07 at H = 1 and 636 at H = 24, where the value being estimated is 21.6; the error passes the value between H = 10 and 11, which is the vertical line in the picture. The widget draws these two curves only; the mount option "all" shows five estimators. Dropping the ratios of later steps from earlier rewards (per-decision), normalising the weights, or adding a model (doubly robust; Jiang and Li, 2016) lowers the curve and does not change its shape. A plainer count for the class: if the new policy is deterministic and the operator flipped a coin at each of T steps, one logged episode in 2^T is usable: a thousand at T = 10, a million at T = 20. Estimating one ratio for the state distribution instead of a product over steps (Liu et al., 2018; DualDICE, 2019) avoids the product and needs a learned ratio in its place.
+:::
+
+### The weight's average stays one, and its square grows exponentially
+{math: compact}
+
+$$\begin{aligned}
+&\mathrlap{\scriptstyle \rho_t=\pi(a_t\mid s_t)/\pi_\beta(a_t\mid s_t)\ \text{the ratio at step } t;\quad \text{steps independent, as in the widget};\quad D=\sum_a\pi_\beta(\pi/\pi_\beta-1)^2 \text{ as in CQL's guarantee}}\\[4pt]
+W&=\rho_1\,\rho_2\cdots\rho_H &&\red{\scriptstyle\text{the weight of an episode: one ratio per step}}\\
+\step{1}{\E_{\pi_\beta}\big[W\big]}&\step{1}{=\textstyle\prod_t\E_{\pi_\beta}[\rho_t]=1^H=1} &&\step{1}{\red{\scriptstyle\E_{\pi_\beta}[\rho_t]=\sum_a\pi_\beta\,\pi/\pi_\beta=\sum_a\pi=1\text{: the estimate is unbiased}}}\\
+\step{2}{\E_{\pi_\beta}\big[W^2\big]}&\step{2}{=\textstyle\prod_t\E_{\pi_\beta}\big[\rho_t^2\big]=\big(1+D\big)^H} &&\step{2}{\red{\scriptstyle\E_{\pi_\beta}[\rho_t^2]=\sum_a\pi^2/\pi_\beta=1+D\text{: the spread grows exponentially in } H}}
+\end{aligned}$$
+
+::: reveal
+::: keypoint
+On average the weights are right, so the estimate is unbiased.
+==Their spread is multiplied by $1+D$ at every step, so a few episodes with large weights decide the average.==
+:::
+:::
+
+::: note
+Press 1: under the operator the ratio averages to one at every step, Σ_a π_β · π/π_β = Σ_a π = 1, and the average of a product of independent factors is the product of their averages. Press 2: the same for the squares, Σ_a π_β · (π/π_β)² = Σ_a π²/π_β, which is 1 + D with D the sum of CQL's guarantee slide. On the widget's problem the ratio is 1.8 or 0.2, each half the time: E[ρ²] = (1.8² + 0.2²)/2 = 1.64, so D = 0.64 and E[W²] = 1.64^H: 1.64 at H = 1, about 140 at H = 10, about 140,000 at H = 24, while E[W] stays 1. The standard error of an average of n episodes scales with the square root of E[W²]/n, which is the straight line on the last slide's logarithmic axis. D measures how far the new policy is from the operator: the further, the faster the product blows up. With states in the picture the steps are not independent, and the same argument gives the same growth with D replaced by its average along the trajectory.
 :::
 
 ### No estimator can score an action the log never took

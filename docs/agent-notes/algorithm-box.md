@@ -33,5 +33,15 @@ the note.
 vocabulary and the act/learn/move order across a chapter; light one line only; put implementation
 tricks (backward passes, index conventions) in the footer or the note, never in the body. A box
 should be at most ten lines; if it needs more, the slide wants two boxes or a flow.
+**2026-12-02, from Ch 12's weighted-cloning box.** Its last line read "the policy: raise
+e^{A/λ} log π_θ(a | s) on the logged (s, a)", and the professor's verdict was that *raise* is
+abstract: a box must state the algorithm exactly, clearly enough to program from it. Every update
+line is now an assignment in Lecture 10's form, `θ ← θ + α_θ ∇_θ (1/N) Σ_i […]`, with the batch
+rows indexed, the step sizes in the input line, every intermediate quantity given its own line
+(the target y_i, the baseline's regression, the advantage A_i), and a footer or margin note saying
+which quantities are numbers with no gradient through them. No *raise*, *lower* or *fit … to* in a
+box. Ch 12's four boxes with such verbs were rewritten (weighted cloning, TD3+BC, CQL, IQL); a
+quantity "averaged over the logged actions at s" became the regression that computes it.
+
 Related: [algorithm-relations-as-a-ladder](algorithm-relations-as-a-ladder.md),
 [label-every-formula-block](label-every-formula-block.md).

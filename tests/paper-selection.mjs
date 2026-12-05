@@ -29,7 +29,7 @@ order('ch08',['Double DQN —','What comes after DQN']);
 order('ch10',['A deterministic actor explores','TD3 — keep','Calculate a TD3 target','SAC — reward','SAC in the learning loop','PPO and SAC —','Appendix —']);
 order('ch11',['Dyna — the same update','MBPO — branch','Dreamer — learn','What imagination teaches','From Dreamer to DreamerV3','Appendix —']);
 for(const h of ['Guided policy search — solve','What makes it work —','The teacher that watches'])advanced('ch11',h);
-order('ch12',['First answer —','Second answer —','Ask for a return —','Fit a network to the tilted policy','TD3+BC —','CQL —','IQL —','Importance sampling —','Reading guide —']);
+order('ch12',['First answer —','Second answer —','Ask for a return —','Algorithm — advantage-weighted','TD3+BC —','CQL —','IQL —','Importance sampling —','Reading guide —']);
 const checks=[];
 function near(name,actual,expected,tol=1e-9){assert.ok(Math.abs(actual-expected)<tol,`${name}: ${actual} != ${expected}`);checks.push({name,actual,expected});}
 // Distances from coordinates, independently of the displayed simplified expressions.

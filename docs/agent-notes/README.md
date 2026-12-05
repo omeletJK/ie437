@@ -22,7 +22,7 @@ note in the same commit as the change, so a clone always carries the current rul
 - [One idea per line when contrasting](one-idea-per-line.md) — two concepts set against each other get two sentences on two lines, not one run joined by a semicolon
 - [One sentence, one line](one-sentence-per-line.md) — no sentence starts mid-line and no word is stranded by a wrap; `lede`, `small` and captions now break where the source breaks, as keypoints do (Ch 8, 2026-11-11)
 - [Formula, then algorithm, then the moving picture](formula-then-algorithm-then-demo.md) — an animated demo of a procedure comes after the labelled update rule and an algorithm box in the standard form (Ch 7 policy evaluation, 2026-11-09)
-- [algorithm-box](algorithm-box.md) — pseudocode as structure: keyword column, indentation for scope, one lit update line; `::: algorithm` replaced the ten `::: block Algorithm` panels (2026-11-11)
+- [algorithm-box](algorithm-box.md) — pseudocode as structure: keyword column, indentation for scope, one lit update line; `::: algorithm` replaced the ten `::: block Algorithm` panels (2026-11-11); since 2026-12-02 every update line is an assignment one can program from, never *raise* or *lower*
 
 ## Decisions about the course, the repository and the packages
 
