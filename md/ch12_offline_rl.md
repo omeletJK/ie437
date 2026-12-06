@@ -1213,13 +1213,13 @@ The log is made of episodes, so it also holds the action taken next, $a'$: let t
 
 ::: reveal
 ::: keypoint
-The target now reads one action, and the log took it.
-==It is Lecture 8's SARSA on the log: it evaluates the two shifts as they are, and it does not improve on them.==
+It is Lecture 8's SARSA on the log: it evaluates the two shifts as they are.
+==That value already allows one improvement step, and an expectile in place of the average turns it into the value of the best logged actions.==
 :::
 :::
 
 ::: note
-y = r + γQ(s', a'_logged) evaluates the behaviour that produced the log; in Lecture 8's terms it is SARSA, the on-policy target, applied to somebody else's episodes. Used once and followed by one step of improvement it is a respectable method (Brandfonbrener et al., "Offline RL without off-policy evaluation", NeurIPS 2021), and it is the critic behind Q2's weighted cloning on the heater. Improvement needs a max, and the max is what read unseen actions. The question for the next slide: is there something between the average over the logged actions and their maximum that can be computed from the logged actions alone?
+y = r + γQ(s', a'_logged) evaluates the behaviour that produced the log; in Lecture 8's terms it is SARSA, the on-policy target, applied to somebody else's episodes. The target reads one action, and the log took it. The obvious objection: the operator may be a poor policy, so why learn its value? Two answers, one per line of the keypoint. First, Lecture 7's policy improvement theorem: a policy that favours, at each state, the logged actions this critic rates above average is at least as good as the operator. That is Q2's weighted cloning, and on the heater it reaches a gain of 0.43 and earns −0.91, better than either shift (night −1.58, day −0.93). Used once and followed by one such step it is a respectable method on the benchmarks (Brandfonbrener et al., "Offline RL without off-policy evaluation", NeurIPS 2021). Second, the next two slides replace the average over the logged actions by an expectile: as τ → 1 the target becomes the best logged action's value, so the critic evaluates the best policy that uses only logged actions, not the operator. On the heater V at x = 1 climbs from −2.26 at τ = 0.5 to −1.64 at τ = 0.99, above the day shift's −1.72 and near the optimum's −1.59. What it cannot do: find an action the log never took at a state.
 :::
 
 ### The expectile of two logged values — where the two weighted misses balance

@@ -988,3 +988,14 @@ as a penalty; Q3's chain (one pull, CQL's hand-set weight, the ensemble's minimu
 the model, then never ask) needs it; CS285 and CMU 10-403 teach it in their offline lectures. The
 old title, "The same rule on Lecture 11's model — MOPO", read as a return to Lecture 11, so the
 slide is now "Model-based offline RL — lower the reward where Lecture 11's model is unsure".
+
+## Revision — why evaluate the operator (2026-12-07)
+
+The professor asked, on the slides before IQL: the logged next action gives the critic of the
+operator, which may be a poor policy, so why is it a good strategy? Slide "Use the logged next
+action" ended on "it does not improve on them" and left that question open. Its keypoint now
+answers it: one improvement step on that value already beats the operator (Lecture 7's policy
+improvement; Q2's weighted cloning on the heater, gain 0.43, earns −0.91 against −1.58 and −0.93),
+and an expectile in place of the average turns the critic into the value of the best logged
+actions (V at x = 1 from −2.26 at τ = 0.5 to −1.64 at τ = 0.99; day shift −1.72, optimum −1.59).
+The note gives both with their numbers and the limit (no action the log never took).
