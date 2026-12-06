@@ -978,3 +978,13 @@ Ch 12 is 91 slides with dividers after this revision (three new slides). Walk cl
 console errors 0. `tests/paper-selection.mjs`: the Ch 12 line named "Fit a network to the tilted
 policy", a heading the Q2 rework renamed; it now names "Algorithm — advantage-weighted". The test
 still stops earlier, on Ch 8 ("What comes after DQN"), which is the Ch 8 session's.
+
+## Revision — the MOPO slide named as model-based offline RL (2026-12-07)
+
+The professor asked whether MOPO belongs in Ch 11, since it is model-based. It stays in Ch 12:
+everything but the penalty is Lecture 11's recipe (ensemble, short branched rollouts, SAC), and
+the one thing it adds answers the offline problem; Ch 11's closing already hands σ_m to Lecture 12
+as a penalty; Q3's chain (one pull, CQL's hand-set weight, the ensemble's minimum, the same rule on
+the model, then never ask) needs it; CS285 and CMU 10-403 teach it in their offline lectures. The
+old title, "The same rule on Lecture 11's model — MOPO", read as a return to Lecture 11, so the
+slide is now "Model-based offline RL — lower the reward where Lecture 11's model is unsure".

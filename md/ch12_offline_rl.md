@@ -1148,7 +1148,7 @@ Their minimum is a mean minus a multiple of their spread: Lecture 5's $\mu-\kapp
 SAC-N and EDAC, Eq. 3: for Gaussian critics E[min_j Q_j] ≈ m − c(N)·σ, with a multiplier that grows with N. On the heater the five critics differ by 0.02 at the logged actions and by 1.1 at u = −2, where their minimum is −2.8 and the truth −6.4: lower than any single critic, still far too high. That is Lecture 5's "In our toy, the alarm is too quiet": the spread is a signal, not a calibrated bound, and it is weakest where it matters most. In the paper the number of critics needed was 5 to 20 on two locomotion tasks and 100 to 1,000 on a third; EDAC's contribution is a term that keeps the critics' gradients from aligning, which cuts the number about tenfold. PBRL (ICLR 2022) is the same idea with bootstrapped critics.
 :::
 
-### The same rule on Lecture 11's model — MOPO
+### Model-based offline RL — lower the reward where Lecture 11's model is unsure
 {sub: Yu, Thomas, Yu, Ermon, Zou, Levine, Finn and Ma, “MOPO: Model-Based Offline Policy Optimization” · NeurIPS 2020}
 
 ::: paper
