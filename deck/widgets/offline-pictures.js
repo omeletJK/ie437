@@ -132,6 +132,11 @@
                      weighted τ, "too low costs τ", the left 1 − τ, "too high
                      costs 1 − τ", redrawn with τ. reset() returns to the
                      start; finish() shows τ = 0.9.  760 × 240 under the bar.
+                     opts.names "iql" is the same picture with IQL's symbols
+                     (slide 3.14b): the bars "Q(s,a₁) = 2" and "Q(s,a₂) = 6"
+                     under "the critic at the two actions the log holds at s",
+                     the level "V(s), the τ-expectile", the loss's axis
+                     "Q(s,a) − V(s)".
    mode "mopo"       the same rule on a learned model (slide 3.10): Ch 11's
                      cluster picture as a schematic, no numbers on the axes.
                      The next state against the state; a green band, "the
@@ -645,14 +650,18 @@ IE437.widget('offline-pictures', function (host, opts) {
       word(g, px - 7, Y(v) + 3.5, String(v), { 'text-anchor': 'end', 'font-size': 10.5, fill: SLATE });
     });
     word(g, 22, py + ph / 2, 'value', { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE, transform: 'rotate(-90 22 ' + (py + ph / 2) + ')' });
-    [[px + 100, 2, 'one logged action, worth 2'], [px + 250, 6, 'another, worth 6']].forEach(function (b) {
+    var IQL = opts.names === 'iql';   /* the same picture with IQL's symbols: the bars are the critic at the logged actions, the level is V(s) */
+    [[px + 100, 2, 'one logged action, worth 2', ['$Q(s,a_1)=2']], [px + 250, 6, 'another, worth 6', ['$Q(s,a_2)=6']]].forEach(function (b) {
       E('rect', { x: b[0] - BW / 2, y: Y(b[1]), width: BW, height: b[1] / 7 * ph, fill: GREEN, 'fill-opacity': .16, stroke: GREEN, 'stroke-width': 1.5 }, g);
-      word(g, b[0], py + ph + 17, b[2], { 'text-anchor': 'middle', 'font-size': 10.5, fill: GREEN });
+      if (IQL) mix(g, b[0], py + ph + 17, b[3], { 'text-anchor': 'middle', 'font-size': 10.5, fill: GREEN });
+      else word(g, b[0], py + ph + 17, b[2], { 'text-anchor': 'middle', 'font-size': 10.5, fill: GREEN });
     });
+    if (IQL) word(g, px + pw / 2, py + 14, 'the critic at the two actions the log holds at s', { 'text-anchor': 'middle', 'font-size': 10.5, fill: GREEN });
     E('line', { x1: px + 14, x2: px + pw - 14, y1: Y(4), y2: Y(4), stroke: SLATE, 'stroke-width': 1.4, 'stroke-dasharray': '6 4' }, g);
     word(g, px + pw - 16, Y(4) + 14, 'the mean', { 'text-anchor': 'end', 'font-size': 10.5, fill: SLATE });
     E('line', { x1: px + 14, x2: px + pw - 14, y1: Y(m), y2: Y(m), stroke: BLUE, 'stroke-width': 2.6, 'stroke-linecap': 'round' }, g);
-    mix(g, px + pw - 16, Y(m) - 7, ['the ', '$\\tau', '-expectile'], { 'text-anchor': 'end', 'font-size': 12, fill: BLUE, 'font-weight': 600 });
+    if (IQL) mix(g, px + 14, Y(m) - 7, ['$V(s)', ', the ', '$\\tau', '-expectile'], { 'font-size': 12, fill: BLUE, 'font-weight': 600 });   /* on the left, clear of the tall bar */
+    else mix(g, px + pw - 16, Y(m) - 7, ['the ', '$\\tau', '-expectile'], { 'text-anchor': 'end', 'font-size': 12, fill: BLUE, 'font-weight': 600 });
     /* right: the loss on one logged value, heavier on the side where the fit is too low */
     var cx = 632, hw = 106, qy = 42, qh = 124, base = qy + qh, K = 40, j;
     word(g, cx, 22, 'the loss on one logged value', { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE });
@@ -666,7 +675,8 @@ IE437.widget('offline-pictures', function (host, opts) {
     });
     mix(g, cx - hw / 2 - 2, base + 18, ['too high costs ', '$1 - \\tau'], { 'text-anchor': 'middle', 'font-size': 10.5, fill: BLUE });
     mix(g, cx + hw / 2 + 4, base + 18, ['too low costs ', '$\\tau'], { 'text-anchor': 'middle', 'font-size': 10.5, fill: BLUE });
-    word(g, cx, base + 38, 'the logged value minus the fit', { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE });
+    if (IQL) mix(g, cx, base + 38, ['$Q(s,a)-V(s)'], { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE });
+    else word(g, cx, base + 38, 'the logged value minus the fit', { 'text-anchor': 'middle', 'font-size': 10.5, fill: SLATE });
     var out = host.querySelector('[data-m]'); if (out) out.textContent = 'expectile ' + m.toFixed(1);
   }
 

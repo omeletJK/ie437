@@ -1076,3 +1076,46 @@ operator and a deterministic new policy, one logged episode in 2^H follows it al
 weight 2^H, every other zero. The (1 + D)^H statement and its numbers (1.64^H) moved to that
 slide's note for a student who asks. Same rule as the curse-of-dimensionality demo: a literal count
 over a derived statistic.
+
+## Revision — importance sampling and the horizon, made legible (2026-12-07)
+
+The professor could not tell what the importance-sampling slide and the horizon slide were for;
+the horizon slide was "only a picture". Two causes. The engine walks a widget's steps after the
+slide's reveals, so the importance-sampling keypoint ("the second row … the third row") appeared
+before the picture's second and third rows, and the slide also stepped a formula before the
+picture. The horizon slide's claim, a few episodes carry everything, had no episodes in its
+picture: an error curve on a log axis, with the problem it measures only in the note.
+
+- Engine: an opt-in slide attribute `{widget: first}` (build.mjs writes `data-wfirst`; deck.js
+  `showStep` walks the widget's steps before the reveals). No existing slide changes; documented in
+  `md/_SCHEMA.md`. Used on the three Q4 picture slides (reweight, episodes, support).
+- Importance sampling is two slides: the ten-shift picture alone (log, new policy, log recounted),
+  keypoint after the third row; then the formula, each line labelled with the picture's row it
+  generalises, keypoint on what it needs (π_β known, the new actions present in the log).
+- The horizon slide is a new `ope-variance` mode `episodes`: 200 logged episodes as strips, one
+  cell per step, blue where the operator's coin matched a deterministic new policy; presses
+  H = 1, 4, 10; seed 27 gives 102, 12, 0 matches, estimates 1.02, 3.84, 0 against 1, 4, 10. The
+  error curve (default view) is no longer mounted; its numbers and the (1 + D)^H statement are in
+  the note. Ch 12 is 93 slides.
+
+## Revision — the expectile picture carried into IQL's losses (2026-12-07)
+
+The professor liked the expectile picture and could not see how it became the IQL card: the
+three losses arrived as pseudocode. Two slides now sit between the picture and the card, each
+one piece of the picture renamed.
+
+- "The picture in IQL's symbols — the bars are the critic, the level is V(s)": the `expectile`
+  widget with `names: "iql"` (the bars "Q(s,a₁) = 2", "Q(s,a₂) = 6" under "the critic at the two
+  actions the log holds at s", the level "V(s), the τ-expectile" on the left where it clears the
+  tall bar, the loss's axis "Q(s,a) − V(s)"), opened at τ = 0.8, with L_V above it glossed "the
+  picture's loss, added over every logged pair".
+- "The target reads the level at the next state — no action there at all": the `backup-tree`
+  `insample` mode from step 2, the cone V(s′) and the target y = r + γV(s′), which the mode had
+  always held for this slide (the schema's "3.15") and nothing mounted. The keypoint carries the
+  SARSA-on-the-log / Q-learning-over-logged-actions reading that the card used to.
+- The card's glosses now name the pieces (the level, the target, the actions above the level)
+  and its keypoint says "three losses, one per piece of the picture".
+
+Engine lessons: a title with inline maths is 4 px taller than a plain one, and a keypoint line
+with \tfrac12 is 4 px taller than one with 0.5; on a backup-tree slide (figure 324 px tall) either
+tips the fill past its box. Both were removed. Ch 12 is 95 slides. Walk clean, wrap 0 / 0.

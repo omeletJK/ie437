@@ -545,7 +545,9 @@ function build(file) {
     if (kickN && kick.toUpperCase() === kickN.toUpperCase()) kick = '';   // no "CLOSING CLOSING"
     /* a dense derivation slide may step its equations back down a size */
     const mcls = s.attrs.math === 'compact' ? ' mcompact' : '';
-    return '<section class="slide' + (dark ? ' dark' : '') + mcls + '" data-layout="' + esc(layout) + '" data-i="' + i + '">\n' +
+    /* {widget: first}: the deck walks the widget's steps before the slide's reveals */
+    const wfirst = s.attrs.widget === 'first' ? ' data-wfirst' : '';
+    return '<section class="slide' + (dark ? ' dark' : '') + mcls + '" data-layout="' + esc(layout) + '" data-i="' + i + '"' + wfirst + '>\n' +
       '  <div class="kicker"><span class="tick"></span>' + (kickN ? '<span class="kn">' + esc(kickN) + '</span>' : '') +
       '<span>' + esc(kick) + '</span><span class="kx">' + label + '</span></div>\n' +
       '  <h1 class="head rise">' + mdInline(s.title) +

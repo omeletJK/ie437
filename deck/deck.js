@@ -493,18 +493,22 @@
   }
   function stepsOn(i) { return FRAGS[i].length + wsteps(slides[i]); }
 
+  /* A slide marked {widget: first} (data-wfirst) walks its widget's steps
+     before its reveals, so a keypoint under a stepped picture appears once
+     the picture is complete. Without the mark the reveals come first. */
   function showStep(sl, k, animate) {
     var groups = FRAGS[cur], F = groups.length;
+    var WF = sl.hasAttribute('data-wfirst') ? wsteps(sl) : 0;
     groups.forEach(function (g, i) {
       g.forEach(function (f) {
         if (!animate) f.style.transition = 'none';
-        f.classList.toggle('on', i < k);
+        f.classList.toggle('on', i < k - WF);
         if (!animate) requestAnimationFrame(function () { f.style.transition = ''; });
       });
     });
     LIVE.forEach(function (w) {
       if (!w.__host || !sl.contains(w.__host) || !w.step) return;
-      var i = Math.max(0, Math.min(w.steps || 0, k - F));
+      var i = Math.max(0, Math.min(w.steps || 0, WF ? k : k - F));
       try { w.step(i); } catch (e) { }
     });
   }

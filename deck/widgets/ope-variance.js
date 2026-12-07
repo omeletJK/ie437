@@ -327,5 +327,65 @@ IE437.widget('ope-variance', function (host, opts) {
     };
   }
 
-  return opts.all ? full() : simple();
+  /* =====================================================================
+     {"mode": "episodes"}: which logged episodes count, by a literal count
+     200 logged episodes, one strip each, one cell per step. The operator
+     flips a coin at every step; the new policy always takes the good
+     action, which pays 1, so its value is H. A cell is blue where the coin
+     matched the new policy. An episode counts only if every cell is blue,
+     and then with weight 2^H; every other episode has weight 0. Stepped:
+     H = 1, 4, 10. The coins are drawn once, so an episode that fails at
+     H = 4 still fails at H = 10. Seed 27: 102, 12 and 0 matches
+     (expected 100, 12.5, 0.2); estimates 1.02, 3.84, 0 against 1, 4, 10.
+     ===================================================================== */
+  function episodes() {
+    var HS = [1, 4, 10], N = 200, COLS = 10, ROWS = 20, HM = 10, j, t;
+    var R = IE437.rng(opts.seed || 27), coin = [];
+    for (j = 0; j < N; j++) { var c = []; for (t = 0; t < HM; t++) c.push(R() < 0.5); coin.push(c); }
+    function matches(H) { var m = 0; for (j = 0; j < N; j++) if (coin[j].slice(0, H).every(Boolean)) m++; return m; }
+    if (typeof IE437.__probe === 'function') IE437.__probe({ matches: matches });
+    host.innerHTML =
+      '<div class="wbar"><span class="wt">Importance sampling over H steps: which logged episodes count</span></div>' +
+      '<div class="wbody"><div style="display:flex;justify-content:center"><div data-c></div></div></div>';
+    var W = 860, HT = 262, sv = IE437.svg(W, HT);
+    host.querySelector('[data-c]').appendChild(sv);
+    var X0 = 16, Y0 = 26, SW = 50, SG = 8, RH = 8, RG = 3.2, PX0 = X0 + COLS * (SW + SG) + 22;
+    function txt(x, y, str, a) {
+      var o = { x: x, y: y, 'font-size': 12.5, fill: INK, text: str };
+      for (var k in a) o[k] = a[k];
+      E('text', o, sv);
+    }
+    function draw(k) {
+      clear(sv);
+      var H = HS[k], m = matches(H), wt = Math.pow(2, H), est = m * wt * H / N, cw = SW / H;
+      txt(X0, 14, '200 logged episodes, one strip each, one cell per step: blue where the operator’s coin matched the new policy',
+        { 'font-size': 11.5, fill: SLATE });
+      for (j = 0; j < N; j++) {
+        var x = X0 + (j % COLS) * (SW + SG), y = Y0 + Math.floor(j / COLS) * (RH + RG), all = true;
+        for (t = 0; t < H; t++) {
+          var hit = coin[j][t]; all = all && hit;
+          E('rect', { x: x + t * cw + (H > 1 ? .5 : 0), y: y, width: cw - (H > 1 ? 1 : 0), height: RH,
+            fill: hit ? BLUE : INK, 'fill-opacity': hit ? .5 : .1 }, sv);
+        }
+        if (all) E('rect', { x: x - 1.5, y: y - 1.5, width: SW + 3, height: RH + 3, fill: 'none', stroke: BLUE, 'stroke-width': 1.8, rx: 1.5 }, sv);
+      }
+      var none = m === 0, col = none ? RED : INK;
+      txt(PX0, 44, 'H = ' + H + (H === 1 ? ' step' : ' steps') + ' per episode', { 'font-size': 17, 'font-weight': 700 });
+      txt(PX0, 78, 'blue at every step: ' + m + ' of 200', { 'font-size': 14, 'font-weight': 700, fill: none ? RED : BLUE });
+      txt(PX0, 97, 'expected 200 / ' + wt.toLocaleString('en-GB') + ' = ' + (N / wt).toFixed(N / wt >= 1 ? 1 : 2), { fill: SLATE });
+      txt(PX0, 128, (none ? 'a match would count ' : 'each counts ') + wt.toLocaleString('en-GB') + ' times,', {});
+      txt(PX0, 146, 'every other episode 0 times', {});
+      txt(PX0, 182, 'estimate ' + (est === 0 ? '0' : est >= 10 ? est.toFixed(1) : est.toFixed(2)), { 'font-size': 15, 'font-weight': 700, fill: col });
+      txt(PX0 + 128, 182, 'truth ' + H, { 'font-size': 15, 'font-weight': 700, fill: INK, 'fill-opacity': .75 });
+      if (none) {
+        txt(PX0, 212, 'one match more, and it is ' + (wt * H / N).toFixed(1), { fill: RED, 'font-weight': 600 });
+        txt(PX0, 230, 'the log holds no evidence either way', { fill: RED, 'font-weight': 600 });
+      }
+    }
+    draw(0);
+    return { steps: HS.length - 1, step: function (i) { draw(Math.max(0, Math.min(HS.length - 1, i | 0))); },
+      reset: function () { draw(0); }, finish: function () { draw(HS.length - 1); } };
+  }
+
+  return opts.mode === 'episodes' ? episodes() : opts.all ? full() : simple();
 });
