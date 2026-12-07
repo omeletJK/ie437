@@ -25,7 +25,7 @@ questions:
   - What breaks?
   - Constrain the policy?
   - Constrain the value?
-  - How would you know?
+  - Evaluate it from the log?
 ---
 
 ### Offline Reinforcement Learning
@@ -110,7 +110,7 @@ Lecture 0's given-ledger has a row called the right to query. It went dark in Le
 
 ::: lede
 Run what we have on a log and find the term that fails.
-Then keep the policy where the log is, lower the value where the log has no data, and check the result before it runs.
+Then keep the policy where the log is, lower the value where the log has no data, and evaluate the result from the log.
 Four questions, and each opens on what the one before it leaves.
 :::
 
@@ -1004,7 +1004,7 @@ Without the penalty the policy climbs out to where the critic is too high.
 :::
 
 ::: note
-Checked in node. The learner is CQL in its actor-critic form on the heater: the critic is fitted to r + γQ(x', π(x')) with the bracket of the last slide added, and a linear actor u = −kx climbs the critic with no cloning term at all. Without the penalty the actor settles at a gain of 1.22 (action −1.22 at x = 1), where the critic says −0.86 and the truth is −2.56. With α = 0.003 the critic at that action falls to −1.57, at the logged actions it reads −1.74 and −2.05 against a truth of −1.68 and −2.06, and the actor settles at 0.575, next to the optimum 0.588. Off the log the conservative critic is still above the truth (−2.2 against −6.4 at u = −2): it is lowered where the policy looked, not everywhere. The hold-up term matters little on this problem (the critic without it differs by 0.02); its job is to keep the logged values from sinking with the rest, and it is what makes the bound of two slides on a bound on the policy's value. Same figure format as Lecture 5's "Three terms, three fits".
+Checked in node. The learner is CQL in its actor-critic form on the heater: the critic is fitted to r + γQ(x', π(x')) with the bracket of the last slide added, and a linear actor u = −kx climbs the critic with no cloning term at all. Without the penalty the actor settles at a gain of 1.22 (action −1.22 at x = 1), where the critic says −0.86 and the truth is −2.56. With α = 0.003 the critic at that action falls to −1.57, at the logged actions it reads −1.74 and −2.05 against a truth of −1.68 and −2.06, and the actor settles at 0.575, next to the optimum 0.588. Off the log the conservative critic is still above the truth (−2.2 against −6.4 at u = −2): it is lowered where the policy looked, not everywhere. The hold-up term matters little on this problem (the critic without it differs by 0.02); its job is to keep the logged values from sinking with the rest, and it is what makes the bound after the algorithm box a bound on the policy's value. Same figure format as Lecture 5's "Three terms, three fits".
 :::
 
 ### CQL is Lecture 5's COMs, with a Bellman target for the label
@@ -1061,16 +1061,10 @@ One term in the critic's loss, and the policy maximises as it always did.
 CQL Algorithm 1, on top of SAC for continuous actions and of QR-DQN for discrete ones. The paper samples ten uniform and ten policy actions per state for the soft maximum and uses a policy learning rate several times smaller than the critic's, which its theory asks for. Training is several times slower than TD3+BC's (4 h 11 min against 39 min in Fujimoto and Gu's table).
 :::
 
-### One backup solved at one state — each value moves with $\pi$ over $\pi_\beta$
-{math: compact}
-
-$$\begin{aligned}
-&\mathrlap{\scriptstyle \text{a table: one value } Q(s,a) \text{ per action};\quad \pi_\beta(a\mid s)>0\ \text{how often the log holds } a \text{ at } s;\quad \pi(a\mid s)\ \text{the policy's probability};\quad y(s,a)\ \text{the target, held fixed}}\\[4pt]
-\ell(Q)&=\tfrac12\sum_a\pi_\beta(a\mid s)\big(Q(s,a)-y(s,a)\big)^2+\alpha\sum_a\big(\pi(a\mid s)-\pi_\beta(a\mid s)\big)\,Q(s,a) &&\red{\scriptstyle\text{CQL's loss at } s\text{: its two averages as one sum}}\\
-\step{1}{0=\frac{\partial\ell}{\partial Q(s,a)}}&\step{1}{=\pi_\beta(a\mid s)\big(Q(s,a)-y(s,a)\big)+\alpha\big(\pi(a\mid s)-\pi_\beta(a\mid s)\big)} &&\step{1}{\red{\scriptstyle\text{one equation for each action}}}\\
-\step{2}{\hat Q(s,a)}&\step{2}{=y(s,a)-\alpha\Big(\red{\frac{\pi(a\mid s)}{\pi_\beta(a\mid s)}}-1\Big)} &&\step{2}{\red{\scriptstyle\text{divide by } \pi_\beta(a\mid s)\text{, solve}}}\\
-\step{3}{\textstyle\sum_a\pi_\beta(a\mid s)\,\hat Q(s,a)}&\step{3}{=\textstyle\sum_a\pi_\beta(a\mid s)\,y(s,a)-\alpha\big(1-1\big)} &&\step{3}{\red{\scriptstyle\text{on the log's average the penalty cancels}}}
-\end{aligned}$$
+### One state, two actions — each value moves with $\pi$ over $\pi_\beta$
+::: widget offline-pictures {"mode":"pushpull","scale":1.2}
+The operator chose A and B equally often and the new policy prefers A. One backup of CQL's critic at this state, with the target $y$ held fixed.
+:::
 
 ::: reveal
 ::: keypoint
@@ -1081,30 +1075,65 @@ Where it acts less often, the value is lifted.
 :::
 
 ::: note
-The card's objective for a table critic at one state, with the target y held fixed for one backup: the averages over the log and over the policy are sums weighted by π_β(a|s) and π(a|s). Press 1 differentiates with respect to one entry Q(s, a); only the terms with that action survive. Press 2 divides by π_β(a|s), which needs π_β(a|s) > 0. Press 3 averages the answer over the log's actions: Σ π_β(π/π_β − 1) = Σπ − Σπ_β = 1 − 1 = 0. This is the update the paper writes in §3.1 for the objective with both terms, Q̂ = B^π Q̂ − α(π/π̂_β − 1), the step behind Theorem 3.2. The ratio is the one of Q2's importance weight. Two limits. An action the log never holds (π_β = 0) has no fit term, its derivative is απ > 0 at every value, and the value sinks without bound: the theory assumes the policy acts only where the log has data. And this is a table: on the heater the critic is a set of features shared between actions, so the push-down is spread and bounded, which is the slice picture after the card.
+A table critic at one state with two actions, the target held fixed for one backup, so that the card's objective can be solved by hand. The operator's probabilities are 0.5 and 0.5, the policy's 0.8 and 0.2, so the ratios are 1.6 and 0.4 and the moves are −0.6α and +0.6α; averaged the operator's way they cancel, 0.5(−0.6α) + 0.5(+0.6α) = 0. The next slide is the same in symbols. Two limits worth saying aloud. An action the log never holds has no fit term, only the push-down, and its value sinks without bound: the theory assumes the policy acts only where the log has data. And this is a table: on the heater the critic is a set of features shared between actions, so the push-down is spread and bounded, which is the slice picture before the card.
 :::
 
-### What CQL guarantees — the policy's value is not overstated
+### The same in symbols — one backup solved at one state
 {math: compact}
 
 $$\begin{aligned}
-&\mathrlap{\scriptstyle \hat V(s)=\sum_a\pi(a\mid s)\,\hat Q(s,a)\ \text{what the critic says of its policy};\quad V^\pi(s)\ \text{the policy's true value}}\\[4pt]
-\hat V(s)&=\textstyle\sum_a\pi(a\mid s)\,y(s,a)-\alpha\sum_a\pi(a\mid s)\Big(\frac{\pi(a\mid s)}{\pi_\beta(a\mid s)}-1\Big) &&\red{\scriptstyle\text{the last slide's } \hat Q\text{, averaged over the policy's actions}}\\
-\step{1}{}&\step{1}{=\textstyle\sum_a\pi(a\mid s)\,y(s,a)-\alpha\,\red{D(s)},\qquad D(s)=\sum_a\pi_\beta(a\mid s)\Big(\frac{\pi(a\mid s)}{\pi_\beta(a\mid s)}-1\Big)^2\ \ge 0} &&\step{1}{\red{\scriptstyle\text{the same sum as a square: both are } \sum_a\pi^2/\pi_\beta-1}}\\
-\step{2}{\hat V(s)}&\step{2}{=\textstyle\sum_a\pi(a\mid s)\big[r(s,a)-\alpha D(s)+\gamma\,\E_{s'}\hat V(s')\big]} &&\step{2}{\red{\scriptstyle\text{the target } y=r+\gamma\,\E_{s'}\hat V(s')\text{: Bellman's equation, reward } r-\alpha D}}\\
-\step{3}{\hat V(s)}&\step{3}{=\E_\pi\Big[\textstyle\sum_t\gamma^t\big(r_t-\alpha D(s_t)\big)\ \Big|\ s_0=s\Big]=V^\pi(s)-\alpha\,\E_\pi\Big[\textstyle\sum_t\gamma^tD(s_t)\ \Big|\ s_0=s\Big]} &&\step{3}{\red{\scriptstyle\text{its solution: } \pi\text{'s value for that reward}}}\\
-\step{4}{\hat V(s)}&\step{4}{\le V^\pi(s)} &&\step{4}{\red{\scriptstyle\text{every } D\ge0\text{: a lower bound}}}
+\ell(Q)&=\tfrac12\textstyle\sum_a\pi_\beta(a\mid s)\big(Q(s,a)-y(s,a)\big)^2+\alpha\sum_a\big(\pi(a\mid s)-\pi_\beta(a\mid s)\big)\,Q(s,a) &&\red{\scriptstyle\text{the card's objective at one } s}\\
+\step{1}{0=\frac{\partial\ell}{\partial Q(s,a)}}&\step{1}{=\pi_\beta(a\mid s)\big(Q(s,a)-y(s,a)\big)+\alpha\big(\pi(a\mid s)-\pi_\beta(a\mid s)\big)} &&\step{1}{\red{\scriptstyle\text{one entry at a time; only its own terms survive}}}\\
+\step{2}{\hat Q(s,a)}&\step{2}{=y(s,a)-\alpha\Big(\red{\frac{\pi(a\mid s)}{\pi_\beta(a\mid s)}}-1\Big)} &&\step{2}{\red{\scriptstyle\text{the picture: } 1.6\to-0.6\alpha,\ 0.4\to+0.6\alpha}}\\
+\step{3}{\textstyle\sum_a\pi_\beta(a\mid s)\,\hat Q(s,a)}&\step{3}{=\textstyle\sum_a\pi_\beta(a\mid s)\,y(s,a)} &&\step{3}{\red{\scriptstyle\text{because } \sum_a\pi_\beta\big(\tfrac{\pi}{\pi_\beta}-1\big)=1-1=0}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-The bound is on the policy's average, not on every entry: the last slide lifted some entries.
+Three symbols: $y$ is the target, $\pi_\beta(a\mid s)$ how often the log holds the action, $\pi(a\mid s)$ how often the policy would choose it.
+==Their ratio is Q2's importance weight, now deciding how far each value moves.==
+:::
+:::
+
+::: note
+Press 1 differentiates with respect to one entry Q(s, a); only the terms with that action survive. Press 2 divides by π_β(a|s), which needs π_β(a|s) > 0. Press 3 averages the answer over the log's actions: Σ π_β(π/π_β − 1) = Σπ − Σπ_β = 1 − 1 = 0. This is the update the paper writes in §3.1 for the objective with both terms, Q̂ = B^π Q̂ − α(π/π̂_β − 1), the step behind Theorem 3.2.
+:::
+
+### What CQL guarantees — the policy's value is not overstated
+::: widget offline-pictures {"mode":"pushpull","variant":"value","scale":1.2}
+The same two actions. What the critic says of its policy is its average over the policy's own choices, 80:20.
+:::
+
+::: reveal
+::: keypoint
+Averaged the policy's way, the lift never makes up for the push: the critic's promise sits below the targets' average.
 ==A critic that understates can be compared safely, and one that overstates is Q1's failure.==
 :::
 :::
 
 ::: note
-Theorem 3.2 of the paper, for the objective with both terms and μ = π, here with exact backups. Press 1 is algebra: Σπ(π/π_β − 1) = Σπ²/π_β − 1, and Σπ_β(π/π_β − 1)² = Σπ²/π_β − 2 + 1 is the same number; written as an average of squares it cannot be negative, and it is zero only when the policy acts as the operator does. D(s) is the χ² divergence of π from π_β, the paper's D_CQL. Press 2 uses the backup's target, y = r + γ E_{s'} V̂(s'), so V̂ satisfies Bellman's equation for π with every reward lowered by αD; press 3 is Lecture 7's statement that the solution of that equation is the discounted sum of the rewards along the policy's trajectories. With sampled backups the paper adds a sampling-error term, and the bound holds when α is large enough to cover it. The paper says explicitly that Q̂ is not a pointwise lower bound, because the logged actions are pushed up (the last slide). The pointwise bound (Theorem 3.1) belongs to the objective with the push-down alone, which nobody runs. The theory is for tables and linear critics. In practice: the weight is hard to tune and results in different code bases differ (CORL, 2023); CMU's graduate course says outright that CQL is unstable and too conservative in practice; a pessimistic value starts too low when the system is later allowed to act, which is Q4's fine-tuning slide. In the papers of 2025 and 2026 CQL has left the main comparison tables, and it stays in use in applications and at scale (Kumar et al., ICLR 2023; Q-Transformer, CoRL 2023).
+The policy's average of the moves is 0.8(−0.6α) + 0.2(+0.6α) = −0.36α, and 0.36 is D(s) of the next slide: Σπ(π/π_β − 1) = 0.8 · 0.6 − 0.2 · 0.6, or as the average of squares 0.5 · 0.36 + 0.5 · 0.36. The log's average is untouched, the policy's is lowered, and the gap is proportional to how far the policy has moved from the operator. The next slide turns this one-state statement into a bound on the policy's value along its whole trajectory.
+:::
+
+### Why the promise stays below the truth — a tax on every step
+{math: compact}
+
+$$\begin{aligned}
+&\mathrlap{\scriptstyle \hat V(s)=\sum_a\pi(a\mid s)\,\hat Q(s,a)\ \text{what the critic says of its policy};\quad V^\pi(s)\ \text{the policy's true value}}\\[4pt]
+\hat V(s)&=\textstyle\sum_a\pi(a\mid s)\,y(s,a)-\alpha\,\red{D(s)},\qquad D(s)=\sum_a\pi_\beta(a\mid s)\Big(\frac{\pi(a\mid s)}{\pi_\beta(a\mid s)}-1\Big)^2\ \ge 0 &&\red{\scriptstyle\text{the last slide's average; an average of squares, } 0.36 \text{ in the picture}}\\
+\step{1}{\hat V(s)}&\step{1}{=\textstyle\sum_a\pi(a\mid s)\big[r(s,a)-\alpha D(s)+\gamma\,\E_{s'}\hat V(s')\big]} &&\step{1}{\red{\scriptstyle y=r+\gamma\,\E_{s'}\hat V(s')\text{: Bellman's equation for } \pi\text{, reward } r-\alpha D}}\\
+\step{2}{\hat V(s)}&\step{2}{=V^\pi(s)-\alpha\,\E_\pi\Big[\textstyle\sum_t\gamma^tD(s_t)\ \Big|\ s_0=s\Big]\ \le\ V^\pi(s)} &&\step{2}{\red{\scriptstyle\text{Lecture 7: its solution is the discounted sum; every } D\ge0}}
+\end{aligned}$$
+
+::: reveal
+::: keypoint
+The bound is on the policy's average, not on every entry: the picture lifted B.
+==The gap is $\alpha$ times the distance between $\pi$ and $\pi_\beta$, summed along the policy's own path.==
+:::
+:::
+
+::: note
+Theorem 3.2 of the paper, for the objective with both terms and μ = π, here with exact backups. The first line is algebra: Σπ(π/π_β − 1) = Σπ²/π_β − 1, and Σπ_β(π/π_β − 1)² = Σπ²/π_β − 2 + 1 is the same number; written as an average of squares it cannot be negative, and it is zero only when the policy acts as the operator does. D(s) is the χ² divergence of π from π_β, the paper's D_CQL. Press 1 uses the backup's target, y = r + γ E_{s'} V̂(s'), so V̂ satisfies Bellman's equation for π with every reward lowered by αD; press 2 is Lecture 7's statement that the solution of that equation is the discounted sum of the rewards along the policy's trajectories. With sampled backups the paper adds a sampling-error term, and the bound holds when α is large enough to cover it. The paper says explicitly that Q̂ is not a pointwise lower bound, because the logged actions are pushed up (the picture's B). The pointwise bound (Theorem 3.1) belongs to the objective with the push-down alone, which nobody runs. The theory is for tables and linear critics. In practice: the weight is hard to tune and results in different code bases differ (CORL, 2023); CMU's graduate course says outright that CQL is unstable and too conservative in practice; a pessimistic value starts too low when the system is later allowed to act, which is Q4's fine-tuning slide. In the papers of 2025 and 2026 CQL has left the main comparison tables, and it stays in use in applications and at scale (Kumar et al., ICLR 2023; Q-Transformer, CoRL 2023).
 :::
 
 ### On the heater's log — the weight is the dial
@@ -1405,7 +1434,7 @@ It cannot find an action better than both, which is its limit.
 The third and fourth options are Q1's failure: a max over all actions, or a value read between the logged actions. The explanation's last line is the trade every in-sample method makes.
 :::
 
-## Q4 — how would you know
+## Q4 — evaluate the policy from the log
 {short: Q4, num: Question 4}
 
 ::: qstrip 4
@@ -1555,6 +1584,29 @@ In the benchmarks the fitted value is the most reliable of them.
 Voloshin et al. (NeurIPS 2021) and Fu et al. (ICLR 2021) compared the estimators on many tasks: fitted Q evaluation is the most consistently reliable, no method is near an oracle, and in Fu et al. the rank correlation between estimated and true value falls from 0.69 on broad data to 0.25 on D4RL's logs. Hybrids (doubly robust) and marginalised ratios trade between the first two rows. Practical rules from Paine et al. (2020) and Kumar et al. (2021): keep candidate policies close to the data, re-evaluate them with fitted Q evaluation and not with their own critic, and watch the shape of a conservative critic over training (rising and then falling means overfitting). Most papers still choose their settings with online rollouts and report the scores as offline results; newer work asks that the online budget be stated (Kurenkov and Kolesnikov, ICML 2022).
 :::
 
+### Check — the set-point that was never used
+{q: 4}
+
+::: quiz The operator always chose set-point **A**, with reward $1$.<br>A new policy chooses **B** half of the time.<br>You estimate the new policy's value from the log by importance sampling.<br>What does the estimate say?
+- About $2$, because B is better than A
+- It depends on B's reward, which the weights recover
+- =$0.5$, whatever B would have paid: every logged row is an A with weight $0.5$
+- $1$, the log's average, because the weights sum to one
+No logged row is a B, so B's reward enters nowhere.
+If B pays $3$ the truth is $2$, and if B pays $-10$ the truth is $-4.5$: the estimate is $0.5$ in both cases.
+Overlap is an assumption about the log, and no estimator repairs its absence.
+:::
+
+::: note
+The last option is weighted importance sampling's answer, which is equally blind to B. Follow-up: what would have to be true of the log for the estimate to be trusted? The operator must have tried B sometimes, and we must know how often.
+:::
+
+## Closing
+{short: CLOSING}
+
+A log cannot prove a policy, so practice tests it on the real system in stages.\
+Then the four streams side by side, one sentence, and the map with its last cell filled.
+
 ### What deployed systems did — stay near the operator, then test in stages
 ::: table center
 | system | what was learned from | method family | how it was checked on the real system |
@@ -1627,48 +1679,6 @@ A value trained to be pessimistic starts too low, and the first new data unlearn
 The dip: CQL's values sit far below true returns, so the first online steps rescale the critic and the policy degrades meanwhile. Cal-QL clips the push-down at the behaviour's Monte Carlo value: one max added to CQL; best on 9 of 11 fine-tuning tasks. RLPD (Ball et al., ICML 2023) skips pre-training: an online learner with layer normalisation in the critic, half of each batch from the log and half from new data. WSRL (ICLR 2025) pre-trains, discards the log and warms up with a few thousand steps of the frozen policy. AWAC was written for this in 2020: methods with an explicit operator model improved slowly online. The most quoted number is from robot grasping (QT-Opt, 2018): 87% success from 580,000 logged grasps, 96% after 28,000 more of its own. Berkeley's course now gives this topic a third of its second lecture.
 :::
 
-### Which method first
-::: flow | | | |
-- **Clone** | the baseline to beat
-- !**TD3+BC, tuned** | one weight to tune
-- **IQL** | reads no unseen action
-- **A generator** | when the log has several ways to act
-- **Fine-tune** | if any interaction is allowed
-:::
-
-::: reveal
-::: keypoint
-Start with the simplest method, because its failures are easy to see.
-==Report three things with any result: what the log covers, how the policy was evaluated, and how many real trials were spent.==
-:::
-:::
-
-::: note
-A synthesis of the advice in the 2023 to 2026 literature, not one paper's: cloning first, because on realistic image-based logs offline RL often fails to beat it (D5RL, 2024); then TD3+BC or its tuned form ReBRAC, the strongest baselines on average with IQL (CORL, 2023; Park et al., 2024, on extraction); IQL where reading unseen actions is the main risk; a flow or diffusion policy (FQL) for multi-modal logs; RLPD or Cal-QL once online steps are allowed; and, before anything else on a long task, a shorter horizon. CQL has left the comparison tables and remains in applications. The three things to report are Q4 in one line: coverage, the estimator and its assumptions, the online budget.
-:::
-
-### Check — the set-point that was never used
-{q: 4}
-
-::: quiz The operator always chose set-point **A**, with reward $1$.<br>A new policy chooses **B** half of the time.<br>You estimate the new policy's value from the log by importance sampling.<br>What does the estimate say?
-- About $2$, because B is better than A
-- It depends on B's reward, which the weights recover
-- =$0.5$, whatever B would have paid: every logged row is an A with weight $0.5$
-- $1$, the log's average, because the weights sum to one
-No logged row is a B, so B's reward enters nowhere.
-If B pays $3$ the truth is $2$, and if B pays $-10$ the truth is $-4.5$: the estimate is $0.5$ in both cases.
-Overlap is an assumption about the log, and no estimator repairs its absence.
-:::
-
-::: note
-The last option is weighted importance sampling's answer, which is equally blind to B. Follow-up: what would have to be true of the log for the estimate to be trusted? The operator must have tried B sometimes, and we must know how often.
-:::
-
-## Closing
-{short: CLOSING}
-
-Four streams, one sentence, and the map with its last cell filled.
-
 ### The methods of both sessions, side by side
 ::: table center
 |   | **weighted cloning** | **TD3+BC** | **CQL** | **IQL** |
@@ -1686,7 +1696,27 @@ The methods combine: IQL takes its policy from weighted cloning, and the data ce
 :::
 
 ::: note
-The four columns are the plan's streams A to D by their lead method. Also in each: filtered cloning and Decision Transformer in the first; BCQ and Flow Q-learning in the second; ensembles and MOPO in the third, because MOPO's penalty is the same rule on another object; XQL, SQL/EQL and IDQL in the fourth. Every stream has one dial (the temperature, ω, α or κ, τ) with the same two ends: at one the learner copies the operator, at the other it acts on its own guesses. Evaluation and deployment (Q4) apply to all four.
+The four columns are the plan's streams A to D by their lead method. Also in each: filtered cloning and Decision Transformer in the first; BCQ and Flow Q-learning in the second; ensembles and MOPO in the third, because MOPO's penalty is the same rule on another object; XQL, SQL/EQL and IDQL in the fourth. Every stream has one dial (the temperature, ω, α or κ, τ) with the same two ends: at one the learner copies the operator, at the other it acts on its own guesses. Evaluation (Q4) and deployment (the close) apply to all four.
+:::
+
+### Which method first
+::: flow | | | |
+- **Clone** | the baseline to beat
+- !**TD3+BC, tuned** | one weight to tune
+- **IQL** | reads no unseen action
+- **A generator** | when the log has several ways to act
+- **Fine-tune** | if any interaction is allowed
+:::
+
+::: reveal
+::: keypoint
+Start with the simplest method, because its failures are easy to see.
+==Report three things with any result: what the log covers, how the policy was evaluated, and how many real trials were spent.==
+:::
+:::
+
+::: note
+A synthesis of the advice in the 2023 to 2026 literature, not one paper's: cloning first, because on realistic image-based logs offline RL often fails to beat it (D5RL, 2024); then TD3+BC or its tuned form ReBRAC, the strongest baselines on average with IQL (CORL, 2023; Park et al., 2024, on extraction); IQL where reading unseen actions is the main risk; a flow or diffusion policy (FQL) for multi-modal logs; RLPD or Cal-QL once online steps are allowed; and, before anything else on a long task, a shorter horizon. CQL has left the comparison tables and remains in applications. The three things to report are Q4 and the close in one line: coverage, the estimator and its assumptions, the online budget.
 :::
 
 ### From designs to decisions — what carried over, and what is new

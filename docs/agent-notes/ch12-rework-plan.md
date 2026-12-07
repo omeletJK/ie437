@@ -999,3 +999,51 @@ improvement; Q2's weighted cloning on the heater, gain 0.43, earns −0.91 again
 and an expectile in place of the average turns the critic into the value of the best logged
 actions (V at x = 1 from −2.26 at τ = 0.5 to −1.64 at τ = 0.99; day shift −1.72, optimum −1.59).
 The note gives both with their numbers and the limit (no action the log never took).
+
+## Revision — Q4 narrowed to evaluation, practice moved to the close (2026-12-07)
+
+The professor could not tell what Q4 was about. It mixed three topics: off-policy evaluation, what
+deployed systems did, and what to do once interaction is allowed (Cal-QL, "Which method first").
+The title "how would you know" did not say what was to be known.
+
+- Q4 is now "evaluate the policy from the log" (qstrip: "Evaluate it from the log?"), the same verb
+  form as Q2 and Q3. It keeps seven slides and its check: the learned value is not evidence,
+  importance sampling, the weights multiply, the weight's two moments, no support, the sepsis
+  re-examination, three estimators.
+- The Closing opens with the practice slides: deployed systems, the data centre, offline to online;
+  then the methods side by side, then "Which method first", then the rest as before. Its divider:
+  a log cannot prove a policy, so practice tests it on the real system in stages.
+- The learning-route lede ends "and evaluate the result from the log"; two notes name Q4 and the
+  close separately. Slide count unchanged (91), walk clean, wrap 0/0.
+
+## Revision — CQL's fixed point and its bound taught on two actions (2026-12-07)
+
+The professor could not tell what the two derivation slides after the CQL box were for: a
+notation row of four symbols, three substitutions, an identity nobody asked for, two Bellman
+steps. Each slide had a one-line message that the maths hid. Both now open with a picture and keep
+the derivation shorter.
+
+- **New widget mode `offline-pictures` `pushpull`.** One state, two actions, the operator 50:50
+  and the new policy 80:20 (left panel, a pair of bars per action, π_β green, π blue); the
+  critic's value of each action (right panel, the target as a dashed level). Step 1 the ratios
+  1.6 and 0.4 in red and the moves −0.6α and +0.6α as red arrows to the solid Q̂ levels; step 2
+  in green the log's average 0.5(−0.6α) + 0.5(+0.6α) = 0. `variant: "value"` opens with all of
+  that and adds in blue the policy's average 0.8(−0.6α) + 0.2(+0.6α) = −0.36α. 780 × 250, drawn
+  at scale 1.2 on both slides.
+- **Four slides for two.** "One state, two actions — each value moves with π over π_β" (the
+  picture, keypoint: pushed below the target where π acts more often, lifted where less, the
+  log's average untouched); "The same in symbols — one backup solved at one state" (the loss at
+  one s, the derivative of one entry, Q̂ = y − α(π/π_β − 1) glossed with the picture's numbers,
+  the log's average; the notation row is gone, the keypoint names the three symbols and the ratio
+  as Q2's importance weight); "What CQL guarantees — the policy's value is not overstated" (the
+  picture's value variant, keypoint: averaged the policy's way the lift never makes up for the
+  push); "Why the promise stays below the truth — a tax on every step" (three lines: V̂ = Σπy −
+  αD with D ≥ 0 glossed "0.36 in the picture", Bellman with reward r − αD, the discounted sum ≤
+  V^π). The χ² identity is a gloss and the note, not a press.
+- Numbers of the picture: ratios 1.6 and 0.4, moves ∓0.6α, log's average 0, policy's average
+  −0.36α, and D(s) = 0.8·0.6 − 0.2·0.6 = 0.5·0.36 + 0.5·0.36 = 0.36, so the one-state picture
+  and the bound's D agree.
+
+Ch 12 is 93 slides after this revision. Walk clean (the two picture slides show the pinned-keypoint
+fill overflow of 6–7 px before their last press, nothing past the footer, as the other picture
+slides do), wrap 0 / 0, console errors 0. `md/_SCHEMA.md` lists the mode.
