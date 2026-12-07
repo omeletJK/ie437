@@ -1047,3 +1047,20 @@ the derivation shorter.
 Ch 12 is 93 slides after this revision. Walk clean (the two picture slides show the pinned-keypoint
 fill overflow of 6–7 px before their last press, nothing past the footer, as the other picture
 slides do), wrap 0 / 0, console errors 0. `md/_SCHEMA.md` lists the mode.
+
+## Revision — importance sampling drawn as three counted rows (2026-12-07)
+
+The professor could not read the `reweight` picture: its second row drew the ten logged shifts
+with widths proportional to their weights (A shrunk to 0.125, B stretched to 4.5), a metaphor
+nobody reads. Redrawn as three rows of ten boxes, each with its arithmetic at the right.
+
+- Row 1, green: the log, eight A (outcome 1) and two B (outcome 3), average (8·1 + 2·3)/10 = 1.4.
+- Row 2, blue: the ten shifts the new policy would have produced, one A and nine B, value
+  (1·1 + 9·3)/10 = 2.8, "wanted, and cannot be run to find out".
+- Row 3: the log's own ten boxes again, a blue weight over each (×0.125 on A, ×4.5 on B),
+  (8·0.125·1 + 2·4.5·3)/10 = 2.8, "the same number, from the log alone".
+
+The keypoint says what the rows are: the second row is the number we want and it cannot be
+measured; the third reaches it from the log alone, the same rewards each counted new probability
+over old. The caption is gone (the rows carry their own labels) and the figure is at scale 0.92.
+Slide walk clean, console errors 0. 780 × 262.

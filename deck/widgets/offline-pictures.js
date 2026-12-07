@@ -175,19 +175,18 @@
                      paths from IE437.rng(seed + 21 … 24) and (seed + 31 …
                      34). In slate "the shape of Park et al. (2025), Figs. 3
                      and 9; not its data". Stepped (1).  720 × 258.
-   mode "reweight"   importance sampling as counting (slide 4.2). Ten logged
-                     shifts as ten equal green blocks in a row, eight marked
-                     A with outcome 1 and two marked B (a deeper tint) with
-                     outcome 3, a brace under each group, "set-point A,
-                     outcome 1" and "set-point B, outcome 3", and "the log's
-                     average: 1.4". Step 1 "a new policy uses B nine times in
-                     ten" and the ten blocks again on a second row, each A
-                     0.125 of a block wide and each B 4.5 blocks, the ratios
-                     over them in blue, "A: 0.1/0.8 = 0.125" and "B: 0.9/0.2
-                     = 4.5" (the widths still add up to ten blocks). Step 2
-                     under the second row in blue "counted that way, the
-                     average is 2.8: what the new policy would earn".
-                     Stepped (2).  760 × 240.
+   mode "reweight"   importance sampling as counting (slide 4.2): three rows of
+                     ten shifts, boxes labelled A (outcome 1) or B (outcome 3).
+                     Step 0, green: the log, eight A and two B, "the operator
+                     chose set-point A on 8 shifts in 10, B on 2", and at the
+                     right "average (8·1 + 2·3)/10 = 1.4". Step 1, blue: the
+                     ten shifts the new policy would have produced, one A and
+                     nine B, "value (1·1 + 9·3)/10 = 2.8", under it in slate
+                     "wanted, and cannot be run to find out". Step 2: the
+                     log's ten boxes again, green, a blue weight over each
+                     (×0.125 on A, ×4.5 on B), "each counted new probability
+                     over old", and "(8·0.125·1 + 2·4.5·3)/10 = 2.8, the same
+                     number, from the log alone". Stepped (2).  780 × 262.
    mode "support"    no estimator can score an action the log never took
                      (slide 4.4). One action axis; a green hump on the left,
                      "the operator's actions"; a lower, wider blue hump
@@ -244,6 +243,23 @@
                      legs faded, "cost 4: better than either logged run",
                      and under the panel "every step of it was logged; the
                      backup at M joined them". Stepped (1).  780 × 262.
+   mode "pushpull"   CQL's two-term penalty at one state, two actions (slides
+                     3.x): the operator chose A and B 50:50, the new policy
+                     80:20. Left panel, "how often each action is chosen at
+                     s": a pair of bars per action, π_β green and π blue,
+                     with the probabilities over them. Right panel, "the
+                     critic's value of each action": a dashed slate level
+                     per action, "the target y". Step 1 the ratio π/π_β
+                     under each pair (1.6, 0.4) in red, and on the right a
+                     red arrow from the target down for A by "−0.6α" and up
+                     for B by "+0.6α", each ending at a solid Q̂ level; over
+                     the panel "pushed down where the policy looks more,
+                     lifted where it looks less". Step 2, under both panels
+                     in green: the log's average 0.5(−0.6α) + 0.5(+0.6α) = 0,
+                     "nothing moves on the log". opts.variant "value" (the
+                     next slide) opens with all of that drawn and has one
+                     step, in blue: the policy's average 0.8(−0.6α) +
+                     0.2(+0.6α) = −0.36α. Stepped (2; variant 1).  780 × 250.
    opts.scale        draws any mode's figure that many times larger on the
                      slide (the viewBox scales the text with it), as
                      plan-pictures does.
@@ -795,38 +811,45 @@ IE437.widget('offline-pictures', function (host, opts) {
 
   /* ============================================================ reweight ============================================================ */
   function drawReweight(k) {
-    var W = 760, H = 240, s = svg(W, H), g = layer(s);
-    var BW = 56, GAP = 6, BH = 34, X0 = (W - (10 * BW + 9 * GAP)) / 2, Y1 = 14, i;
-    /* a row of the ten logged shifts, each drawn wf(i) blocks wide; the eight A first, then the two B */
-    function row(gp, y, wf, names) {
-      var x = X0, out = [];
+    /* three rows of ten shifts, each counted: the log as the operator produced it, the ten the new policy would have
+       produced (the number wanted, which cannot be measured), and the log's own ten rows counted with their weights */
+    var W = 780, H = 262, s = svg(W, H), g = layer(s);
+    var BW = 44, GAP = 5, BH = 30, X0 = 30, RX = X0 + 10 * BW + 9 * GAP + 26, i;
+    /* a row of ten shifts: kinds[i] is 'A' (outcome 1) or 'B' (outcome 3); c colours the outline, wts writes a weight over each box */
+    function row(gp, y, kinds, c, wts) {
       for (i = 0; i < 10; i++) {
-        var isB = i >= 8, w = BW * wf(isB);
-        E('rect', { x: x, y: y, width: w, height: BH, rx: Math.min(6, w / 2), fill: GREEN, 'fill-opacity': isB ? .24 : .08, stroke: GREEN, 'stroke-width': 1.4 }, gp);
-        if (w > 30) {
-          word(gp, x + 8, y + 14, isB ? 'B' : 'A', { 'font-size': 10.5, fill: GREEN, 'font-weight': 600 });
-          word(gp, x + w / 2, y + BH / 2 + 5, isB ? '3' : '1', { 'text-anchor': 'middle', 'font-size': 14, fill: INK, 'font-weight': 600 });
-        }
-        out.push([x, w]); x += w + GAP;
+        var x = X0 + i * (BW + GAP), isB = kinds[i] === 'B';
+        E('rect', { x: x, y: y, width: BW, height: BH, rx: 6, fill: c, 'fill-opacity': isB ? .22 : .07, stroke: c, 'stroke-width': 1.4 }, gp);
+        word(gp, x + 7, y + 12, kinds[i], { 'font-size': 10, fill: c, 'font-weight': 600 });
+        word(gp, x + BW / 2 + 3, y + BH / 2 + 5, isB ? '3' : '1', { 'text-anchor': 'middle', 'font-size': 13.5, fill: INK, 'font-weight': 600 });
+        if (wts) word(gp, x + BW / 2, y - 5, '×' + wts[isB ? 1 : 0], { 'text-anchor': 'middle', 'font-size': 10, fill: BLUE, 'font-weight': 600 });
       }
-      return out;
     }
-    var r1 = row(g, Y1, function () { return 1; });
-    var aEnd = r1[7][0] + r1[7][1], bStart = r1[8][0], bEnd = r1[9][0] + r1[9][1];
-    brace(g, X0, aEnd, Y1 + BH + 5, GREEN); brace(g, bStart, bEnd, Y1 + BH + 5, GREEN);
-    word(g, (X0 + aEnd) / 2, Y1 + BH + 32, 'set-point A, outcome 1', { 'text-anchor': 'middle', 'font-size': 11.5, fill: GREEN });
-    word(g, (bStart + bEnd) / 2, Y1 + BH + 32, 'set-point B, outcome 3', { 'text-anchor': 'middle', 'font-size': 11.5, fill: GREEN });
-    word(g, W / 2, Y1 + BH + 54, 'the log’s average: 1.4', { 'text-anchor': 'middle', 'font-size': 12.5, fill: GREEN, 'font-weight': 600 });
+    function label(gp, y, str, c) { word(gp, X0, y, str, { 'font-size': 12, fill: c, 'font-weight': 600 }); }
+    function result(gp, y, str, c, sub) {
+      word(gp, RX, y, str, { 'font-size': 12.5, fill: c, 'font-weight': 700 });
+      if (sub) word(gp, RX, y + 16, sub, { 'font-size': 11, fill: SLATE });
+    }
+    var LOG = 'AAAAAAAABB'.split(''), NEW = 'ABBBBBBBBB'.split('');
+    /* row 1: the log */
+    var Y1 = 30;
+    label(g, Y1 - 10, 'the log: the operator chose set-point A on 8 shifts in 10, B on 2', GREEN);
+    row(g, Y1, LOG, GREEN);
+    result(g, Y1 + 15, 'average (8·1 + 2·3)/10 = 1.4', GREEN, 'outcome 1 at A, 3 at B');
     if (k >= 1) {
-      /* the same ten, each counted as often as the new policy would have produced it: new probability over old */
-      var g1 = layer(s), Y2 = 156;
-      word(g1, X0, Y2 - 30, 'a new policy uses B nine times in ten', { 'font-size': 12.5, fill: BLUE, 'font-weight': 600 });
-      var r2 = row(g1, Y2, function (isB) { return isB ? 4.5 : 0.125; });
-      var a0 = r2[0][0], b0 = r2[8][0], b1 = r2[8][0] + r2[8][1];
-      word(g1, a0, Y2 - 7, 'A: 0.1/0.8 = 0.125', { 'font-size': 11.5, fill: BLUE });
-      word(g1, (b0 + b1) / 2, Y2 - 7, 'B: 0.9/0.2 = 4.5', { 'text-anchor': 'middle', 'font-size': 11.5, fill: BLUE });
+      /* row 2: the ten shifts the new policy would have produced */
+      var g1 = layer(s), Y2 = 112;
+      label(g1, Y2 - 10, 'the new policy would choose A on 1 shift in 10, B on 9', BLUE);
+      row(g1, Y2, NEW, BLUE);
+      result(g1, Y2 + 15, 'value (1·1 + 9·3)/10 = 2.8', BLUE, 'wanted, and cannot be run to find out');
     }
-    if (k >= 2) word(s, W - X0, 156 + BH + 38, 'counted that way, the average is 2.8: what the new policy would earn', { 'text-anchor': 'end', 'font-size': 12.5, fill: BLUE, 'font-weight': 600 });
+    if (k >= 2) {
+      /* row 3: the log's own rows, each counted new probability over old */
+      var g2 = layer(s), Y3 = 212;
+      label(g2, Y3 - 24, 'the same ten logged shifts, each counted new probability over old: A ×0.1/0.8, B ×0.9/0.2', BLUE);
+      row(g2, Y3, LOG, GREEN, ['0.125', '4.5']);
+      result(g2, Y3 + 15, '(8·0.125·1 + 2·4.5·3)/10 = 2.8', BLUE, 'the same number, from the log alone');
+    }
   }
 
   /* ============================================================ support ============================================================ */
@@ -1010,10 +1033,62 @@ IE437.widget('offline-pictures', function (host, opts) {
     }
   }
 
-  var DRAW = { loop: drawLoop, explosion: drawExplosion, tokens: drawTokens, luck: drawLuck, chain: drawChain, gain: drawGain,
+  /* ============================================================ pushpull ============================================================ */
+  function drawPushpull(k) {
+    /* two actions at one state: the operator chose them 50:50, the new policy 80:20; CQL moves each value by −α(π/π_β − 1) */
+    var VAL = opts.variant === 'value';
+    if (VAL) k += 2;                                   /* slide 54 starts where slide 53 ended */
+    var W = 780, H = 250, s = svg(W, H), g = layer(s);
+    var LX = 24, LW = 320, RX = 414, RW = 342, PY = 30, PH = 160;
+    function title(x, w, str) { word(g, x + w / 2, 18, str, { 'text-anchor': 'middle', 'font-size': 12.5, fill: INK, 'font-weight': 600 }); }
+    /* ---- left: how often each action is chosen ---- */
+    title(LX, LW, 'how often each action is chosen at s');
+    E('rect', { x: LX, y: PY, width: LW, height: PH, fill: PANEL, stroke: PANEL2 }, g);
+    var BASE = PY + PH - 22, HMAX = 108, BW = 34, AX = [LX + 100, LX + 230];
+    E('line', { x1: LX + 14, y1: BASE, x2: LX + LW - 14, y2: BASE, stroke: SLATE, 'stroke-width': 1 }, g);
+    var PB = [0.5, 0.5], PP = [0.8, 0.2];
+    AX.forEach(function (x, i) {
+      var hb = PB[i] * HMAX, hp = PP[i] * HMAX;
+      E('rect', { x: x - BW - 3, y: BASE - hb, width: BW, height: hb, fill: GREEN, 'fill-opacity': .22, stroke: GREEN, 'stroke-width': 1.4 }, g);
+      E('rect', { x: x + 3, y: BASE - hp, width: BW, height: hp, fill: BLUE, 'fill-opacity': .18, stroke: BLUE, 'stroke-width': 1.4 }, g);
+      word(g, x - BW / 2 - 3, BASE - hb - 5, String(PB[i]), { 'text-anchor': 'middle', 'font-size': 11.5, fill: GREEN, 'font-weight': 600 });
+      word(g, x + BW / 2 + 3, BASE - hp - 5, String(PP[i]), { 'text-anchor': 'middle', 'font-size': 11.5, fill: BLUE, 'font-weight': 600 });
+      word(g, x, BASE + 15, i ? 'action B' : 'action A', { 'text-anchor': 'middle', 'font-size': 11.5, fill: INK, 'font-weight': 600 });
+    });
+    mix(g, LX + 14, PY + 16, ['$\\pi_\\beta', '  the operator'], { 'font-size': 11.5, fill: GREEN, 'font-weight': 600 });
+    mix(g, LX + LW - 14, PY + 16, ['$\\pi', '  the new policy'], { 'font-size': 11.5, fill: BLUE, 'font-weight': 600, 'text-anchor': 'end' });
+    /* ---- right: the critic's value of each action ---- */
+    title(RX, RW, 'the critic’s value of each action');
+    E('rect', { x: RX, y: PY, width: RW, height: PH, fill: PANEL, stroke: PANEL2 }, g);
+    var YT = PY + 78, DY = 44, QX = [RX + 118, RX + 258], TW = 46;
+    QX.forEach(function (x, i) {
+      E('line', { x1: x - TW, y1: YT, x2: x + TW, y2: YT, stroke: SLATE, 'stroke-width': 1.6, 'stroke-dasharray': '5 3' }, g);
+      word(g, x, PY + PH - 7, i ? 'action B' : 'action A', { 'text-anchor': 'middle', 'font-size': 11.5, fill: INK, 'font-weight': 600 });
+    });
+    mix(g, RX + 12, YT - 6, ['the target ', '$y'], { 'font-size': 11.5, fill: SLATE });
+    if (k >= 1) {
+      var g1 = layer(s);
+      /* the ratio under each pair of bars, and the move it buys */
+      mix(g1, AX[0], BASE + 34, ['$\\pi/\\pi_\\beta=1.6'], { 'text-anchor': 'middle', 'font-size': 11.5, fill: RED, 'font-weight': 600 });
+      mix(g1, AX[1], BASE + 34, ['$\\pi/\\pi_\\beta=0.4'], { 'text-anchor': 'middle', 'font-size': 11.5, fill: RED, 'font-weight': 600 });
+      [[0, 1], [1, -1]].forEach(function (p) {
+        var x = QX[p[0]], dir = p[1], y2 = YT + dir * DY;
+        arrow(g1, x, YT + dir * 4, x, y2 - dir * 5, RED, { 'stroke-width': 2.2 });
+        E('line', { x1: x - TW, y1: y2, x2: x + TW, y2: y2, stroke: INK, 'stroke-width': 2.2 }, g1);
+        mix(g1, x + TW + 8, YT + dir * DY / 2 + 4, [dir > 0 ? '−0.6' : '+0.6', '$\\alpha'], { 'font-size': 12, fill: RED, 'font-weight': 600 });
+        hat(g1, x + TW + 8, y2 + 4, 'Q', { 'font-size': 12, fill: INK });
+      });
+      word(g1, RX + RW / 2, PY + 16, 'pushed down where the policy looks more, lifted where it looks less', { 'text-anchor': 'middle', 'font-size': 11.5, fill: RED, 'font-weight': 600 });
+    }
+    if (k >= 2) mix(s, W / 2, H - 28, ['the log’s average, 50:50:  0.5(−0.6', '$\\alpha', ') + 0.5(+0.6', '$\\alpha', ') = 0:  nothing moves on the log'], { 'text-anchor': 'middle', 'font-size': 12.5, fill: GREEN, 'font-weight': 600 });
+    if (k >= 3) mix(s, W / 2, H - 8, ['the policy’s average, 80:20:  0.8(−0.6', '$\\alpha', ') + 0.2(+0.6', '$\\alpha', ') = −0.36', '$\\alpha', ':  what the critic says of ', '$\\pi', ' is lower'], { 'text-anchor': 'middle', 'font-size': 12.5, fill: BLUE, 'font-weight': 600 });
+  }
+
+  var DRAW = { loop: drawLoop, explosion: drawExplosion, tokens: drawTokens, luck: drawLuck, chain: drawChain, gain: drawGain, pushpull: drawPushpull,
     arms: drawArms, expectile: drawExpectile, mopo: drawMopo, bottlenecks: drawBottlenecks, horizon: drawHorizon, reweight: drawReweight, support: drawSupport, dip: drawDip };
-  var STEPS = { loop: 2, explosion: 1, tokens: 2, luck: 2, chain: 3, gain: 1, arms: 2, expectile: 0, mopo: 2, bottlenecks: 2, horizon: 1, reweight: 2, support: 2, dip: 1 };
+  var STEPS = { loop: 2, explosion: 1, tokens: 2, luck: 2, chain: 3, gain: 1, pushpull: 2, arms: 2, expectile: 0, mopo: 2, bottlenecks: 2, horizon: 1, reweight: 2, support: 2, dip: 1 };
   var draw = DRAW[MODE] || drawLoop, n = STEPS[MODE] == null ? 1 : STEPS[MODE];
+  if (MODE === 'pushpull' && opts.variant === 'value') n = 1;   /* slide 54 starts with slide 53's picture complete and adds one line */
   if (MODE === 'luck' && !ASK) n = 0;
   function render(i) { mount.innerHTML = ''; draw(Math.max(0, Math.min(n, i | 0))); }
   if (MODE === 'expectile') {                     /* not stepped: the slider is the control; the PDF shows τ = 0.9 */

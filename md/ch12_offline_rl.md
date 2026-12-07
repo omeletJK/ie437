@@ -1468,14 +1468,13 @@ V(\pi)&=\E_{s,\ a\sim\pi}\big[r\big] &&\red{\scriptstyle\text{what we want: the 
 \step{2}{\hat V(\pi)}&\step{2}{=\tfrac1n\sum\nolimits_{j=1}^{n}\ \frac{\pi(a_j\mid s_j)}{\pi_\beta(a_j\mid s_j)}\ r_j} &&\step{2}{\red{\scriptstyle\text{over the log's } n \text{ rows } (s_j,a_j,r_j)\text{: each reward weighted by new probability over old}}}
 \end{aligned}$$
 
-::: widget offline-pictures {"mode":"reweight","scale":0.8}
-Ten logged shifts on two set-points, and a new policy that would choose between them differently.
+::: widget offline-pictures {"mode":"reweight","scale":0.92}
 :::
 
 ::: reveal
 ::: keypoint
-The rewards are the ones that were measured.
-==Only how often each is counted changes: as often as the new policy would have produced it.==
+The second row is the number we want, and it cannot be measured.
+==The third row reaches it from the log alone: the same rewards, each counted new probability over old.==
 :::
 :::
 
