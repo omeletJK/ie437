@@ -1119,3 +1119,17 @@ one piece of the picture renamed.
 Engine lessons: a title with inline maths is 4 px taller than a plain one, and a keypoint line
 with \tfrac12 is 4 px taller than one with 0.5; on a backup-tree slide (figure 324 px tall) either
 tips the fill past its box. Both were removed. Ch 12 is 95 slides. Walk clean, wrap 0 / 0.
+
+## Revision — the two-action CQL picture removed (2026-12-07)
+
+The professor found the `pushpull` picture (one state, two actions, 0.5:0.5 against 0.8:0.2, moves
+−0.6α and +0.6α) more confusing than the formula, and asked for the example to go. Both slides that
+mounted it are deleted: "One state, two actions — each value moves with π over π_β" and the
+picture version of "What CQL guarantees". The symbols slide takes back its title "One backup solved
+at one state — each value moves with π over π_β" and the picture's keypoint (pushed below the
+target where the policy acts more, lifted where less, nothing moves on the log's average); its
+third label reads π > π_β: below y, π < π_β: above y. The derivation slide takes back "What CQL
+guarantees — the policy's value is not overstated", with no reference to the picture. The two-line
+example, the two limits (an unseen action sinks without bound; a table, not features) and "a critic
+that understates can be compared safely" moved to the notes. The `pushpull` mode stays in
+`offline-pictures.js`, unmounted.
