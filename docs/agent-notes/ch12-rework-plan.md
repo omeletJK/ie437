@@ -1064,3 +1064,15 @@ The keypoint says what the rows are: the second row is the number we want and it
 measured; the third reaches it from the log alone, the same rewards each counted new probability
 over old. The caption is gone (the rows carry their own labels) and the figure is at scale 0.92.
 Slide walk clean, console errors 0. 780 × 262.
+
+## Revision — the horizon taught by a count, not by (1 + D)^H (2026-12-07)
+
+The professor asked whether the slide "The weight's average stays one, and its square grows
+exponentially" needed its formulas. It did not: its one message, a product of ratios lets a few
+episodes decide the estimate, is already in the `ope-variance` picture, and the derivation brought
+in D, independence and CQL's sum to say it. The slide is deleted (this supersedes the "Horizon"
+item of the 2026-12-05 revision). The picture slide's keypoint now carries a count: a coin-flip
+operator and a deterministic new policy, one logged episode in 2^H follows it all the way, with
+weight 2^H, every other zero. The (1 + D)^H statement and its numbers (1.64^H) moved to that
+slide's note for a student who asks. Same rule as the curse-of-dimensionality demo: a literal count
+over a derived statistic.

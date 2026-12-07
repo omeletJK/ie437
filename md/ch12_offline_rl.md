@@ -1490,33 +1490,13 @@ The same estimate for a sequence of decisions: the weight of an episode is the p
 ::: reveal
 ::: keypoint
 One ratio per step, multiplied along the episode.
-==The error of the estimate grows exponentially with the horizon, so on a long task a handful of logged episodes decide it.==
+Say the operator flips a coin at every step, and the new policy always takes the same action.
+==Only one logged episode in $2^H$ follows it all the way: that one gets weight $2^H$, and every other gets zero.==
 :::
 :::
 
 ::: note
-The widget's problem: H decisions, two actions, the operator a coin flip, the new policy choosing the good action nine times in ten; the per-step ratio is 1.8 or 0.2. With 200 logged episodes the root-mean-square error of ordinary importance sampling is 0.07 at H = 1 and 636 at H = 24, where the value being estimated is 21.6; the error passes the value between H = 10 and 11, which is the vertical line in the picture. The widget draws these two curves only; the mount option "all" shows five estimators. Dropping the ratios of later steps from earlier rewards (per-decision), normalising the weights, or adding a model (doubly robust; Jiang and Li, 2016) lowers the curve and does not change its shape. A plainer count for the class: if the new policy is deterministic and the operator flipped a coin at each of T steps, one logged episode in 2^T is usable: a thousand at T = 10, a million at T = 20. Estimating one ratio for the state distribution instead of a product over steps (Liu et al., 2018; DualDICE, 2019) avoids the product and needs a learned ratio in its place.
-:::
-
-### The weight's average stays one, and its square grows exponentially
-{math: compact}
-
-$$\begin{aligned}
-&\mathrlap{\scriptstyle \rho_t=\pi(a_t\mid s_t)/\pi_\beta(a_t\mid s_t)\ \text{the ratio at step } t;\quad \text{steps independent, as in the widget};\quad D=\sum_a\pi_\beta(\pi/\pi_\beta-1)^2 \text{ as in CQL's guarantee}}\\[4pt]
-W&=\rho_1\,\rho_2\cdots\rho_H &&\red{\scriptstyle\text{the weight of an episode: one ratio per step}}\\
-\step{1}{\E_{\pi_\beta}\big[W\big]}&\step{1}{=\textstyle\prod_t\E_{\pi_\beta}[\rho_t]=1^H=1} &&\step{1}{\red{\scriptstyle\E_{\pi_\beta}[\rho_t]=\sum_a\pi_\beta\,\pi/\pi_\beta=\sum_a\pi=1\text{: the estimate is unbiased}}}\\
-\step{2}{\E_{\pi_\beta}\big[W^2\big]}&\step{2}{=\textstyle\prod_t\E_{\pi_\beta}\big[\rho_t^2\big]=\big(1+D\big)^H} &&\step{2}{\red{\scriptstyle\E_{\pi_\beta}[\rho_t^2]=\sum_a\pi^2/\pi_\beta=1+D\text{: the spread grows exponentially in } H}}
-\end{aligned}$$
-
-::: reveal
-::: keypoint
-On average the weights are right, so the estimate is unbiased.
-==Their spread is multiplied by $1+D$ at every step, so a few episodes with large weights decide the average.==
-:::
-:::
-
-::: note
-Press 1: under the operator the ratio averages to one at every step, Σ_a π_β · π/π_β = Σ_a π = 1, and the average of a product of independent factors is the product of their averages. Press 2: the same for the squares, Σ_a π_β · (π/π_β)² = Σ_a π²/π_β, which is 1 + D with D the sum of CQL's guarantee slide. On the widget's problem the ratio is 1.8 or 0.2, each half the time: E[ρ²] = (1.8² + 0.2²)/2 = 1.64, so D = 0.64 and E[W²] = 1.64^H: 1.64 at H = 1, about 140 at H = 10, about 140,000 at H = 24, while E[W] stays 1. The standard error of an average of n episodes scales with the square root of E[W²]/n, which is the straight line on the last slide's logarithmic axis. D measures how far the new policy is from the operator: the further, the faster the product blows up. With states in the picture the steps are not independent, and the same argument gives the same growth with D replaced by its average along the trajectory.
+The widget's problem: H decisions, two actions, the operator a coin flip, the new policy choosing the good action nine times in ten; the per-step ratio is 1.8 or 0.2. With 200 logged episodes the root-mean-square error of ordinary importance sampling is 0.07 at H = 1 and 636 at H = 24, where the value being estimated is 21.6; the error passes the value between H = 10 and 11, which is the vertical line in the picture. The widget draws these two curves only; the mount option "all" shows five estimators. Dropping the ratios of later steps from earlier rewards (per-decision), normalising the weights, or adding a model (doubly robust; Jiang and Li, 2016) lowers the curve and does not change its shape. The keypoint's count: with a coin-flip operator and a deterministic new policy, one logged episode in 2^H matches, a thousand at H = 10 and a million at H = 20; its weight is 2^H and the others' zero, so the weights still average one (the estimate is unbiased) while a handful of episodes carry it. With 200 logged episodes and H = 10 most logs contain no matching episode at all. The general statement, if a student asks: with ρ_t the ratio at step t and steps independent, E[W] = Π E[ρ_t] = 1 and E[W²] = Π E[ρ_t²] = (1 + D)^H with D = Σ_a π_β(π/π_β − 1)², the sum of CQL's guarantee slide; on the widget's problem E[ρ²] = (1.8² + 0.2²)/2 = 1.64, so E[W²] is about 140 at H = 10 and 140,000 at H = 24, and the standard error of n episodes scales with the square root of E[W²]/n, the straight line on the logarithmic axis. Estimating one ratio for the state distribution instead of a product over steps (Liu et al., 2018; DualDICE, 2019) avoids the product and needs a learned ratio in its place.
 :::
 
 ### No estimator can score an action the log never took

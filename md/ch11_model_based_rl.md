@@ -1134,38 +1134,65 @@ Column 3 is column 1 with a planner in place of a network: trained on the task, 
 Source p. 127, the three-column table; its third column reads "model: yes; thing to be trained: model f (potentially cost c); loss: task loss; execution: planning". The deck reads the same column as the professor's map does: no model is built first, the f inside the MPC layer is a parameter of the policy, trained by the task loss and never by prediction. Say so if a student has the source open. The question under the table on p. 128 is the next slide's: "is the argmin operator differentiable? If it is, is the backward fast enough?"
 :::
 
-### The derivative through the planner — with one number
+### The task loss, and its derivative in $\phi$ by the chain rule — one step per press
 {math: compact}
 
 ::: lede
-Q4 needs $d\ell/d\phi$: how the task loss changes with the number inside the planner, which it sees only through the plan.
-Take the smallest planner there is, so that every symbol fits on one line.
+Q4 fits the number inside the planner by the task loss: define the loss, say what is differentiated in what, then compute.
 :::
 
 $$\begin{aligned}
-&\mathrlap{\scriptstyle \phi\ \text{(phi): the dynamics inside the planner, here one number}\qquad u\ \text{(u): an action, one number}\qquad u^*\ \text{(u-star): the action the planner picks, the plan}}\\[1pt]
-&\mathrlap{\scriptstyle \ell\ \text{(ell): the task loss, the squared gap between the plan and the expert's action } 1}\\[1pt]
-u^*(\phi)&=\argmin_u\ \tfrac12(u-\phi)^2+\tfrac12u^2 &&\red{\scriptstyle\text{the toy planner: stay near the model's number } \phi \text{ and stay small}}\\
-\step{1}{}&\step{1}{(u^*-\phi)+u^*=0\quad\Rightarrow\quad 2u^*-\phi=0} &&\step{1}{\red{\scriptstyle\text{the condition the plan satisfies: the derivative in } u \text{ is zero at the minimum}}}\\
-\step{2}{}&\step{2}{u^*=\phi/2,\qquad 2\,du^*-d\phi=0\quad\Rightarrow\quad \frac{du^*}{d\phi}=\tfrac12} &&\step{2}{\red{\scriptstyle\text{differentiate the condition: move } \phi \text{ by one, the plan moves by a half}}}\\
-\step{3}{}&\step{3}{\ell(\phi)=\tfrac12\big(u^*(\phi)-1\big)^2,\qquad \frac{d\ell}{d\phi}=(u^*-1)\cdot\frac{du^*}{d\phi}} &&\step{3}{\red{\scriptstyle\text{chain rule: the loss reaches } \phi \text{ only through the plan}}}
+&\mathrlap{\scriptstyle \phi\ \text{(phi): the dynamics inside the planner, here one number}\qquad u\ \text{(u): an action, one number}}\\[1pt]
+&\mathrlap{\scriptstyle u^*\ \text{(u-star): the action the planner picks, the plan}\qquad \ell\ \text{(ell): the task loss on the plan}}\\[1pt]
+\ell(\phi)&=\tfrac12\big(u^*(\phi)-1\big)^2 &&\red{\scriptstyle\text{the task loss: the squared gap between the plan and the expert's action, fixed at } 1}\\
+\step{1}{}&\step{1}{u^*(\phi)=\argmin_u\ \tfrac12(u-\phi)^2+\tfrac12u^2} &&\step{1}{\red{\scriptstyle\text{the plan inside it: the toy planner's answer, which depends on } \phi}}\\
+\step{2}{}&\step{2}{\text{wanted: }\ \frac{d\ell}{d\phi}} &&\step{2}{\red{\scriptstyle\text{the goal: how the loss changes when the number inside the planner changes}}}\\
+\step{3}{}&\step{3}{\frac{d\ell}{d\phi}=\frac{d\ell}{du^*}\cdot\frac{du^*}{d\phi}} &&\step{3}{\red{\scriptstyle\text{chain rule, since } \phi \text{ enters } \ell \text{ only through } u^*\text{: the outer factor times the inner factor}}}\\
+\step{4}{}&\step{4}{\frac{d\ell}{du^*}=\frac{d}{du^*}\Big[\tfrac12\big(u^*-1\big)^2\Big]=u^*-1} &&\step{4}{\red{\scriptstyle\text{the outer factor: differentiate the square}}}\\
+\step{5}{}&\step{5}{\frac{du^*}{d\phi}=\ ?} &&\step{5}{\red{\scriptstyle\text{the inner factor: } u^* \text{ is an arg min, there is no formula to differentiate}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-The plan depends on the model, so the loss on the plan depends on the model, and the chain rule needs $du^*/d\phi$.
-==$du^*/d\phi$ came from differentiating the condition $2u^*-\phi=0$, not the plan; every planner's answer satisfies such a condition.==
+The loss depends on $\phi$ only through the plan, so its derivative is the loss's slope in the plan times the plan's slope in $\phi$.
+==The first factor is one line; the second is the derivative of an arg min, and that is Q4's question.==
 :::
 :::
 
 ::: note
-Read the symbols aloud the first time: phi is the dynamics inside the planner, the source's "model", u-star is the plan, ell is the loss. The toy cost is ½(u − φ)² + ½u²: the first term pulls the action towards the model's number, the second towards zero, and the compromise is the midpoint φ/2. Press 1 is the first-order condition; press 2 differentiates that condition (the route the next slides generalise, where the condition is a KKT system) and happens to agree with differentiating the closed form u* = φ/2; press 3 is the chain rule with the expert's action fixed at 1. Numbers at φ = 0: u* = 0, ℓ = ½, dℓ/dφ = (0 − 1)·½ = −½, so the task loss says to raise φ. The next slide moves φ by hand.
+Read the symbols aloud the first time: phi is the dynamics inside the planner, the source's "model", u-star is the plan, ell is the loss. Press 0 is the loss and nothing else; press 1 says what u* is, the answer of a minimisation that depends on φ; press 2 states the goal before any computation; press 3 is the chain rule, said in words as two factors; press 4 computes the outer factor; press 5 stops at the inner factor, because an arg min has no closed form in general, and sends the student to the next slide. The toy cost ½(u − φ)² + ½u² pulls the action towards φ and towards zero; in the toy the answer happens to be φ/2, which the next slide uses only as a check.
+:::
+
+### The missing factor $du^*/d\phi$ — differentiate the condition the plan satisfies
+{math: compact}
+
+::: lede
+The chain rule left $du^*/d\phi$ unknown: the plan has no formula, but it satisfies a condition that can be differentiated.
+:::
+
+$$\begin{aligned}
+u^*(\phi)&=\argmin_u\ \tfrac12(u-\phi)^2+\tfrac12u^2 &&\red{\scriptstyle\text{the plan: the minimiser of the toy cost}}\\
+\step{1}{}&\step{1}{\frac{d}{du}\Big[\tfrac12(u-\phi)^2+\tfrac12u^2\Big]=(u-\phi)+u} &&\step{1}{\red{\scriptstyle\text{the slope of the cost in } u}}\\
+\step{2}{}&\step{2}{(u^*-\phi)+u^*=0\quad\Leftrightarrow\quad 2\,u^*(\phi)-\phi=0} &&\step{2}{\red{\scriptstyle\text{at the minimum the slope is zero: the condition the plan satisfies, for every } \phi}}\\
+\step{3}{}&\step{3}{\frac{d}{d\phi}\big[2\,u^*(\phi)\big]-\frac{d}{d\phi}\big[\phi\big]=0\quad\Rightarrow\quad 2\,\frac{du^*}{d\phi}-1=0} &&\step{3}{\red{\scriptstyle\text{it holds for every } \phi\text{, so differentiate both sides in } \phi}}\\
+\step{4}{}&\step{4}{\frac{du^*}{d\phi}=\tfrac12\quad\Rightarrow\quad \frac{d\ell}{d\phi}=(u^*-1)\cdot\tfrac12=-\tfrac12\ \text{ at } \phi=0} &&\step{4}{\red{\scriptstyle\text{back into the chain rule; at } \phi=0 \text{ the plan is } 0\text{, so negative: raising } \phi \text{ lowers the loss}}}
+\end{aligned}$$
+
+::: reveal
+::: keypoint
+Move $\phi$ by one and the plan moves by a half, read off the condition, not off a formula for the plan.
+==$du^*/d\phi=1/2$ closes the chain rule: $d\ell/d\phi=(u^*-1)/2$, negative at $\phi=0$, so raise $\phi$.==
+:::
+:::
+
+::: note
+Press 1 differentiates the cost in u; press 2 sets that slope to zero, the first-order condition, and the point to say is that it holds for every φ, so u* is a function of φ. Press 3 is implicit differentiation: both sides are functions of φ that agree for every φ, so their derivatives agree; the left side is 2·du*/dφ by the constant rule, the right side is 1. Press 4 solves for du*/dφ, puts it back into the chain rule from the last slide and evaluates at φ = 0, where the plan is 0 and the expert's action is 1, so the slope is −½: the task loss says to raise φ. The check the toy allows and a real planner does not: u* = φ/2 has slope ½ too. This is the route the KKT slide generalises: the condition there is a system, and "differentiate both sides" becomes one linear solve. The next slide moves φ by hand and prints both factors.
 :::
 
 ### The one-number planner, moved by hand
 ::: widget route-pictures {"mode":"onenum","try":"Drag the model","tryAt":"bar"}
 Drag the model's number $\phi$: the blue dot is the plan $u^*=\phi/2$, the dashed line the expert's action 1, the red bar the gap the loss measures.
-==The loss changes only because the plan moves; the two derivatives under the figure are the last slide's, with their values.==
+==The loss changes only because the plan moves; the two derivatives under the figure are the last two slides', with their values.==
 :::
 
 ::: reveal

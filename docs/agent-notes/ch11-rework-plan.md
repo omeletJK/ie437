@@ -937,7 +937,35 @@ read each symbol aloud (ϕ "phi" the model, u an action, u* "u-star" the plan, �
 loss), then one line per press: the toy cost ½(u − ϕ)² + ½u², the first-order condition
 2u* − ϕ = 0, the condition differentiated (2 du* − dϕ = 0, slope ½), the chain rule to ℓ. The
 second, "The one-number planner, moved by hand", is the widget alone with a caption that says
-what each mark is and what to watch. Rule, from the chain-rule slide and now this one: a symbol
+what each mark is and what to watch.
+
+Second round, the same day: the professor could not see where "2 du* − dφ = 0" came from and
+asked for the chain rule step by step. The differential notation was the jump. The derivation is
+now two slides, one step per press and nothing skipped. "How the plan moves with the number
+inside the planner": the cost, its slope in u, the slope set to zero (the condition, holding for
+every ϕ, so u* is a function of ϕ), both sides differentiated in ϕ with each side written out
+(2·du*/dϕ − 1 = 0), then du*/dϕ = ½ checked against u* = ϕ/2. "The chain rule through the
+planner": ℓ(ϕ) = ½(u*(ϕ) − 1)², the chain rule written as outer factor times inner factor, the
+outer factor differentiated, the inner factor recalled, the product evaluated at ϕ = 0. Rule: a
+derivation slide shows every rewriting a student would have to do on paper; "differentiate
+both sides" is a press of its own with both sides written out, and a chain rule names its two
+factors before multiplying them.
+
+Third round, the same day: the professor asked for the usual order, define the loss, say that
+it is to be differentiated in the dynamics parameter, then compute; starting from the planner's
+slope "began in the middle". The two slides were re-cut. "The task loss, and its derivative in
+ϕ by the chain rule": press 0 the loss ℓ(ϕ) = ½(u*(ϕ) − 1)² and nothing else, press 1 what u*
+is (the arg min, a function of ϕ), press 2 the goal "wanted: dℓ/dϕ", press 3 the chain rule as
+outer factor times inner factor, press 4 the outer factor, press 5 "du*/dϕ = ?" because an arg
+min has no formula to differentiate. "The missing factor du*/dϕ — differentiate the condition
+the plan satisfies": cost, its slope in u, the condition for every ϕ, both sides differentiated,
+then the result put back into the chain rule and evaluated at ϕ = 0. Rule: a derivation opens
+with the object and the goal (what is differentiated, in what), and an unknown factor is shown
+as a question mark before the slide that finds it. Engine note: four notation items in one
+\mathrlap row overflow the panel (1231 px); two rows of two fit. Two more engine notes from the
+height fight on the second slide: a six-row panel with fractions leaves room for a one-line
+lede only, and an inline \tfrac in a keypoint overruns the keypoint's line box by about 6 px,
+which _qa11.mjs reports as SHRUNK; write 1/2 inline and keep \tfrac for the panel. Rule, from the chain-rule slide and now this one: a symbol
 students have not met in this chapter gets its reading in words the first time, in the panel.
 
 The glyph. IE437.math's symbol table rendered \phi as U+03C6 (φ, the \varphi shape) in the
