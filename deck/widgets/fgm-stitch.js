@@ -127,10 +127,10 @@ IE437.widget('fgm-stitch', function (host, opts) {
     if (st >= 2) E('text', { x: CX(pi) + CS + 4, y: CY(pj) + CS / 2 + 4, 'font-size': 11, 'font-weight': 700, fill: GREEN, text: '✓ ' + f(pi, pj).toFixed(1) }, sv2);
     var nObs = Object.keys(OBS).length;
     host.querySelector('[data-note]').innerHTML = [
-      'The data saw one row and one column — <b>' + nObs + ' of 100</b> designs (outlined). The best of them (amber) is worth about <b>' + bov.toFixed(1) +
-        '</b>. Without structure, the other ' + (100 - nObs) + ' cells are simply unknown.',
-      'If f really is a sum of a part in x₁ and a part in x₂, any cell follows from three observed ones:<br><span style="font-family:var(--mono);font-size:12px">f(i, j) = f(i, 1) + f(1, j) − f(1, 1)</span><br>The stitched surface points to the <b style="color:' + GREEN + '">★</b>, a design <b>no one measured</b>.',
-      'Its true value is about <b>' + f(pi, pj).toFixed(1) + '</b> — twice the best design in the data. That is the whole promise of structure, and its whole assumption: had x₁ and x₂ <b>interacted</b>, the stitched value would be wrong.'
+      'The data saw one row and one column, <b>' + nObs + ' of 100</b> outlined designs.<br>The best of them, in amber, is worth about <b>' + bov.toFixed(1) +
+        '</b>.<br>Without structure, the other ' + (100 - nObs) + ' cells are unknown.',
+      'Suppose f is a sum of a part in x₁ and a part in x₂.<br>Then any cell follows from three observed ones:<br><span style="font-family:var(--mono);font-size:12px">f(i, j) = f(i, 1) + f(1, j) − f(1, 1)</span><br>The stitched surface points to the <b style="color:' + GREEN + '">★</b>, a design <b>no one measured</b>.',
+      'Its true value is about <b>' + f(pi, pj).toFixed(1) + '</b>.<br>That is twice the best design in the data.<br>The stitch rests on one assumption.<br>An <b>interaction</b> of x₁ and x₂ breaks it.'
     ][st];
   };
   var show = function (k) { st = Math.max(0, Math.min(N, k)); drawS(); };

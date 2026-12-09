@@ -59,7 +59,7 @@ IE437.widget('coms-tabular', function (host, opts) {
     E('rect', { x: W - 200, y: fT - 12, width: 11, height: 9, fill: SLATE, 'fill-opacity': .55 }, sv);
     txt(W - 184, fT - 4, 'data d(x)', { 'font-size': 10 });
     E('rect', { x: W - 112, y: fT - 12, width: 11, height: 9, fill: RED, 'fill-opacity': .75 }, sv);
-    txt(W - 96, fT - 4, 'attacker μ(x)', { 'font-size': 10 });
+    txt(W - 96, fT - 4, 'attacker ρ(x)', { 'font-size': 10 });
 
     X.forEach(function (x, i) {
       var c = CX(i);
@@ -79,7 +79,7 @@ IE437.widget('coms-tabular', function (host, opts) {
         E('circle', { cx: c, cy: VY(x.f), r: 6.5, fill: GREEN }, sv);
         txt(c + 30, VY(x.f) + 4, up ? 'pushed up' : dn ? 'pushed down' : 'unchanged',
           { 'font-size': 11, 'font-weight': 700, fill: col });
-        txt(c + 30, VY(x.f) + 18, up ? 'μ < d' : dn ? 'μ > d' : 'μ = d', { 'font-size': 10, 'fill-opacity': .55, 'font-family': MONO });
+        txt(c + 30, VY(x.f) + 18, up ? 'ρ < d' : dn ? 'ρ > d' : 'ρ = d', { 'font-size': 10, 'fill-opacity': .55, 'font-family': MONO });
       }
     });
     if (st >= 1) {
@@ -94,9 +94,9 @@ IE437.widget('coms-tabular', function (host, opts) {
         stroke: RED, 'stroke-width': 1.5, 'stroke-dasharray': '3 3', rx: 6 }, sv);
     }
     host.querySelector('[data-note]').innerHTML = [
-      'The data sees x₁ most; the attacker goes mostly to x₃. Their measured values rise from x₁ to x₃.',
-      'Each value moves by how much more the attacker visits it than the data does. On average over the attacker’s designs the values are now <b>too low</b> — a lower bound — and on average over the data, unchanged.',
-      '<b>Not pointwise:</b> x₁ is now rated <b>above</b> its measurement. <b>It can cost A:</b> x₃ really is the best design, and it has been pulled down to a tie with x₂.'
+      'The data visit x₁ most, and the attacker goes mostly to x₃.<br>The measured values rise from x₁ to x₃.',
+      'Each value moves by how much more the attacker visits it than the data do.<br>On average over the attacker’s designs, the values are now <b>too low</b>.<br>On average over the data, they are unchanged.',
+      'The bound does not hold design by design.<br>x₁ is now rated <b>above</b> its measurement.<br>x₃ is the best design, and it has been pulled down to a tie with x₂, which costs <b>A</b>.'
     ][st];
   }
 

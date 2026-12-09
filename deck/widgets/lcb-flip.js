@@ -124,8 +124,8 @@ IE437.widget('lcb-flip', function (host, opts) {
     host.querySelector('[data-num]').innerHTML = row('UCB — optimism', AMBER, iu) + '<br>' + row('LCB — pessimism', GREEN, il) +
       '<br><span style="color:var(--ink3)">best design in D: worth ' + f2(ftrue(x0)) + '</span>';
     host.querySelector('[data-note]').innerHTML = il === iu
-      ? 'With κ this small the mean still wins: both rules walk to the far edge, where the band is widest and the truth is worst.'
-      : 'The same model, the sign turned. Online, the UCB pick would be measured and the band there would collapse. Offline it would be <b>shipped</b>: the pessimistic rule stays where the band is narrow.';
+      ? 'With κ this small, the mean still decides.<br>Both rules walk to the far edge, where the band is widest and the truth is worst.'
+      : 'Both rules use one model, with the sign turned.<br>Online, the UCB pick would be measured, and the band there would collapse.<br>Offline, the pick would be <b>shipped</b>.<br>Pessimism stays where the band is narrow.';
   }
   var dial = IE437.slider(host.querySelector('[data-sl]'), {
     bare: true, min: 0, max: 3, step: 0.25, value: kap,

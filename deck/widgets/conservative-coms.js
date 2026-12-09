@@ -274,9 +274,9 @@ IE437.widget('conservative-coms', function (host, opts) {
     var MU = attack(w), mx = Math.max.apply(null, MU);
     strip(s1, g.PX, g.PY(YLO), MU, X0, X1);
     if (MODE === 'term') E('text', { x: CW - FR - 2, y: g.PY(YLO) - 4, 'text-anchor': 'end', 'font-size': 9,
-      'font-family': MONO, fill: INK, 'fill-opacity': .55, text: 'where the attacker went (μ)' }, s1);
+      'font-family': MONO, fill: INK, 'fill-opacity': .55, text: 'where the attacker went (ρ)' }, s1);
     else E('text', { x: g.PX(mx) + 6, y: g.PY(YLO) - 4, 'font-size': 9, 'font-family': MONO, fill: INK,
-      'fill-opacity': .55, text: 'where the attacker went (μ)' }, s1);
+      'fill-opacity': .55, text: 'where the attacker went (ρ)' }, s1);
   }
   /* the stretch of surrogate a search slid along, from the start */
   function travel(g, w, xb, col, wid) {
@@ -340,8 +340,8 @@ IE437.widget('conservative-coms', function (host, opts) {
       row('<span style="color:' + GREEN + '">full COMs</span>', f2(res(W)), GREEN, stage >= 1) + rule +
       row('points above the first attempt', above + ' / ' + N, INK);
     host.querySelector('[data-note]').innerHTML = stage === 0
-      ? 'The whole surface sinks below the data it was fitted to. Sinking everything by c cuts the penalty by αc and costs the fit only ½c², so it sinks by α. Press &rarr; for the fix.'
-      : 'Holding the data up lifts it back by α: a shift moves E<sub>μ</sub>[f] and E<sub>D</sub>[f] alike, so sinking no longer pays. The push stays where the attacker went.';
+      ? 'The whole surface sinks below the data it was fitted to.<br>Sinking by c cuts the penalty by αc and costs the fit only ½c², so the surface sinks by α.<br>Press &rarr; for the fix.'
+      : 'Holding the data up lifts the surface back by α.<br>A shift moves E<sub>ρ</sub>[f] and E<sub>D</sub>[f] alike, so sinking no longer pays.<br>The push stays where the attacker went.';
   }
 
   function drawDial() {
@@ -367,10 +367,10 @@ IE437.widget('conservative-coms', function (host, opts) {
       row('A = f(x*) − f̂(x*)', f2(vA), AMBER) +
       row('loss = f(x*) − f(x̂)', f2(loss), loss > 0.3 ? RED : INK);
     host.querySelector('[data-note]').innerHTML =
-      a === 0 ? '<b>No penalty.</b> The surrogate rises past the data, and even the slow search reaches the edge: B is huge.'
-      : vA > 1 ? '<b>Too much.</b> Flattened so far that the search stops at a peak inside the data; A is huge.'
-      : loss < 0.05 ? '<b>About right.</b> B is negative and the loss is near zero. The search stops at x̂ only because its 450 steps run out' + (rising ? ' — the surrogate still rises beyond it.' : '.')
-      : '<b>Not enough.</b> Flatter, but 450 slow steps still carry the search past x*.';
+      a === 0 ? '<b>No penalty.</b><br>The surrogate rises past the data, and even the slow search reaches the edge.<br>B is huge.'
+      : vA > 1 ? '<b>Too much.</b><br>The surrogate is so flat that the search stops at a peak inside the data.<br>A is huge.'
+      : loss < 0.05 ? '<b>About right.</b><br>B is negative and the loss is near zero.<br>The search stops at x̂ only because its 450 steps run out.' + (rising ? '<br>The surrogate still rises beyond x̂.' : '')
+      : '<b>Not enough.</b><br>The surrogate is flatter, but 450 slow steps still carry the search past x*.';
   }
 
   function drawOptimiser() {
@@ -397,10 +397,10 @@ IE437.widget('conservative-coms', function (host, opts) {
       row('<span style="color:' + GREEN + '">plain ascent</span>', pr(W, xp), RED, stage >= 1) +
       row('<span style="color:' + BLUE + '">slow search, plain fit</span>', pr(W0, xz), RED, stage >= 2);
     host.querySelector('[data-note]').innerHTML = stage === 0
-      ? 'The slow search on the conservative surrogate: when its 450 steps run out it is next to x*, though the surrogate still rises beyond it. Press &rarr; for plain ascent on the same surrogate.'
+      ? 'The slow search runs on the conservative surrogate.<br>When its 450 steps run out, it is next to x*.<br>The surrogate still rises beyond x*.<br>Press &rarr; for plain ascent on the same surrogate.'
       : stage === 1
-      ? 'Plain ascent takes full steps and runs to the edge, where the attacker never went — nothing pushed the surrogate down there. Press &rarr; again.'
-      : 'The slow search on the plain fit reaches the edge too. <b>It takes both</b>: a flattened surrogate and a short, slow search.';
+      ? 'Plain ascent takes full steps and runs to the edge.<br>The attacker never went there, so nothing pushed the surrogate down.<br>Press &rarr; again.'
+      : 'The slow search on the plain fit reaches the far edge as well.<br>COMs needs <b>both</b> a flattened surrogate and a short, slow search.';
   }
 
   /* one term of the loss per panel: the fit it produces, and the fit before it, faint */

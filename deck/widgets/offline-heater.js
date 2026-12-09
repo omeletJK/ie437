@@ -118,12 +118,12 @@ IE437.widget('offline-heater', function (host, opts) {
 
     host.querySelector('[data-note]').innerHTML = TRY ? [
       'Now the surrogate is exact at u = 1 and over-rates u = 2 by less than before.',
-      'It picks <b>u = 1</b>, the right command. The error at u = 2 is still there, but it no longer changes the choice, so it <b>costs nothing</b>.'
+      'It picks <b>u = 1</b>, the right command.<br>The error at u = 2 remains, but it no longer changes the choice.<br>So the error <b>costs nothing</b>.'
     ][st] : [
       'The surrogate scores two commands. Which one does maximising it pick?',
-      'It picks <b>u = 2</b>, the one it rates higher. Run the heater, and u = 2 turns out to be the <b>worse</b> command.',
-      'The surrogate is almost right about u = 1 (<span style="color:' + AMBER + '"><b>A</b></span>, tiny) and badly optimistic about u = 2 (<span style="color:' + RED + '"><b>B</b></span>) — and u = 2 is the one it chose.',
-      'The cost of the decision is the drop from the best command to the chosen one. It comes from the over-rating at the chosen command, <b>B</b>.'
+      'It picks <b>u = 2</b>, the command it rates higher.<br>The heater shows that u = 2 is the <b>worse</b> command.',
+      'The surrogate is almost right about u = 1, so <span style="color:' + AMBER + '"><b>A</b></span> is tiny.<br>It is badly optimistic about u = 2, so <span style="color:' + RED + '"><b>B</b></span> is large.<br>The surrogate chose u = 2.',
+      'The cost of the decision is the drop from the best command to the chosen one.<br>It comes from <b>B</b>, the over-rating at the chosen command.'
     ][st];
   }
 

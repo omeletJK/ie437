@@ -71,7 +71,7 @@ IE437.widget('ko-discrepancy', function (host, opts) {
   var st = 0, NS = 2;
   host.innerHTML =
     '<div class="wbar"><span class="wt">A simulator inside the surrogate</span><span class="wspacer"></span>' +
-    '<span class="wlabel">model</span><span class="wnum">f = η(x) + δ(x), δ ~ GP</span></div>' +
+    '<span class="wlabel">model</span><span class="wnum">f = s(x) + δ(x), δ ~ GP</span></div>' +
     '<div class="wbody" style="flex-direction:row;gap:20px;align-items:center;justify-content:center">' +
     '<div data-c></div><div data-note style="width:300px;font:400 13.5px/1.6 var(--sans);color:var(--ink2)"></div></div>';
   var CW = 640, CH = 300, Lm = 34, Rm = 14, T = 16, B = 30, YLO = -0.9, YHI = 4.8;
@@ -97,7 +97,7 @@ IE437.widget('ko-discrepancy', function (host, opts) {
     lab(PX(8.6), PY(fdata(8.6)) - 9, 'data only (Session 1)', st >= 2 ? 'rgba(37,99,235,.4)' : BLUE, 'end');
     if (st >= 1) {
       line(function (x) { return eta(x); }, PURPLE, 2, '2 3');
-      lab(PX(0.25), PY(eta(0.25)) - 10, 'simulator η', PURPLE);
+      lab(PX(0.25), PY(eta(0.25)) - 10, 'simulator s', PURPLE);
     }
     if (st >= 2) {
       var up = GX.map(function (x, n) { return PX(x).toFixed(1) + ' ' + PY(HB[n].m + 2 * HB[n].sd).toFixed(1); });
@@ -112,9 +112,9 @@ IE437.widget('ko-discrepancy', function (host, opts) {
     D.forEach(function (d) { E('circle', { cx: PX(d.x), cy: PY(d.y), r: 2.9, fill: INK }, sv); });
     E('text', { x: CW / 2, y: CH - 5, 'text-anchor': 'middle', 'font-size': 9.5, 'font-style': 'italic', fill: INK, 'fill-opacity': .45, text: 'x' }, sv);
     host.querySelector('[data-note]').innerHTML = [
-      'From data alone, nothing says what happens beyond x = 5.4, and Session 1\'s surrogate keeps climbing.',
-      'A simulator knows the <b>shape</b> — a peak, then a fall — but it is biased: the level is off and the peak is shifted.',
-      'Let a GP learn the simulator\'s error where there is data. Away from the data the learned error fades, and the prediction falls back on the <b>simulator</b>, not on a straight line. Its best design sits next to the true optimum.'
+      'The data alone say nothing about f beyond x = 5.4.<br>Session 1\'s surrogate keeps climbing there.',
+      'A simulator knows the <b>shape</b>, a peak and then a fall.<br>It is biased, with the level off and the peak shifted.',
+      'A GP learns the simulator\'s error.<br>Away from the data, the learned error fades.<br>The prediction then falls back on the <b>simulator</b>, not on a straight line.<br>Its best design sits next to the true optimum.'
     ][st];
   }
   var show = function (k) { st = Math.max(0, Math.min(NS, k)); draw(); };

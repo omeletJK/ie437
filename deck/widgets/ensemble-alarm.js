@@ -209,10 +209,10 @@ IE437.widget('ensemble-alarm', function (host, opts) {
       'spread ×<b>' + (ouSd / inSd).toFixed(1) + '</b>, error <b style="color:' + RED + '">×' +
       (ouEr / inEr).toFixed(0) + '</b>';
     host.querySelector('[data-note]').innerHTML =
-      'The rule picks x = <b>' + xs.toFixed(2) + '</b>, worth <b>' + (ftrue(xs) < 0 ? '−' : '') + Math.abs(ftrue(xs)).toFixed(2) +
-      '</b>; the truth there lies <b style="color:' + RED + '">' + sig.toFixed(0) + 'σ</b> outside the band. ' +
-      (kneed !== null ? 'It would take κ ≈ <b>' + kneed.toFixed(0) + '</b> to keep the pick at the data. ' : '') +
-      'The members share an architecture and data, so they extrapolate wrongly <i>together</i>; more members do not help.';
+      'The pick x = <b>' + xs.toFixed(2) + '</b> is worth <b>' + (ftrue(xs) < 0 ? '−' : '') + Math.abs(ftrue(xs)).toFixed(2) +
+      '</b>.<br>The truth is <b style="color:' + RED + '">' + sig.toFixed(0) + 'σ</b> outside the band.<br>' +
+      (kneed !== null ? 'Only κ ≈ <b>' + kneed.toFixed(0) + '</b> keeps the pick in D.<br>' : '') +
+      'The members share an architecture and data.<br>Their errors agree off the data.<br>More members do not help.';
   }
 
   var dial = IE437.slider(host.querySelector('[data-sl]'), {

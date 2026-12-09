@@ -106,19 +106,19 @@ IE437.widget('lookahead-brake', function (host, opts) {
     if (k === 1) point(Q, RED, 'Q');
     /* side text */
     var side = host.querySelector('[data-side]'), M = 'font-family:' + MONO + ';font-size:12px', blocks = [
-      '<div><b style="color:' + INK + '">P — on flat ground.</b> A trial step up promises what the surrogate already says, so nine tenths of the same number is subtracted: ' +
-      '<span style="' + M + '">' + f2(P.says) + ' − 0.9 × ' + f2(P.prom) + ' = <b>' + f2(P.keep) + '</b></span>. A tenth is left: climb, gently.</div>',
-      '<div><b style="color:' + RED + '">Q — on the steep edge.</b> A step up promises much more, and nine tenths of that is subtracted too: ' +
-      '<span style="' + M + '">' + f2(Q.says) + ' − 0.9 × ' + f2(Q.prom) + ' = <b>' + f2(Q.keep) + '</b></span>. Below zero: downhill for the search.</div>',
-      '<div><b style="color:' + GREEN + '">What the search climbs.</b> Flat and high wins; the steep edge, where plain ascent would run, is a valley. 450 steps from the best design end at ' +
-      '<span style="' + M + '">x = ' + xs.toFixed(1) + '</span>, on the plateau.</div>'
+      '<div><b style="color:' + INK + '">P lies on flat ground.</b><br>A trial step up promises what the surrogate already says.<br>Nine tenths of that number is subtracted: ' +
+      '<span style="' + M + '">' + f2(P.says) + ' − 0.9 × ' + f2(P.prom) + ' = <b>' + f2(P.keep) + '</b></span>.<br>A tenth is left, so the search climbs gently.</div>',
+      '<div><b style="color:' + RED + '">Q lies on the steep edge.</b><br>A step up promises much more, and nine tenths of it is subtracted: ' +
+      '<span style="' + M + '">' + f2(Q.says) + ' − 0.9 × ' + f2(Q.prom) + ' = <b>' + f2(Q.keep) + '</b></span>.<br>The result is below zero, so the edge is downhill for the search.</div>',
+      '<div><b style="color:' + GREEN + '">The search climbs this curve.</b><br>Flat and high ground scores best.<br>The steep edge is a valley for this search.<br>450 steps end on the plateau, at ' +
+      '<span style="' + M + '">x = ' + xs.toFixed(1) + '</span>.</div>'
     ];
     if (k >= 2) blocks = [
-      '<div><b style="color:' + INK + '">P, flat:</b> keeps <span style="' + M + '"><b>' + f2(P.keep) + '</b></span> — a tenth of what it says.<br>' +
-      '<b style="color:' + RED + '">Q, steep:</b> keeps <span style="' + M + '"><b>' + f2(Q.keep) + '</b></span> — the promise is subtracted.</div>', blocks[2]];
+      '<div><b style="color:' + INK + '">P, flat,</b> keeps <span style="' + M + '"><b>' + f2(P.keep) + '</b></span>, a tenth of what it says.<br>' +
+      '<b style="color:' + RED + '">Q, steep,</b> keeps <span style="' + M + '"><b>' + f2(Q.keep) + '</b></span>, after the subtraction.</div>', blocks[2]];
     side.innerHTML = blocks.slice(0, k + 1).join('') +
-      '<div style="color:var(--ink3);font-size:11.5px;border-top:1px solid rgba(22,24,29,.1);padding-top:7px">A sketch, not the toy; η enlarged so the trial step shows.' +
-      (k < 2 ? ' Press → ' + (k === 0 ? 'for the steep edge.' : 'for the whole curve.') : '') + '</div>';
+      '<div style="color:var(--ink3);font-size:11.5px;border-top:1px solid rgba(22,24,29,.1);padding-top:7px">This sketch is not the toy, and its η is enlarged.' +
+      (k < 2 ? '<br>Press → ' + (k === 0 ? 'for the steep edge.' : 'for the whole curve.') : '') + '</div>';
   }
   draw(0);
   return { steps: 2, step: draw, reset: function () { draw(0); }, finish: function () { draw(2); } };

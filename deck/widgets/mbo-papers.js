@@ -52,7 +52,7 @@ IE437.widget('mbo-papers', function (host, opts) {
       db: { c: 0, r: 1, role: 'cmp', t: 'Design-Bench', v: 'ICML 2022',
         full: 'Trabucco, Geng, Kumar & Levine — Design-Bench: Benchmarks for Data-Driven Offline MBO',
         what: 'Offline tasks with hidden oracles and a common protocol: return 128 candidates, score them afterwards.',
-        why: 'It defines what “offline” means in practice and is the yardstick every method here reports on.',
+        why: 'It defines what “offline” means in practice and is the benchmark that COMs, NEMO, RoMA and Lecture 6’s methods report on.',
         rel: 'Same group as COMs; the lecture uses the 2021 versions of its tasks, as the COMs, NEMO and RoMA papers did.' },
       coms: { c: 1, r: 0, role: 'core', t: 'COMs', v: 'ICML 2021',
         full: 'Trabucco, Kumar, Geng & Levine — Conservative Objective Models for Effective Offline MBO',
@@ -97,7 +97,7 @@ IE437.widget('mbo-papers', function (host, opts) {
       fgm: { c: 3, r: 0, role: 'core', t: 'Functional graphical models', v: 'AISTATS 2024',
         full: 'Grudzien Kuba, Uehara, Abbeel & Levine — Functional Graphical Models: Structure Enables Offline Data-Driven Optimization',
         what: 'If f splits over small groups of inputs, offline optimisation needs coverage of each group, not of the whole space.',
-        why: 'The clearest statement of when knowledge lets us beat the best design in the data — slide 7’s question.',
+        why: 'It states most clearly when knowledge lets offline optimisation beat the best design in the data.',
         rel: 'Uses graphical-model structure (Lecture 3); the structure may also be inferred from data.' },
       ko: { c: 3, r: 1, role: 'cmp', t: 'Kennedy & O’Hagan', v: 'JRSS-B 2001',
         full: 'Kennedy & O’Hagan — Bayesian Calibration of Computer Models',
@@ -123,8 +123,8 @@ IE437.widget('mbo-papers', function (host, opts) {
       ['ko', 'hpinn', 'know the equations', 'v', 0, 'cmp']
     ],
     info: [
-      '<b>Session 1.</b> One mechanism (adversarial examples), one yardstick (Design-Bench), one method in depth (COMs) — and what grows out of it: an application (PRIME), an alternative (RoMA), and two papers that the course meets again (CQL, LCOMs). Click a paper.',
-      '<b>Session 2.</b> Uncertainty: estimate it (ensembles), build it for MBO (NEMO), know its limit (dataset shift). System knowledge, by how much is known: structure (FGM), a simulator (Kennedy & O’Hagan), the equations (PINN). Most of these papers — CQL, COMs, NEMO, PRIME, Design-Bench, LCOMs, FGM — come from one research programme (Levine’s group, Berkeley).'
+      '<b>Session 1</b> reads one mechanism, adversarial examples, one yardstick, Design-Bench, and one method in depth, COMs.<br>From COMs grow an application, PRIME, an alternative, RoMA, and two papers the course meets again, CQL and LCOMs.',
+      '<b>Session 2</b> estimates uncertainty with ensembles, builds it for MBO with NEMO, and tests its limit under dataset shift.<br>System knowledge comes as structure (FGM), a simulator (Kennedy & O’Hagan) or the equations (PINN).<br>Most of these papers come from one research programme, Levine’s group at Berkeley.'
     ]
   };
 
@@ -249,8 +249,8 @@ IE437.widget('mbo-papers', function (host, opts) {
       ['nos', 'traffic', 'discrete diffusion', 'v', 0, 'cmp']
     ],
     info: [
-      '<b>Session 1.</b> Two generative models (VAE, DDPM) and the two ways to steer one — then two places to intervene: the <b>coordinates</b> a search moves in (G1) and the <b>distribution</b> designs are drawn from (G2). Filled boxes are taught in depth, amber ones are our lab’s; a solid line builds on, a dashed one compares. Click a paper.',
-      '<b>Session 2.</b> Two more places: the <b>performance</b> a generator is asked for (G3) and <b>each step</b> of its sampler (G4). The two guidance papers on the left are their mechanisms — classifier-free guidance drives G3, classifier guidance drives G4. Grey tags mark papers that are not strictly offline. Our lab’s papers carry each intervention to a design problem: sequences, molecules, wind farms, road networks.'
+      '<b>Session 1</b> builds two generative models and intervenes at the <b>coordinates</b>, G1, and the <b>distribution</b>, G2.<br>Filled boxes are taught in depth, and amber ones are our lab’s.<br>A solid line builds on a paper, and a dashed one compares with it.',
+      '<b>Session 2</b> adds the <b>performance</b> a generator is asked for, G3, and <b>each step</b> of its sampler, G4.<br>Classifier-free guidance drives G3, and classifier guidance drives G4.<br>Grey tags mark papers that are not strictly offline.'
     ]
   };
 

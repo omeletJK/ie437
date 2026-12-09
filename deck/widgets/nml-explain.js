@@ -162,17 +162,17 @@ IE437.widget('nml-explain', function (host, opts) {
         (st >= 3 ? row('NML spread (sd)', r.sd.toFixed(2), r.sd > 0.6 ? RED : GREEN) + row('NML mean', f2(r.mean), GREEN) : '');
     var far = r.share > 0.8;
     host.querySelector('[data-note]').innerHTML = [
-      'We want a distribution over the value <i>y</i> of this design. NML asks one question of every candidate label (ticks): <b>how readily would the model accept it?</b> Drag <i>x</i> into the data and back out.',
-      'Pretend each label was measured here, add it to <i>D</i>, and refit. ' + (far
-        ? 'Far from the data nothing holds the model: every refit bends right through its label.'
-        : 'Inside the data the neighbours hold the model: the refits barely move toward the labels.'),
-      '<b>The numerator.</b> Score each label by how likely its <i>own</i> refit finds it. ' + (far
-        ? 'Every label passes its own test — all bars are long.'
-        : 'Only labels near the trend pass — the bars are long only there.'),
-      '<b>The denominator.</b> Divide by the sum over all labels so the scores add to one. ' + (far
-        ? 'Every label scored alike, so the distribution is <b>flat</b>: “I don’t know” — and its mean (◆) sits mid-range, far below the model’s 3.5.'
-        : 'One region scored high, so the distribution is <b>narrow</b>: the data pin the value, and its mean (◆) is the model’s prediction (●).'),
-      '<b>The decision.</b> NEMO climbs <i>x</i> on the NML mean (green). Inside the data it follows the model; outside, it sinks to the middle of the label range — so its peak stays near the data, while the model’s own peak runs to the edge.'
+      'We want a distribution over the value <i>y</i> of this design.<br>NML asks of every candidate label, the ticks, <b>how readily the model would accept it</b>.<br>Drag <i>x</i> into the data and back out.',
+      'Pretend each label was measured here, add it to <i>D</i>, and refit.<br>' + (far
+        ? 'Far from the data, nothing holds the model, and every refit bends through its label.'
+        : 'Inside the data, the neighbours hold the model, and the refits barely move toward the labels.'),
+      '<b>The numerator</b> scores each label by how likely its <i>own</i> refit finds it.<br>' + (far
+        ? 'Every label passes its own test, so all bars are long.'
+        : 'Only labels near the trend pass, so the bars are long only there.'),
+      '<b>The denominator</b> divides by the sum over all labels, so the scores add to one.<br>' + (far
+        ? 'Every label scored alike, so the distribution is <b>flat</b>.<br>Its mean, the ◆, sits mid-range, far below the model’s 3.5.'
+        : 'One region scored high, so the distribution is <b>narrow</b>.<br>Its mean, the ◆, is the model’s prediction, the ●.'),
+      '<b>NEMO climbs <i>x</i> on the green NML mean.</b><br>Inside the data, it follows the model.<br>Outside, it sinks to mid-range.<br>Its peak stays near the data.<br>The model’s own peak runs to the edge.'
     ][st];
   }
   var dial = IE437.slider(host.querySelector('[data-sl]'), {
