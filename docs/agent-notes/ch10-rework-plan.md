@@ -617,3 +617,25 @@ everywhere; the message of every slide must come through at once, in simple sent
 What the pass did not touch: the demos (A10), the ladder plates, the algorithm boxes, the notes'
 content. The learning-route lede still wraps its first sentence over two lines; that is one
 sentence, which the rule allows.
+
+## The sentence contract, every visible sentence (2026-12-08)
+
+Whole-course pass, Part F, Stage 3 (`whole-course-pass.md` F2, F7 decision 4): sentences only,
+nothing structural. About 120 sentences rewritten by hand. Every "Label — gloss:" formula
+introduction is a sentence with a subject and a verb; the act questions are statements ("Act 2
+looks for a weight that replaces the return without moving the mean"); figurative verbs left the
+visible text (the gain "walks", "wander", "vouch for", "fool both", "keeps them honest", "stays
+alive", "lives in them", "detour", "pushes rather than jitters"); imperative conditionals and
+"So / And / But / Here / With" openers now start on their subject; long quiz explanations are
+short sentences. Three titles changed: the opener is "This lecture is Lecture 9's cell with the
+model deleted", the closing tracker "Both model-free cells are now filled", and p. 84's slide
+(listed above as "Reading the estimator — weighted maximum likelihood") is now "The estimator,
+factor by factor — weighted maximum likelihood". Moved to notes: the three verbatim p. 67
+annotations of the DDPG box footer, "the best baseline is not a design choice", and "Lecture 8
+offered the same option". Measured with `_s3flag.mjs` on non-cell sentences: over 25 words 11 → 0,
+semicolons in prose 35 → 0 (nine remain between formula actions inside algorithm lines), dashes
+inside a sentence 40 → 0 (nine en-dashes remain inside compounds: actor–critic, bias–variance,
+Ornstein–Uhlenbeck, pp. 86–87), fronted 9% → 3%, mean 13.8 → 12.9 words. Wrap 0 / 0; density
+88.1 → 87.0 mean, 25 → 22 slides over 110, max 175. Walk 83 slides, 172 presses, 0 flagged, 0
+console errors; two slides ("Proof, step 3", "Way 2 — the gradient of the objective") were 5–10 px
+over after the first rewrite and were shortened.
