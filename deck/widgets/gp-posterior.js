@@ -73,7 +73,7 @@ IE437.widget('gp-posterior', function (host, opts) {
     '<button class="wb" data-best>best &lambda;</button></div>' +
     '<div class="wbody" style="flex-direction:row;gap:16px;align-items:center">' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:3px">' +
-    '<div class="wlabel">the posterior &mdash; click to add an observation</div><div data-c1></div></div>' +
+    '<div class="wlabel">the posterior · click to add an observation</div><div data-c1></div></div>' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:3px">' +
     '<div class="wlabel">marginal log-likelihood, split in two</div><div data-c2></div></div>' +
     '<div style="width:196px;display:flex;flex-direction:column;gap:9px">' +
@@ -213,10 +213,10 @@ IE437.widget('gp-posterior', function (host, opts) {
       '<span style="color:' + SLATE + '">best &lambda; &asymp; ' + bestLam.toFixed(2) + '</span>';
 
     var note;
-    if (lam <= 0.12) note = 'The model believes <b>nothing carries</b>: the mean spikes at each cross and falls back to the prior between them. It fits anything, so it is prepared for almost every dataset &mdash; <i>F</i> is high but <b><i>S</i> is near zero</b>.';
-    else if (lam >= 3) note = 'The model believes <b>everything carries</b>. It is prepared for very few datasets, so <i>S</i> pays well (' + (g.cplx > 0 ? '+' : '') + g.cplx.toFixed(1) + ') &mdash; but it cannot bend to the crosses, and <b><i>F</i> collapses</b>.';
-    else if (Math.abs(lam - bestLam) / bestLam < 0.45) note = 'Near the optimum. <b>The sum <i>F</i> + <i>S</i> is maximised; neither term is</b> &mdash; probability must sum to one, so explaining <i>this</i> data well and being prepared for <i>little else</i> cannot both be had.';
-    else note = 'Moving away from the optimum: one term is being bought at the other’s expense.';
+    if (lam <= 0.12) note = 'No observation informs its neighbours.<br>The mean spikes at each cross and falls back to the prior between them.<br>The model is ready for almost any dataset.<br><i>F</i> is high, but <b><i>S</i> is near zero</b>.';
+    else if (lam >= 3) note = 'Every observation informs the whole range.<br>The model is ready for very few datasets, so <i>S</i> is high at ' + (g.cplx > 0 ? '+' : '') + g.cplx.toFixed(1) + '.<br>The mean cannot bend to the crosses, and <b><i>F</i> collapses</b>.';
+    else if (Math.abs(lam - bestLam) / bestLam < 0.45) note = 'This length scale is near the optimum.<br><b>The sum <i>F</i> + <i>S</i> is at its maximum, and neither term is.</b><br>Probability sums to one, so no kernel can do both jobs best.';
+    else note = 'This length scale is away from the optimum.<br>One term gains only as the other loses.';
     host.querySelector('[data-note]').innerHTML = note;
   }
 

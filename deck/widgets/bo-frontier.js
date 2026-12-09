@@ -94,62 +94,62 @@ IE437.widget('bo-frontier', function (host, opts) {
     var VIEW = opts.view === 'lab' ? 'lab' : 'all';
     var LANES = [
       { name: 'Kernel', sub: 'the prior is a guess' },
-      { name: 'Dimension', sub: 'data needed grows as 10ᵈ' },
+      { name: 'Dimension', sub: 'cells grow as 10ᵈ' },
       { name: 'Data', sub: 'O(n³) for every refit' }];
     var ERAS = ['2006 – 12', '2013 – 17', '2018 – 21', '2022 – 26'];
     function era(y) { return y < 2013 ? 0 : y < 2018 ? 1 : y < 2022 ? 2 : 3; }
     /* lab nodes carry n (their place in the thread) and long text for the walk */
     var NODES = [
-      { l: 0, y: 2012, t: 'Average over θ', d: 'Snoek, Larochelle & Adams (NeurIPS 2012) — sample the kernel hyperparameters by MCMC and average the acquisition, instead of trusting one fitted θ.' },
-      { l: 0, y: 2013, t: 'Spectral mixture', d: 'Wilson & Adams (ICML 2013) — a Gaussian mixture over the spectral density can represent any stationary kernel.' },
-      { l: 0, y: 2013, t: 'Kernel grammar', d: 'Duvenaud et al. (ICML 2013) — search sums and products of base kernels, scored by marginal likelihood.' },
-      { l: 0, y: 2016, t: 'Deep kernel', d: 'Wilson et al. (AISTATS 2016) — a network learns the features; a GP kernel sits on top of them.' },
-      { l: 0, y: 2016, t: 'Kernel by BO', d: 'Malkomes, Schaff & Garnett (NeurIPS 2016) — choose the kernel itself with a second, model-level BO.' },
-      { l: 0, y: 2018, t: 'Neural process', d: 'Garnelo et al. (ICML 2018) — learn the map from a context set to predictions, across many related tasks.' },
-      { l: 0, y: 2022, t: 'Prior-fitted net', d: 'Müller et al. (ICLR 2022; PFNs4BO, ICML 2023) — a transformer pre-trained on functions drawn from a prior returns the posterior in one forward pass.' },
-      { l: 0, y: 2022, lab: 1, n: 4, t: 'SM kernel, learned', also: 2,
-        d: 'Jung, Song & Park (ICML 2022) — learn a spectral mixture kernel by random Fourier features and variational inference over its spectral points.',
-        long: 'A spectral mixture kernel can represent any stationary kernel — Wall 1’s answer — but its many parameters overfit and train slowly. Approximating it with random Fourier features and inferring the spectral points variationally tames both, and the random-feature form also scales (Wall 3).' },
-      { l: 0, y: 2023, lab: 1, n: 6, t: 'Bayesian ConvDeepSets', also: 2,
-        d: 'Jung & Park (AISTATS 2023) — a neural process for stationary data, with a stationary prior chosen per task.',
-        long: 'Convolutional deep sets build stationarity into a neural process but give ambiguous representations from few points. A Bayesian version with a stationary prior chosen per task — a wrongly imposed prior is worse than none — learns the prior across tasks (Wall 1) and predicts by a forward pass (Wall 3).' },
-      { l: 0, y: 2024, lab: 1, n: 7, t: 'Offline meta-BBO',
-        d: 'Yun, Lee et al. (KDD 2024) — traffic-light designs optimised from an offline meta-dataset collected under many traffic patterns.',
-        long: 'Phase combinations and timings for city traffic lights are optimised from an offline meta-dataset of (design, congestion) pairs gathered under many traffic patterns, so the design adapts to the pattern at hand — prior knowledge from related tasks instead of new experiments.' },
+      { l: 0, y: 2012, t: 'Average over θ', c: 'Snoek, Larochelle & Adams, NeurIPS 2012', d: 'It samples the kernel hyperparameters by MCMC and averages the acquisition over them.' },
+      { l: 0, y: 2013, t: 'Spectral mixture', c: 'Wilson & Adams, ICML 2013', d: 'A Gaussian mixture over the spectral density can represent any stationary kernel.' },
+      { l: 0, y: 2013, t: 'Kernel grammar', c: 'Duvenaud et al., ICML 2013', d: 'It searches sums and products of base kernels and scores them by marginal likelihood.' },
+      { l: 0, y: 2016, t: 'Deep kernel', c: 'Wilson et al., AISTATS 2016', d: 'A network learns the features, and a GP kernel acts on them.' },
+      { l: 0, y: 2016, t: 'Kernel by BO', c: 'Malkomes, Schaff & Garnett, NeurIPS 2016', d: 'A second BO at the model level chooses the kernel itself.' },
+      { l: 0, y: 2018, t: 'Neural process', c: 'Garnelo et al., ICML 2018', d: 'A network learns the map from a context set to predictions across many related tasks.' },
+      { l: 0, y: 2022, t: 'Prior-fitted net', c: 'Müller et al., ICLR 2022, and PFNs4BO, ICML 2023', d: 'A transformer trained on functions from a prior returns the posterior in one forward pass.' },
+      { l: 0, y: 2022, lab: 1, n: 4, t: 'SM kernel, learned', also: 2, c: 'Jung, Song & Park, ICML 2022',
+        d: 'It learns a spectral mixture kernel by random Fourier features and variational inference.',
+        long: 'A spectral mixture kernel can represent any stationary kernel, which answers Wall 1.<br>Its many parameters overfit and train slowly.<br>Random Fourier features and variational inference over the spectral points fix both problems.<br>The random-feature form also scales, which answers Wall 3.' },
+      { l: 0, y: 2023, lab: 1, n: 6, t: 'Bayesian ConvDeepSets', also: 2, c: 'Jung & Park, AISTATS 2023',
+        d: 'It is a neural process for stationary data, with a stationary prior chosen per task.',
+        long: 'Convolutional deep sets build stationarity into a neural process, but few points give ambiguous representations.<br>The Bayesian version learns a task-dependent stationary prior across tasks, which answers Wall 1.<br>A wrongly imposed prior is worse than none.<br>It predicts by one forward pass, which answers Wall 3.' },
+      { l: 0, y: 2024, lab: 1, n: 7, t: 'Offline meta-BBO', c: 'Yun, Lee et al., KDD 2024',
+        d: 'It optimises traffic-light designs from an offline meta-dataset collected under many traffic patterns.',
+        long: 'The meta-dataset holds design and congestion pairs from many traffic patterns.<br>The design of phases and timings adapts to the pattern at hand.<br>Prior knowledge from related tasks replaces new experiments.' },
 
-      { l: 1, y: 2013, t: 'Random embedding', d: 'Wang et al. (IJCAI 2013) — optimise in a random low-dimensional subspace; enough when only a few inputs matter (REMBO).' },
-      { l: 1, y: 2014, t: 'Learned embedding', d: 'Garnett, Osborne & Hennig (UAI 2014) — learn the linear embedding while optimising.' },
-      { l: 1, y: 2015, t: 'Additive GP', d: 'Kandasamy, Schneider & Póczos (ICML 2015) — model f as a sum of low-dimensional parts.' },
-      { l: 1, y: 2016, lab: 1, n: 2, t: 'Bayesian Ascent',
-        d: 'Park & Law (IEEE TCST 2016) — BO restricted to a trust region around the incumbent, for real-time wind-farm control.',
-        long: 'Maximise a wind farm’s total power by coordinating its turbines, using only power measurements. The next query is restricted to a trust region around the best point so far, so power rises monotonically with few trial actions — validated in a wind tunnel with scaled turbines (Energies 2017). TuRBO (2019) later used the same device to scale BO to high-dimensional problems.' },
-      { l: 1, y: 2018, t: 'Latent-space BO', d: 'Gómez-Bombarelli et al. (ACS Cent. Sci. 2018) — optimise in a VAE’s latent space and decode the answer (Lecture 6).' },
-      { l: 1, y: 2019, t: 'TuRBO', d: 'Eriksson et al. (NeurIPS 2019) — local trust regions, each with its own GP, grown on success and shrunk on failure.' },
-      { l: 1, y: 2020, lab: 1, n: 3, t: 'CBOTR',
-        d: 'Park (Sustain. Energy Technol. Assess. 2020) — contextual BO with a trust region, for wind farms under changing wind.',
-        long: 'The wind keeps changing, so the best turbine settings depend on a context. CBOTR puts the context into the GP and keeps the trust region, reaching near-optimal power in a few trials per wind condition. Contextual Bayesian ascent first appeared at ACC 2017.' },
-      { l: 1, y: 2021, t: 'SAASBO', d: 'Eriksson & Jankowiak (UAI 2021) — a sparsity prior on the length scales switches most inputs off.' },
-      { l: 1, y: 2025, lab: 1, n: 8, t: 'DiBO', also: 2,
-        d: 'Yun, Om et al. (ICML 2025) — candidate selection as posterior inference with a fine-tuned diffusion model.',
-        long: 'Candidates are sampled from a posterior — a diffusion prior over good designs, times exp(β · UCB) of a deep ensemble — so arg-max becomes amortised sampling. Tested at 200–400 inputs with 10 000 evaluations, and on 100–180-dimensional robot, rover and DNA tasks.' },
-      { l: 1, y: 2025, lab: 1, n: 9, t: 'Latent constrained',
-        d: 'Om, Sim, Yun et al. (NeurIPS 2025 SPIGM workshop, oral) — posterior inference in a flow model’s latent space, with constraints.',
-        long: 'Constrained black-box optimisation as posterior inference in the latent space of a flow model, with surrogates for the objective and for constraint violations; a diffusion sampler amortises the inference.' },
+      { l: 1, y: 2013, t: 'Random embedding', c: 'Wang et al., IJCAI 2013, REMBO', d: 'It optimises in a random low-dimensional subspace, which suffices when only a few inputs matter.' },
+      { l: 1, y: 2014, t: 'Learned embedding', c: 'Garnett, Osborne & Hennig, UAI 2014', d: 'It learns the linear embedding while it optimises.' },
+      { l: 1, y: 2015, t: 'Additive GP', c: 'Kandasamy, Schneider & Póczos, ICML 2015', d: 'It models f as a sum of low-dimensional parts.' },
+      { l: 1, y: 2016, lab: 1, n: 2, t: 'Bayesian Ascent', c: 'Park & Law, IEEE TCST 2016',
+        d: 'It restricts BO to a trust region around the incumbent, for real-time wind-farm control.',
+        long: 'The goal is the total power of a wind farm, and the only data are power measurements.<br>Each query stays in a trust region around the best point so far, so power rises monotonically.<br>A wind tunnel with scaled turbines validated it, Energies 2017.<br>TuRBO later used the same device to scale BO to many inputs.' },
+      { l: 1, y: 2018, t: 'Latent-space BO', c: 'Gómez-Bombarelli et al., ACS Central Science 2018', d: 'It optimises in the latent space of a VAE and decodes the answer, as Lecture 6 explains.' },
+      { l: 1, y: 2019, t: 'TuRBO', c: 'Eriksson et al., NeurIPS 2019', d: 'Each local trust region has its own GP, and it grows on success and shrinks on failure.' },
+      { l: 1, y: 2020, lab: 1, n: 3, t: 'CBOTR', c: 'Park, Sustainable Energy Technologies and Assessments 2020',
+        d: 'It is contextual BO with a trust region, for wind farms under changing wind.',
+        long: 'The best turbine settings depend on the wind, which keeps changing.<br>CBOTR puts the wind into the GP as a context and keeps the trust region.<br>It reaches near-optimal power in a few trials per wind condition.<br>Contextual Bayesian ascent first appeared at ACC 2017.' },
+      { l: 1, y: 2021, t: 'SAASBO', c: 'Eriksson & Jankowiak, UAI 2021', d: 'A sparsity prior on the length scales switches most inputs off.' },
+      { l: 1, y: 2025, lab: 1, n: 8, t: 'DiBO', also: 2, c: 'Yun, Om et al., ICML 2025',
+        d: 'It selects candidates by posterior inference with a fine-tuned diffusion model.',
+        long: 'The posterior is a diffusion prior over good designs times exp(β · UCB) of a deep ensemble.<br>Amortised sampling from it replaces the argmax.<br>It was tested with 200 to 400 inputs and on robot, rover and DNA tasks of 100 to 180 dimensions.' },
+      { l: 1, y: 2025, lab: 1, n: 9, t: 'Latent constrained', c: 'Om, Sim, Yun et al., NeurIPS 2025 SPIGM workshop, oral',
+        d: 'It runs posterior inference in the latent space of a flow model, with constraints.',
+        long: 'Surrogates model the objective and the constraint violations.<br>A diffusion sampler amortises the inference.' },
 
-      { l: 2, y: 2006, t: 'Pseudo-inputs', d: 'Snelson & Ghahramani (2006) — m inducing points summarise n observations: O(nm²).' },
-      { l: 2, y: 2007, t: 'Random features', d: 'Rahimi & Recht (NeurIPS 2007) — M random Fourier features turn the GP into Bayesian linear regression: O(nM²).' },
-      { l: 2, y: 2009, t: 'Variational sparse GP', d: 'Titsias (AISTATS 2009) — place the inducing points by maximising a variational bound.' },
-      { l: 2, y: 2013, t: 'SVGP', d: 'Hensman, Fusi & Lawrence (UAI 2013) — mini-batch training for millions of observations.' },
-      { l: 2, y: 2015, t: 'DNGO', d: 'Snoek et al. (ICML 2015) — a network’s last layer as Bayesian linear regression: linear in n.' },
-      { l: 2, y: 2015, t: 'KISS-GP', d: 'Wilson & Nickisch (ICML 2015) — interpolate onto a grid and exploit its structure.' },
-      { l: 2, y: 2015, lab: 1, n: 1, t: 'Real-time sparse GP',
-        d: 'Park et al. (IEEE BigData 2015) — sparse GP regression predicts a milling machine’s energy use in real time.',
-        long: 'A machine tool streams sensor data; sparse GP regression keeps the model small enough to predict its energy use in real time. Wall 3, met in manufacturing before it was met in BO.' },
-      { l: 2, y: 2018, t: 'GPU solvers', d: 'Gardner et al. (NeurIPS 2018) — exact GPs on GPUs through iterative solvers (GPyTorch).' },
-      { l: 2, y: 2018, t: 'Ensemble BO', d: 'Wang et al. (AISTATS 2018) — partition the space and fit a local GP to each piece (EBO).' },
-      { l: 2, y: 2022, lab: 1, n: 5, t: 'GP-emission HMM',
-        d: 'Jung & Park (J. Comput. Graph. Stat. 2022) — scalable inference for a hidden Markov model with GP emissions.',
-        long: 'A hidden Markov model whose emissions are Gaussian processes, with inference made scalable for long sequential time series.' }
+      { l: 2, y: 2006, t: 'Pseudo-inputs', c: 'Snelson & Ghahramani, 2006', d: 'm inducing points summarise n observations at cost O(nm²).' },
+      { l: 2, y: 2007, t: 'Random features', c: 'Rahimi & Recht, NeurIPS 2007', d: 'M random Fourier features turn the GP into Bayesian linear regression at cost O(nM²).' },
+      { l: 2, y: 2009, t: 'Variational sparse GP', c: 'Titsias, AISTATS 2009', d: 'It places the inducing points by maximising a variational bound.' },
+      { l: 2, y: 2013, t: 'SVGP', c: 'Hensman, Fusi & Lawrence, UAI 2013', d: 'Mini-batch training handles millions of observations.' },
+      { l: 2, y: 2015, t: 'DNGO', c: 'Snoek et al., ICML 2015', d: 'The last layer of a network acts as Bayesian linear regression, so the cost is linear in n.' },
+      { l: 2, y: 2015, t: 'KISS-GP', c: 'Wilson & Nickisch, ICML 2015', d: 'It interpolates onto a grid and exploits the structure of the grid.' },
+      { l: 2, y: 2015, lab: 1, n: 1, t: 'Real-time sparse GP', c: 'Park et al., IEEE BigData 2015',
+        d: 'Sparse GP regression predicts the energy use of a milling machine in real time.',
+        long: 'A machine tool streams sensor data.<br>Sparse GP regression keeps the model small enough for real-time prediction.<br>The lab met Wall 3 in manufacturing before it met it in BO.' },
+      { l: 2, y: 2018, t: 'GPU solvers', c: 'Gardner et al., NeurIPS 2018, GPyTorch', d: 'Iterative solvers run exact GPs on GPUs.' },
+      { l: 2, y: 2018, t: 'Ensemble BO', c: 'Wang et al., AISTATS 2018, EBO', d: 'It partitions the space and fits a local GP to each piece.' },
+      { l: 2, y: 2022, lab: 1, n: 5, t: 'GP-emission HMM', c: 'Jung & Park, J. Computational and Graphical Statistics 2022',
+        d: 'It makes inference scalable for a hidden Markov model with GP emissions.',
+        long: 'The emissions of the hidden Markov model are Gaussian processes.<br>The inference scales to long sequential time series.' }
     ];
     var LAB = NODES.filter(function (q) { return q.lab; }).sort(function (u, v) { return u.n - v.n; });
     var CIRC = ['', '①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
@@ -220,18 +220,19 @@ IE437.widget('bo-frontier', function (host, opts) {
 
       var info;
       if (sel) {
-        info = (sel.lab ? '<b style="color:' + BLUE + '">' + CIRC[sel.n] + ' ' + sel.t + '</b> — ' : '<b>' + sel.t + '</b> — ') + sel.d +
+        info = (sel.lab ? '<b style="color:' + BLUE + '">' + CIRC[sel.n] + ' ' + sel.t + '</b>' : '<b>' + sel.t + '</b>') +
+          ' <span style="color:var(--ink3)">· ' + sel.c + '</span><br>' + sel.d +
           (sel.lab && VIEW === 'lab' && sel.long ? '<br><span style="color:var(--ink2)">' + sel.long + '</span>' : '');
       } else if (VIEW === 'lab') {
-        info = 'Our lab’s papers in the order they appeared: ' + LAB.map(function (q) {
-          return '<b style="color:' + BLUE + '">' + CIRC[q.n] + '</b> ' + q.t + ' (' + q.y + ')'; }).join(' · ') +
-          '. Press → to walk them.';
+        info = 'Our lab’s papers in the order they appeared:<br>' + LAB.map(function (q) {
+          return '<b style="color:' + BLUE + '">' + CIRC[q.n] + '</b> ' + q.t + ' ' + q.y; }).join(' · ') +
+          '<br>Press → to walk them.';
       } else {
         info = [
-          '<b>Wall 1 — which kernel?</b> Average over the prior, learn a richer one, or transfer it from related tasks. Filled chips are our lab’s papers.',
-          '<b>Wall 2 — many inputs.</b> Assume structure, stay local inside a trust region, or move the search into a learned space.',
-          '<b>Wall 3 — many observations.</b> Summarise the data with inducing points, approximate the kernel with random features, or replace the GP by a network that carries uncertainty. A dashed chip is a paper that answers this wall too.',
-          'Numbered in time order, our lab’s papers form one thread: from wind-farm control (2015–16) to diffusion-based search (2025). The last slide of this part walks it.'][st];
+          '<b>Wall 1 — the kernel is a guess.</b><br>The streams average over the prior, learn a richer kernel, or transfer it from related tasks.<br>Filled chips are our lab’s papers.',
+          '<b>Wall 2 — many inputs.</b><br>The streams assume structure, stay local in a trust region, or search a learned space.',
+          '<b>Wall 3 — many observations.</b><br>The streams summarise the data, approximate the kernel, or replace the GP by a network with uncertainty.<br>A dashed chip marks a paper that answers this wall too.',
+          'Our lab’s papers, numbered in time order, form one thread from wind-farm control in 2015 to diffusion-based search in 2025.<br>The last slide of this part walks the thread.'][st];
       }
       INFO.innerHTML = info;
     }
@@ -258,13 +259,13 @@ IE437.widget('bo-frontier', function (host, opts) {
     var KS = [
       { k: 'se', n: 'Squared exponential', c: BLUE, form: 'k(r) = s² exp(−r²/2ℓ²)',
         f: function (r, h) { return h.s2 * Math.exp(-0.5 * r * r / (h.l * h.l)); },
-        why: 'Smooth: it bridges neighbouring observations with a gentle curve, so it expects a crest inside the widest gap — and EI goes to that gap.' },
+        why: 'The smooth kernel joins neighbouring observations with a gentle curve.<br>It expects a crest inside the widest gap, and EI goes to that gap.' },
       { k: 'm12', n: 'Matérn 1/2', c: AMBER, form: 'k(r) = s² exp(−|r|/ℓ)',
         f: function (r, h) { return h.s2 * Math.exp(-Math.abs(r) / h.l); },
-        why: 'Rough: a neighbour says little beyond a short distance, so away from the data it reverts to the mean — EI stays beside the best observation.' },
+        why: 'The rough kernel lets a neighbour inform only a short distance.<br>Away from the data it reverts to the mean, and EI stays beside the best observation.' },
       { k: 'per', n: 'Periodic', c: PURPLE, form: 'k(r) = s² exp(−2 sin²(πr/p)/ℓ²)',
         f: function (r, h) { var s = Math.sin(Math.PI * Math.abs(r) / h.p); return h.s2 * Math.exp(-2 * s * s / (h.l * h.l)); },
-        why: 'It believes the pattern repeats: it extrapolates a crest where there are no data at all, is confident about it, and EI goes straight there.' }];
+        why: 'The periodic kernel assumes that the pattern repeats.<br>It confidently predicts a crest where there are no data, and EI goes straight there.' }];
 
     /* type-II maximum likelihood on a grid: the honest way to give each kernel its best shot */
     var n = XO.length, M0 = YO.reduce(function (a, c) { return a + c; }, 0) / n, YC = YO.map(function (v) { return v - M0; });
@@ -361,9 +362,9 @@ IE437.widget('bo-frontier', function (host, opts) {
             return '<tr><td style="padding:0 8px 0 0;color:' + K.c + ';font-weight:600">' + K.n + '</td><td style="padding:0 8px;text-align:right">' +
               K.fit.lml.toFixed(2) + '</td><td style="text-align:right;color:' + K.c + ';font-weight:600">' + K.next.toFixed(2) + '</td></tr>';
           }).join('') + '</table>';
-        note = 'Same seven numbers, three experiments. The evidence prefers the ' + ord[0].n.toLowerCase() + ' kernel — by a factor e<sup>' +
+        note = 'The three kernels choose three different next experiments from the same seven numbers.<br>The evidence prefers the ' + ord[0].n.toLowerCase() + ' kernel by a factor e<sup>' +
           (ord[0].fit.lml - ord[1].fit.lml).toFixed(1) + '</sup> ≈ ' + Math.round(Math.exp(ord[0].fit.lml - ord[1].fit.lml)) +
-          ' over the runner-up — but it can only rank the kernels we wrote down.';
+          ' over the runner-up.<br>The evidence ranks only the kernels on our list.';
       }
       show(num, note);
     }
@@ -444,7 +445,7 @@ IE437.widget('bo-frontier', function (host, opts) {
       }
       if (fade) {
         txt(sv1, W1 / 2, H1 / 2 - 6, count(d) + ' cells', { anchor: 'middle', size: 26, weight: 700, fill: INK, sans: true, halo: true });
-        txt(sv1, W1 / 2, H1 / 2 + 20, 'too many to draw — count them instead', { anchor: 'middle', size: 11, op: .65, halo: true });
+        txt(sv1, W1 / 2, H1 / 2 + 20, 'too many to draw, so count them instead', { anchor: 'middle', size: 11, op: .65, halo: true });
       } else {
         txt(sv1, W1 / 2, H1 - 6, d + (d === 1 ? ' variable' : ' variables') + ': ' + count(d) + ' cells, ' + count(d) + ' experiments',
           { anchor: 'middle', size: 11.5, weight: 600, fill: INK, sans: true });
@@ -479,16 +480,16 @@ IE437.widget('bo-frontier', function (host, opts) {
       picture(d); bars();
       var cmp = d === 1 ? '' : d === 2 ? '' : d === 3 ? 'a budget of 100 fills at most 10% of them'
         : d === 5 ? 'one experiment a day: 274 years'
-        : d === 10 ? 'ten billion — more than the people on Earth'
+        : d === 10 ? 'ten billion, more than the people on Earth'
         : 'one experiment a second: ~230 times the age of the universe';
       show(
         b(d + (d === 1 ? ' variable' : ' variables')) + (d === 1 ? ', cut' : ', each cut') + ' into 10 cells of width 0.1<br>' +
         'cells: ' + (d >= 2 && d <= 3 ? Array(d).fill('10').join(' × ') + ' = ' : '') + b(count(d)) + '<br>' +
         'experiments to leave no cell empty: ' + b(count(d), d <= 2 ? BLUE : SLATE) +
         (cmp ? '<br><span style="color:var(--ink3)">' + cmp + '</span>' : ''),
-        d <= 2 ? 'With one or two variables, a budget of about 100 experiments puts one in every cell: the GP sees the whole space.'
-          : d === 3 ? 'Each new variable multiplies the cells by ten. Most cells are now empty — and the GP knows nothing about an empty cell beyond its prior.'
-          : 'BO cannot fill this space. It must guess the empty cells from its prior — which is why high-dimensional BO needs structure, locality or a learned space.');
+        d <= 2 ? 'A budget of about 100 experiments puts one in every cell of one or two variables.<br>The GP then sees the whole space.'
+          : d === 3 ? 'Each new variable multiplies the cells by ten.<br>Most cells are now empty.<br>The GP knows only its prior about an empty cell.'
+          : 'BO cannot fill this space and must guess the empty cells from its prior.<br>High-dimensional BO therefore needs structure, locality or a learned space.');
     }
     draw();
     return {
@@ -585,14 +586,14 @@ IE437.widget('bo-frontier', function (host, opts) {
 
       var ex = N * N * N / 3;
       var num = 'n = ' + b('400') + ' observations, length scale 0.07<br>' +
-        b('exact', INK) + ': Cholesky of a 400×400 matrix ≈ n³/3 = ' + b(sci(ex)) + ' flops, ' + sci(N * N) + ' kernel entries';
+        b('exact', INK) + ': Cholesky of 400×400 ≈ n³/3 = ' + b(sci(ex)) + ' flops, ' + sci(N * N) + ' entries';
       if (sp) num += '<br>' + b('sparse, m = ' + m, BLUE) + ': ≈ n m² = ' + b(sci(N * m * m)) + ' flops, ' + sci(N * m) + ' entries' +
         '<br>largest gap to the exact mean: ' + b(sp.gap.toFixed(3), sp.gap < 0.02 ? BLUE : AMBER);
-      num += '<br><span style="color:var(--ink3)">at n = 10 000: exact ≈ ' + sci(1e12 / 3) + ' flops and 0.8 GB per refit</span>';
-      var note = !sp ? 'Every new observation means refactorising this matrix — and refitting the kernel means doing it many times. That is why BO usually stops at a few thousand evaluations.'
-        : 1 / m > LS * 1.6 ? 'With inducing points ' + (1 / m).toFixed(2) + ' apart against a length scale of 0.07, the summary cannot carry the wiggles: the sparse posterior is smoother than the data allow.'
-        : sp.gap > 0.02 ? 'Closer: the inducing points now nearly resolve the length scale, at a cost ' + Math.round(ex / (N * m * m)) + ' times smaller.'
-        : 'Once the spacing is below the length scale, ' + m + ' inducing points stand in for 400 observations — the same posterior at about 1/' + Math.round(ex / (N * m * m)) + ' of the cost.';
+      num += '<br><span style="color:var(--ink3)">at n = 10 000: exact ≈ ' + sci(1e12 / 3) + ' flops, 0.8 GB per refit</span>';
+      var note = !sp ? 'Every new observation means a new factorisation of this matrix.<br>A refit of the kernel repeats it many times.<br>BO therefore usually stops at a few thousand evaluations.'
+        : 1 / m > LS * 1.6 ? 'The inducing points are ' + (1 / m).toFixed(2) + ' apart, against a length scale of 0.07.<br>The sparse posterior is smoother than the data allow.'
+        : sp.gap > 0.02 ? 'The inducing points now nearly resolve the length scale.<br>The cost is ' + Math.round(ex / (N * m * m)) + ' times smaller.'
+        : m + ' inducing points now stand in for 400 observations.<br>The posterior is the same at about 1/' + Math.round(ex / (N * m * m)) + ' of the cost.';
       show(num, note);
     }
     function setM(v) { m = v; if (v) dial.set(v, false); dial.el.style.opacity = v ? 1 : .45; draw(); }

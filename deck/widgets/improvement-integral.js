@@ -245,8 +245,8 @@ IE437.widget('improvement-integral', function (host, opts) {
         'z = (mean &minus; f+)/sd = <b>' + ex.z.toFixed(2) + '</b><br>' +
         '<span style="color:' + RED + '">PI</span> = area above f+ = <b>' + ex.pi.toFixed(3) + '</b>';
       note = shown
-        ? 'The shaded tail <b>is</b> the number. Integrating the curve once, at this one x, answers <i>how often</i> &mdash; but every sliver of it counts the same, however far above the line it sits.'
-        : 'Press <b>shade the tail</b>. PI is the probability mass of this one Gaussian lying above f+.';
+        ? 'The shaded tail <b>is</b> the number.<br>One integral at this x answers <i>how often</i> the point improves.<br>Every sliver counts the same, however far above the line it sits.'
+        : 'Press <b>shade the tail</b>.<br>The shaded area is one point of the PI curve below.';
     } else {
       num = 'at <b>x = ' + x0.toFixed(2) + '</b><br>' +
         'mean ' + p.mu.toFixed(3) + ', sd ' + p.s.toFixed(3) + '<br>' +
@@ -254,11 +254,11 @@ IE437.widget('improvement-integral', function (host, opts) {
         'running sum <b>' + sum.toFixed(4) + '</b><br>' +
         '<span style="color:' + BLUE + '">exact EI</span> = <b>' + ex.ei.toFixed(4) + '</b>';
       if (shown === 0) note = (ni === 0
-        ? 'Press <b>+ one</b>. Each slice contributes its height above f+ <i>times</i> its probability &mdash; the green length times the red one.'
-        : 'Now <b>' + n + ' slices</b>, and the sum starts over. Press <b>+ one</b> to walk it again at this width, or <b>all</b> to jump to the end.');
-      else if (shown < n) note = 'Every strip adds (f &minus; f+)&thinsp;&times;&thinsp;p(f). Darker strips sit further above the line, so they are worth more.';
-      else if (n < 120) note = 'The sum is <b>' + (100 * sum / ex.ei).toFixed(1) + '%</b> of the exact value. Press <b>finer</b> for ' + NSLICE[ni + 1] + ' thinner slices, and walk it again.';
-      else note = 'At 120 slices the sum agrees with the closed form to <b>' + Math.abs(sum - ex.ei).toExponential(1) + '</b>. The sum <i>is</i> the integral &mdash; PI weighted every slice by 1, EI weights each by how far it clears f+.';
+        ? 'Press <b>+ one</b>.<br>Each slice adds its height above f+ <i>times</i> its probability.<br>Its area is the green length times the red length.'
+        : 'The sum starts over with <b>' + n + ' slices</b>.<br>Press <b>+ one</b> to walk it again, or <b>all</b> to jump to the end.');
+      else if (shown < n) note = 'Every strip adds (f &minus; f+)&thinsp;&times;&thinsp;p(f).<br>Darker strips sit further above the line and add more.';
+      else if (n < 120) note = 'The sum is <b>' + (100 * sum / ex.ei).toFixed(1) + '%</b> of the exact value.<br>Press <b>finer</b> for ' + NSLICE[ni + 1] + ' thinner slices.';
+      else note = 'The sum of 120 slices matches the closed form to <b>' + Math.abs(sum - ex.ei).toExponential(1) + '</b>.<br>PI weighted every slice by 1.<br>EI weights each slice by how far it clears f+.';
     }
     host.querySelector('[data-num]').innerHTML = num;
     host.querySelector('[data-note]').innerHTML = note;

@@ -25,25 +25,25 @@ IE437.widget('kernel-gallery', function (host, opts) {
   var K = [
     { k: 'se',  n: 'Squared exponential', ls: true,
       f: function (x, y, l) { return se(Math.abs(x - y), l); },
-      a: 'Infinitely differentiable. Assumes the function is <b>very smooth</b> everywhere &mdash; often too smooth for physical data.' },
+      a: 'It is infinitely differentiable and assumes a <b>very smooth</b> function.<br>It is often too smooth for physical data.' },
     { k: 'm52', n: 'Matérn 5/2', ls: true,
       f: function (x, y, l) { return m52(Math.abs(x - y), l); },
-      a: 'Twice differentiable. Smooth, but allows <b>sharper turns</b> than SE &mdash; the usual default in Bayesian optimisation.' },
+      a: 'It is twice differentiable and allows <b>sharper turns</b> than SE.<br>It is the usual default in Bayesian optimisation.' },
     { k: 'm32', n: 'Matérn 3/2', ls: true,
       f: function (x, y, l) { return m32(Math.abs(x - y), l); },
-      a: 'Once differentiable. <b>Visibly rough</b> sample paths; honest when the response has kinks.' },
+      a: 'It is once differentiable, and its sample paths are <b>visibly rough</b>.<br>It suits a response with kinks.' },
     { k: 'per', n: 'Periodic', ls: true,
       f: function (x, y, l) { return per(Math.abs(x - y), l); },
-      a: 'Points one period apart are <b>perfectly correlated</b>. Assumes the function repeats, with period ' + PER + '.' },
+      a: 'Points one period apart are <b>perfectly correlated</b>.<br>It assumes that the function repeats with period ' + PER + '.' },
     { k: 'lin', n: 'Linear', ls: false,
       f: function (x, y) { return 0.25 + 0.25 * x * y; },
-      a: 'Not stationary: variance grows away from the origin. Every draw is a <b>straight line</b> &mdash; Bayesian linear regression.' },
+      a: 'It is not stationary, and its variance grows away from the origin.<br>Every draw is a <b>straight line</b>, as in Bayesian linear regression.' },
     { k: 'sum', n: 'SE + Linear', ls: true,
       f: function (x, y, l) { return se(Math.abs(x - y), l) * 0.6 + 0.25 * x * y; },
-      a: '<b>Sum</b> = independent components added: a linear trend plus smooth wiggles around it.' },
+      a: 'A <b>sum</b> adds independent components.<br>Here a linear trend carries smooth wiggles around it.' },
     { k: 'prod', n: 'SE × Periodic', ls: true,
       f: function (x, y, l) { return se(Math.abs(x - y), 2.5) * per(Math.abs(x - y), l); },
-      a: '<b>Product</b> = both similarities required: a pattern that repeats, but <b>drifts</b> from one period to the next.' }
+      a: 'A <b>product</b> requires both similarities.<br>Here a repeating pattern <b>drifts</b> from one period to the next.' }
   ];
   var LS = [0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0, 2.8];
   var ki = 0, li = 4;
@@ -137,7 +137,7 @@ IE437.widget('kernel-gallery', function (host, opts) {
       xfmt: function (v) { return String(v); }, series: series });
 
     [].forEach.call(FL, function (li, i) { li.classList.toggle('on', i === ki); });
-    host.querySelector('[data-a]').innerHTML = '<b>' + kk.n + '</b> &mdash; ' + kk.a;
+    host.querySelector('[data-a]').innerHTML = '<b>' + kk.n + '</b><br>' + kk.a;
   }
 
   draw();

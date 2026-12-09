@@ -193,16 +193,16 @@ IE437.widget('greedy-trap', function (host, opts) {
 
     var v = host.querySelector('[data-v]');
     if (stuck >= 2) {
-      v.innerHTML = 'The peak has stopped moving — <b style="color:' + RED + '">greedy has nothing left to propose</b>. ' +
-        'Best found <b>' + best.toFixed(2) + '</b> against <b>' + GY.toFixed(2) + '</b>, and the fit predicts <b>' +
-        mu(GX).toFixed(2) + '</b> where the optimum plainly is.';
+      v.innerHTML = 'The peak has stopped moving.<br><b style="color:' + RED + '">The greedy rule proposes no new point.</b><br>' +
+        'The best value found is <b>' + best.toFixed(2) + '</b>, and the optimum is <b>' + GY.toFixed(2) + '</b>.<br>The fit predicts <b>' +
+        mu(GX).toFixed(2) + '</b> at the optimum.';
       v.style.color = '';
     } else if (X.length > INIT.length) {
-      v.textContent = 'The fit moved, and its peak moved with it. Click again.';
+      v.textContent = 'The fit moved, and its peak moved with it.';
       v.style.color = '';
     } else {
-      v.innerHTML = 'The green dashes are the truth, which the fit cannot see — it has only the three samples. ' +
-        '<b>Click the plot to spend a query</b>: the red peak to follow the greedy rule, or anywhere else to test it.';
+      v.innerHTML = 'The green dashes are the truth, and the fit sees only the three grey samples.<br>' +
+        'A click anywhere else tests another point.';
       v.style.color = '';
     }
   }

@@ -3,7 +3,7 @@
    The comparison figure of the source deck (p. 126, after Brochu):
    one GP posterior, and underneath it PI, EI and UCB drawn on the
    same axis with their argmaxes marked. The three rules disagree,
-   and the dials — the margin xi for PI and EI, the price kappa for
+   and the dials — the margin xi for PI, the price kappa for
    UCB — move them onto one another.
    ============================================================ */
 IE437.widget('acquisition-zoo', function (host, opts) {
@@ -91,7 +91,8 @@ IE437.widget('acquisition-zoo', function (host, opts) {
     POST.forEach(function (p) {
       var z1 = p.s > 1e-8 ? (p.mu - FMAX - x0) / p.s : 0;
       pi.push(p.s > 1e-8 ? PHI(z1) : 0);
-      ei.push(p.s > 1e-8 ? (p.mu - FMAX - x0) * PHI(z1) + p.s * pdf(z1) : 0);
+      var z0 = p.s > 1e-8 ? (p.mu - FMAX) / p.s : 0;      /* EI carries no margin, as in the table */
+      ei.push(p.s > 1e-8 ? (p.mu - FMAX) * PHI(z0) + p.s * pdf(z0) : 0);
       ub.push(p.mu + k0 * p.s);
     });
     return { pi: pi, ei: ei, ub: ub };
@@ -161,10 +162,10 @@ IE437.widget('acquisition-zoo', function (host, opts) {
       '<span style="color:' + INK + ';opacity:.55">true max 1.303 at x = 0.454</span>';
 
     var note;
-    if (XI[xi] === 0) note = 'With no margin, PI parks itself <b>beside the incumbent</b> and buys a near-certain sliver. EI walks into the uncertain valley, where the maximum actually is.';
-    else if (XI[xi] >= 0.3) note = 'A large margin makes PI demand a real gain, and it lands where EI already was &mdash; <b>the same knob, tuned by hand</b>.';
-    else note = 'Raising &xi; drags PI out of the incumbent’s neighbourhood, one step at a time.';
-    if (KA[ka] === 0) note += ' &kappa; = 0 makes UCB purely greedy on the mean.';
+    if (XI[xi] === 0) note = 'With no margin, PI picks the point <b>beside the incumbent</b>.<br>There it buys a near-certain small gain.<br>EI picks the uncertain gap between observations, where the true maximum lies.';
+    else if (XI[xi] >= 0.3) note = 'A large margin makes PI demand a real gain, and PI moves to where EI already was.<br>The margin is <b>the same knob, tuned by hand</b>.';
+    else note = 'A larger &xi; moves PI away from the incumbent, one step at a time.';
+    if (KA[ka] === 0) note += '<br>&kappa; = 0 makes UCB purely greedy on the mean.';
     host.querySelector('[data-note]').innerHTML = note;
   }
 

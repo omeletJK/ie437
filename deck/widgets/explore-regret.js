@@ -152,10 +152,10 @@ IE437.widget('explore-regret', function (host, opts) {
       '<span style="color:var(--ink4)">10 arms · 80 runs</span>';
 
     var note;
-    if (rule === 'eps' && P[pi] === 0) note = 'Pure greed. It locks onto whichever arm paid first and <b>never finds out it was wrong</b> — regret grows linearly for ever.';
-    else if (rule === 'eps' && P[pi] >= 0.5) note = 'Constant thrashing. The best arm is known by pull 50, and it still throws away half of every round after that.';
-    else if (rule === 'eps') note = 'A fixed rate can do no better than choosing the best arm <b>1 − ε</b> of the time. That floor is why the curve turns back up.';
-    else note = 'The bound explores <b>where the uncertainty is</b>, not at random, and stops exploring an arm once its count makes the bonus small. This is μ + κσ with a count in place of the width.';
+    if (rule === 'eps' && P[pi] === 0) note = 'Pure greed locks onto the first arm that pays.<br>It <b>never learns that the arm is worse</b>.<br>Its regret grows linearly for ever.';
+    else if (rule === 'eps' && P[pi] >= 0.5) note = 'The best arm is known by pull 50.<br>This rate still explores at random in half of the later rounds.';
+    else if (rule === 'eps') note = 'A fixed rate chooses the best arm at most <b>1 − ε</b> of the time.<br>That limit makes the curve turn back up.';
+    else note = 'UCB explores <b>where the uncertainty is</b>, not at random.<br>A large count makes an arm\'s bonus small, and its exploration stops.<br>The rule is μ + κσ with a count in place of the width.';
     host.querySelector('[data-note]').innerHTML = note;
   }
 

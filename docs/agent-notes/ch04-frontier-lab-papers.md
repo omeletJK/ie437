@@ -4,8 +4,9 @@
 
 On 2026-10-07 the professor asked for Lecture 4 to end with BO's representative challenges and the
 research streams that answer them — **kernel choice, high-dimensional input, GP training on many
-data** — with the lab's own papers explained inside that flow. It is the `## Beyond the textbook loop
-— three walls…` section (short `FRONTIER`), between Act 4's check quiz and `## Closing`. The old Act 4
+data** — with the lab's own papers explained inside that flow. It is the `## Three walls of the textbook loop,
+and the research on each` section (short `FRONTIER`; renamed from "Beyond the textbook loop" on 2026-12-09,
+and the heading carries no "Frontier —" lead because `build.mjs` strips only Act, Part, Q and Closing leads), between Act 4's check quiz and `## Closing`. The old Act 4
 slide "Two different scaling limits" was folded into it and removed.
 
 Widget `deck/widgets/bo-frontier.js`: `map` (swimlanes × eras; `{"view":"lab"}` walks the lab thread
@@ -23,7 +24,8 @@ abstracts — Bayesian Ascent's abstract is publisher-elided, so its text rests 
 proceedings abstract and search summaries.
 
 **How to apply:** when the lab publishes something relevant, add it to `NODES` in `bo-frontier.js`
-(lab nodes carry `n` = thread order and a `long` text) *and* to the matching md table. Do not claim
+(every node carries `c`, the citation shown in grey, and `d`, one plain sentence; lab nodes also
+carry `n` = thread order and a `long` text of short sentences joined by `<br>`, since 2026-12-09) *and* to the matching md table. Do not claim
 results beyond the abstract. Contextual multi-objective BO (Song, Park & Park) was "under review" as
 of 2026-10-07 — check before calling it published. Chip clicks must call `ev.stopPropagation()`:
 a widget that re-renders on click detaches the target, and the deck's stage handler then reads the

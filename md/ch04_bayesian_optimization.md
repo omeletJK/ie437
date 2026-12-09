@@ -1,13 +1,12 @@
 ---
 ch: 4
 title: Bayesian Optimization
-subtitle: Put the belief to work — act to learn, and to win
-tagline: The first policy in the course — a rule that turns a belief into an action
+subtitle: A belief chooses the next experiment
+tagline: The first policy in the course is a rule that turns a belief into an action
 blurb: >-
-  Now the belief acts. A Gaussian process carries uncertainty about an expensive unknown function,
-  and an acquisition function turns that uncertainty into the next experiment worth running. This
-  is the first policy in the course, and the exploration–exploitation dilemma it raises comes back
-  in every chapter after it.
+  A Gaussian process carries uncertainty about an expensive unknown function. An acquisition
+  function turns that uncertainty into the next experiment. This rule is the first policy in the
+  course, and its exploration–exploitation dilemma returns in every later chapter.
 course: IE437 · Data-Driven Decision Making and Control
 author: Jinkyoo Park
 institute: KAIST
@@ -27,135 +26,169 @@ questions:
 ### Bayesian Optimization
 {layout: title}
 
-### Where we are — belief stops observing and starts choosing
-| Previous step | This chapter's question |
+### Lectures 2 and 3 built a belief but never used it to choose
+| Lectures 2 and 3 | This lecture |
 |---|---|
-| Lectures 2–3 supplied probability models and conditional updates. | Now choose the next expensive measurement. |
-
-An unknown objective can be observed at selected inputs. Fit a GP, choose with an acquisition rule, measure and update.
+| A belief is updated from data that someone else collected. | The belief chooses the next expensive measurement. |
 
 ::: keypoint
-Choose the next experiment from a stated acquisition rule and weigh it against the budget.
+The objective is unknown, and each measurement of it is expensive.
+==A GP belief and an acquisition rule decide where to measure next.==
 :::
 
-### Learning route — predict, choose, pay for one measurement
-**Bring:** Gaussian conditioning and regression from Lectures 2–3.
+::: note
+Lectures 2 and 3 supplied probability models and conditional updates; their data always arrived from outside. Here the learner picks the input it measures. Fit a GP, choose with an acquisition rule, measure, update, and weigh each choice against the budget. Bring from Lectures 2 and 3: Gaussian conditioning, the posterior predictive and regression.
+:::
 
-| First pass | What to do |
-|---|---|
-| **Follow the idea** | GP update → acquisition choice → evaluate → update again |
-| **Work without the solution** | Choose the next experiment from a stated acquisition rule and weigh it against the budget. |
-| **Return later** | Multi-output kernels, and how EHVI is computed beyond two objectives, are references. |
+### Learning route — four acts and the frontier
+::: lede
+Act 1 carries a distribution over the unknown function.
+Act 2 builds that distribution as a Gaussian process.
+Act 3 turns the posterior into the next query.
+Act 4 links the loop to bandits, contexts, constraints and several objectives.
+The frontier names three limits of the loop and the research on each.
+:::
 
+::: reveal
 ::: keypoint
-For the temperature thread: **predict → calculate → reveal and check → change one condition**. Complete the core calculation before reading the research extensions.
+The temperature thread of Act 3 follows four steps: predict, calculate, reveal and check, then change one condition.
+==Complete the core calculation before reading the research extensions.==
+:::
+:::
+
+::: note
+First pass: follow the idea (GP update, acquisition choice, evaluate, update again). Then work without the solution: choose the next experiment from a stated acquisition rule and weigh it against the budget. Multi-output kernels (end of Act 2) and the computation of EHVI beyond two objectives (end of Act 4) can be read later. Until 2026-12-08 the deck ended with an appendix and an extensions section; both were dissolved into the body: the GP posterior and kernel backups were already taught in Act 2, the EI closed form became a stepped slide after EI, the bandit toolkit a table in Act 4, the multi-output slides moved to the end of Act 2 where the source has them, Computing EHVI after HVPI, the GP-and-network table to the frontier, and the reading guide to the Closing.
 :::
 
 ## Act 1 — a belief over an unknown function
 {short: ACT 1, num: Act 1}
 
-**Q1.** You cannot afford to probe $f$ everywhere. So carry a distribution over the functions it might be.
+**Q1.** Each evaluation of $f$ is expensive, so $f$ cannot be probed everywhere.\
+A distribution over the possible functions takes the place of the missing formula.
 
-### The setting — unknown, expensive, and every query counts
+### The setting — f is unknown, and each evaluation is expensive
 ::: lede
-Lecture 1 assumed we could evaluate the objective and use its mathematical structure. Here a new evaluation is expensive, and a formula or gradient for the true objective is unavailable.
+Lecture 1 evaluated the objective freely and used its mathematical structure.
+Here each evaluation is expensive, and the objective has no formula and no gradient.
 :::
 
 $$x^* = \argmax_x f(x), \qquad f \text{ \hl{unknown} and \hl{expensive}}$$
 
 ::: cols
-::: col What "unknown" costs you
-No formula, so no gradient. No gradient, so none of Lecture 1's machinery applies directly — the only thing you may do with $f$ is **ask it a question and receive a number**.
+::: col An unknown f
+$f$ has no formula, so it has no gradient.\
+Lecture 1's methods therefore do not apply directly.\
+The only operation on $f$ is a **query that returns a number**.
 :::
-::: col.accent What "expensive" costs you
-One evaluation is a wet-lab experiment, a multi-hour CFD run, a clinical trial, a season of a wind farm. You get **tens** of queries, not millions. ==Every query must be spent deliberately.==
+::: col.accent An expensive f
+One evaluation is a wet-lab experiment, a long CFD run, a clinical trial or a season of a wind farm.\
+A budget allows **tens to a hundred** queries, not millions.\
+==Each query must be chosen deliberately.==
 :::
 :::
 
 ::: reveal
 ::: small
-The setting makes an adaptive loop useful: spend the next expensive evaluation using what earlier evaluations taught us. A fixed experimental design is another option; BO uses feedback to target promising or informative regions. Lecture 5 considers the separate restriction that no new evaluations are allowed.
+An adaptive loop uses what earlier evaluations taught to choose the next one.
+A fixed experimental design is the alternative, and it uses no feedback.
+Lecture 5 removes new evaluations altogether.
 :::
 :::
 
-### The surrogate — a distribution, not a fitted curve
+### The surrogate — a distribution over curves, not one fitted curve
 {q: 1}
 
 ::: qstrip
 :::
 
-From a handful of evaluations, build a **surrogate**: a cheap stand-in for $f$ that can be evaluated anywhere. The usual move is to fit one curve. The Bayesian move is to keep ==all the curves the data has not ruled out==.
+A few evaluations give the data for a **surrogate**, a cheap stand-in for $f$ that can be evaluated anywhere.\
+The usual surrogate is one fitted curve.\
+The Bayesian surrogate keeps ==every curve that the data has not ruled out==.
 
 ::: reveal
 ::: cols
-::: col A fitted curve gives you
-one number at every $x$ — a prediction. Where the data is dense and where it is absent, it looks equally confident. It cannot tell you where it is guessing.
+::: col A fitted curve gives one number
+It gives one prediction at every $x$.\
+It is equally confident near data and far from it.\
+It cannot show where it is guessing.
 :::
-::: col.accent A distribution gives you
-a number **and a width** at every $x$. Narrow where data is dense, wide where data is sparse, and returning to the prior width far from everything.
+::: col.accent A distribution gives a number and a width
+It gives a number **and a width** at every $x$.\
+The width is narrow near data and wide far from it.\
+It returns to the prior width far from all data.
 :::
 :::
 :::
 
 ::: reveal
 ::: keypoint
-That width is not decoration. It is ==the signal we will use to decide where to look next.==
+==The width tells the loop where to look next.==
 :::
 :::
 
 ### A function on a finite domain is a vector
-{sub: The idea that makes a distribution over functions ordinary}
+{sub: A distribution over functions is a distribution over a vector}
 
-Let $\mathcal X=\{x_1,\dots,x_n\}$ be finite, and let $\mathcal H$ be every function from $\mathcal X$ to $\R$. One such function is just a list of values —
+Let $\mathcal X=\{x_1,\dots,x_n\}$ be finite, and let $\mathcal H$ be the set of all functions from $\mathcal X$ to $\R$.\
+One such function is a list of values:
 
 $$f_0(x_1)=5,\quad f_0(x_2)=2.3,\quad f_0(x_3)=-7,\quad\dots,\quad f_0(x_n)=8$$
 
-— so $f_0$ *is* the vector $\mathbf f = [f(x_1),\dots,f(x_n)]^\top \in \R^n$, and a probability distribution over $\mathcal H$ is nothing more exotic than ==a probability distribution over that vector.==
+The function $f_0$ is therefore one vector $\mathbf f = [f_0(x_1),\dots,f_0(x_n)]^\top \in \R^n$.\
+==A distribution over $\mathcal H$ is a distribution over that vector.==
 
 ::: reveal
-Take the simplest one, $\mathbf f\sim\mathcal N(\mu,\sigma^2 I)$, and the density over functions is written out in full:
+The simplest choice is $\mathbf f\sim\mathcal N(\mathbf m,s_0^2 I)$, with this density over functions:
 
-$$p(\mathbf f)=\prod_{i=1}^{n}\frac{1}{\sqrt{2\pi}\sigma}\exp\!\Big(-\frac{1}{2\sigma^2}\big(f(x_i)-\mu_i\big)^2\Big)$$
+$$p(\mathbf f)=\prod_{i=1}^{n}\frac{1}{\sqrt{2\pi}s_0}\exp\!\Big(-\frac{1}{2s_0^2}\big(f(x_i)-m_i\big)^2\Big)$$
 :::
 
 ::: reveal
 ::: small
-The only thing wrong with this is the *independence*: it says knowing $f(x_1)$ tells you nothing about $f(x_2)$, however close they are. Replace $\sigma^2 I$ with a covariance matrix that couples nearby inputs, let $n\to\infty$, and you have a Gaussian process. Everything after this slide is that one substitution.
+This density makes $f(x_1)$ independent of $f(x_2)$, even for close inputs.
+A Gaussian process replaces $s_0^2 I$ by a covariance matrix that couples nearby inputs, and lets $n\to\infty$.
+The rest of the lecture follows from that one substitution.
 :::
 :::
 
 ### Lecture 2's posterior, with the parameter replaced by a function
-The handoff from Chapter 2 is not an analogy. It is the *same five steps*, with one symbol swapped.
+This lecture repeats Lecture 2's five steps and replaces the parameter $\theta$ by the function $f$.
 
-| step | Lecture 2 — belief over $\theta$ | Lecture 4 — belief over $f$ |
+| step | Lecture 2: belief over $\theta$ | Lecture 4: belief over $f$ |
 |---|---|---|
 | **Model** | a likelihood family for $y$ | $y_i = f(x_i)+\epsilon_i$ |
-| **Prior** | $p(\theta)$ — Beta, Gamma, Normal | $p(f)=\mathcal{GP}\big(m(\cdot),k(\cdot,\cdot)\big)$ |
+| **Prior** | $p(\theta)$, such as Beta, Gamma or Normal | $p(f)=\mathcal{GP}\big(m(\cdot),k(\cdot,\cdot)\big)$ |
 | **Likelihood** | $p(y\mid\theta)$ | $p(\mathbf y\mid\mathbf f)=\mathcal N(\mathbf f,\sigma_\epsilon^2 I)$ |
-| **Posterior** | $p(\theta\mid y)$ — conjugate, closed form | $p(f\mid\mathcal D)$ — Gaussian, closed form |
-| **Predict** | $p(\hat y\mid y)=\int p(\hat y\mid\theta)p(\theta\mid y)\,d\theta$ | $p(f^*\mid x^*,\mathcal D)=\int p(f^*\mid x^*,\mathbf f)\,p(\mathbf f\mid\mathcal D)\,d\mathbf f$ |
+| **Posterior** | $p(\theta\mid y)$, conjugate and closed form | $p(f\mid\mathcal D)$, Gaussian and closed form |
+| **Predict** | $p(\hat y\mid y)=\int p(\hat y\mid\theta)p(\theta\mid y)\,d\theta$ | $p(\tilde f\mid \tilde x,\mathcal D)=\int p(\tilde f\mid \tilde x,\mathbf f)\,p(\mathbf f\mid\mathcal D)\,d\mathbf f$ |
 
 ::: reveal
 ::: small
-Chapter 2 ended on the Normal–Normal case and noted that the predictive variance splits into measurement noise you can never remove plus parameter uncertainty you can. ==Replace the parameter by an entire function and that same predictive integral is Gaussian-process regression.== Gaussian conjugacy gives the closed-form posterior used here. Other likelihoods are possible but may require approximate inference.
+Lecture 2's Normal–Normal predictive variance split into noise that cannot be removed and parameter uncertainty that can.
+==The same predictive integral over a function is Gaussian-process regression.==
+Gaussian conjugacy gives the closed-form posterior, and other likelihoods need approximate inference.
 :::
 :::
 
-### Check — a prior over what
+### Check — what BO puts a prior on
 {q: 1}
 
 ::: quiz Lecture 2 put a prior on a *parameter*. What does Bayesian optimisation put a prior on?
-- =The whole unknown function $f$ — a distribution over functions, not over numbers
+- =The whole unknown function $f$, as a distribution over functions
 - The location of the optimum $x^\*$
 - The noise in each observation
 - The budget of evaluations remaining
-This is the step up in object. A Gaussian process says: before seeing any data, here is my belief about **every function** that $f$ could be. Each evaluation conditions that belief, and what comes back is not one fitted curve but a posterior over curves — a mean and, crucially, a variance that is small where you have looked and large where you have not.
+A Gaussian process states a belief about **every function** that $f$ could be, before any data.\
+Each evaluation conditions that belief.\
+The result is a posterior over curves, not one fitted curve.\
+Its variance is small where $f$ was evaluated and large where it was not.
 :::
 
 ## Act 2 — the Gaussian process
 {short: ACT 2, num: Act 2}
 
-**Q2.** A GP prior and Gaussian observation model give a closed-form posterior. The mean, kernel and noise model each express a modelling assumption.
+**Q2.** A GP prior and Gaussian noise give a posterior in closed form.\
+The mean, the kernel and the noise model each state an assumption.
 
 ### The Gaussian process — a prior over functions
 {q: 2}
@@ -163,53 +196,67 @@ This is the step up in object. A Gaussian process says: before seeing any data, 
 ::: qstrip
 :::
 
-A **Gaussian process** is a collection of random variables $\{f(x): x\in\mathcal X\}$ such that ==every finite subcollection is jointly Gaussian.== Written out, for any $x_1,\dots,x_n$:
+A **Gaussian process** is a set of random variables $\{f(x): x\in\mathcal X\}$, and ==every finite subset is jointly Gaussian.==\
+The definition reads as follows for any $x_1,\dots,x_n$.
 
 $$\begin{bmatrix} f(x_1)\\ \vdots \\ f(x_n)\end{bmatrix} \sim \mathcal N\!\left( \begin{bmatrix} m(x_1)\\ \vdots\\ m(x_n)\end{bmatrix}, \; \begin{bmatrix} k(x_1,x_1) & \cdots & k(x_1,x_n)\\ \vdots & \ddots & \vdots \\ k(x_n,x_1) & \cdots & k(x_n,x_n)\end{bmatrix}\right), \qquad f(\cdot)\sim\mathcal{GP}\big(m(\cdot),k(\cdot,\cdot)\big)$$
 
 ::: cols
 ::: col The mean function
-$m(x)=\E[f(x)]$ — the prior trend. We use $m\equiv0$ after centring the outputs for this derivation. The choice matters, especially far from the observed inputs.
+$m(x)=\E[f(x)]$ is the prior trend.\
+This derivation centres the outputs and uses $m\equiv0$.\
+The choice of $m$ matters most far from the observed inputs.
 :::
 ::: col.accent The covariance function
-$k(x,x')=\E\big[(f(x)-m(x))(f(x')-m(x'))\big]$ — how strongly nearby points are tied together. It must make every $\mathbf K$ positive semidefinite. ==This is where all the modelling lives.==
+$k(x,x')=\E\big[(f(x)-m(x))(f(x')-m(x'))\big]$ says how strongly the values at two inputs move together.\
+Every matrix $\mathbf K$ it builds must be positive semidefinite.\
+==The kernel carries the modelling assumption.==
 :::
 :::
 
 ::: reveal
 ::: small
-A function drawn from a GP prior is, in the source's own phrase, *an extremely high-dimensional vector drawn from an extremely high-dimensional multivariate Gaussian*. A finite set of function values has a Gaussian joint distribution. The kernel specifies **covariances**, not the missing-edge conditional independences of a Bayesian network.
+The source calls a GP draw *an extremely high-dimensional vector drawn from an extremely high-dimensional multivariate Gaussian*.
+The kernel specifies covariances, not the missing-edge independences of a Bayesian network.
 :::
 :::
 
-### Conditioning is the whole of it
-Draw $\mathbf f=[f_1,\dots,f_{25}]\sim\mathcal N(0,\mathbf K)$ and plot the 25 numbers in order: they look like a smooth curve, because $\mathbf K$ made neighbouring entries nearly identical. Read two entries of $\mathbf K$ off the diagonal band:
+### Conditioning on one value narrows its neighbours
+Draw $\mathbf f=[f_1,\dots,f_{25}]\sim\mathcal N(0,\mathbf K)$ and plot the 25 numbers in order.\
+They look like a smooth curve, because $\mathbf K$ makes neighbouring entries nearly equal.\
+Two entries of $\mathbf K$ show the effect:
 
 ::: cols
-::: col Neighbours — $\mathrm{corr}(f_1,f_2)=0.966$
-The joint $p(f_1,f_2)$ is a thin cigar. Observe $f_1=-0.313$ and the conditional $p(f_2\mid f_1)$ is ==a narrow spike== — you have almost measured $f_2$ without paying for it.
+::: col Neighbours, $\mathrm{corr}(f_1,f_2)=0.966$
+The joint $p(f_1,f_2)$ is a thin ellipse.\
+The observation $f_1=-0.313$ makes $p(f_2\mid f_1)$ ==a narrow spike==.\
+The value $f_2$ is then almost known without a query.
 :::
-::: col.accent Four apart — $\mathrm{corr}(f_1,f_5)=0.573$
-The joint is a fat ellipse. The same observation $f_1=-0.313$ leaves $p(f_5\mid f_1)$ ==barely narrower than the prior== — that value you still have to buy.
+::: col.accent Four apart, $\mathrm{corr}(f_1,f_5)=0.573$
+The joint is a wide ellipse.\
+$p(f_5\mid f_1)$ stays ==almost as wide as the prior==.\
+The value $f_5$ still needs its own query.
 :::
 :::
 
 ::: reveal
-And the mechanism is a single fact of linear algebra, the one the probability appendix calls Property 4:
+The mechanism is one fact of linear algebra, Property 4 of the probability appendix:
 
 $$\begin{bmatrix}Y_1\\Y_2\end{bmatrix}\sim\mathcal N\!\left(\begin{bmatrix}\mu_1\\\mu_2\end{bmatrix},\begin{bmatrix}\Sigma_{11}&\Sigma_{12}\\\Sigma_{21}&\Sigma_{22}\end{bmatrix}\right) \;\Longrightarrow\; Y_2\mid Y_1=y \;\sim\; \mathcal N\big(\mu_2+\Sigma_{21}\Sigma_{11}^{-1}(y-\mu_1),\; \Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}\big)$$
 :::
 
 ::: reveal
 ::: small
-The kernel decides how much one observation is worth at every other point in the domain. Everything the GP does — the narrowing, the interpolation, the uncertainty that grows away from data — is that one formula applied at scale.
+The kernel decides how much one observation tells about every other point.
+The narrowing, the interpolation and the growth of uncertainty away from data all come from this formula.
 :::
 :::
 
-### A GP update with just two numbers
-{sub: the source's correlation example, calculated explicitly}
+### A GP update with two function values
+{sub: The source's correlation example, calculated}
 
-Assume $f_1,f_2$ have zero mean, unit variance and correlation $\rho$. We observe $f_1=-0.313$ without noise.
+Let $f_1,f_2$ have zero mean, unit variance and correlation $\rho$.\
+We observe $f_1=-0.313$ without noise.
 
 $$\mathbb E[f_2\mid f_1]=\rho(-0.313),\qquad\operatorname{Var}(f_2\mid f_1)=1-\rho^2.$$
 
@@ -219,21 +266,24 @@ $$\mathbb E[f_2\mid f_1]=\rho(-0.313),\qquad\operatorname{Var}(f_2\mid f_1)=1-\r
 | Farther away | $0.573$ | $-0.179$ | $0.6717$ |
 
 ::: keypoint
-==A stronger correlation transfers more information.== The next matrix formula performs this same calculation using many measurements at once.
+==A stronger correlation transfers more information.==
+The matrix formula ahead does the same calculation for many measurements at once.
 :::
 
 ### GP regression, two ways — the setup
-{sub: p. 15 of the source — a distribution over functions, used as a Bayesian prior}
+{sub: A distribution over functions, used as a Bayesian prior}
 
-Observe $\mathcal D=\{(x_i,y_i)\}_{i=1}^n$, collected as $\mathbf X$ and $\mathbf y$. Two ingredients, both Gaussian:
+We observe $\mathcal D=\{(x_i,y_i)\}_{i=1}^n$, collected as $\mathbf X$ and $\mathbf y$.\
+Both ingredients are Gaussian:
 
 ::: cols
-::: col Prior — over the function
+::: col Prior over the function
 $$p(\mathbf f)=\mathcal{GP}\big(m(\cdot),k(\cdot,\cdot)\big)$$
 
-At the $n$ training inputs: $\mathbf f_{1:n}\sim\mathcal N(\mathbf m,\mathbf K)$, $K_{ij}=k(x_i,x_j)$. From here on ==$m(\cdot)=0$== — subtract any known trend first.
+At the $n$ training inputs, $\mathbf f_{1:n}\sim\mathcal N(\mathbf m,\mathbf K)$ with $K_{ij}=k(x_i,x_j)$.\
+From here on ==$m(\cdot)=0$==, after any known trend is subtracted.
 :::
-::: col Likelihood — how we see it
+::: col Likelihood of the observations
 $$y_i=f_i+\epsilon_i,\quad \epsilon_i\overset{\text{iid}}{\sim}\mathcal N(0,\sigma_\epsilon^2)$$
 
 $$p(\mathbf y\mid\mathbf f)=\mathcal N(\mathbf f_{1:n},\sigma_\epsilon^2\mathbf I)$$
@@ -241,175 +291,214 @@ $$p(\mathbf y\mid\mathbf f)=\mathcal N(\mathbf f_{1:n},\sigma_\epsilon^2\mathbf 
 :::
 
 ::: reveal
-We want $f^*=f(x^*)$ at a new input $x^*$. There are two ways to get there, and ==they land on the same answer==:
+We want $\tilde f=f(\tilde x)$ at a new input $\tilde x$.\
+Two ways reach it, and ==they give the same answer==:
 
-- **A · the Bayesian view** — exactly Lecture 2's posterior predictive, with $\mathbf f$ in the place of $\theta$.
-- **B · the Gaussian shortcut** — write one joint Gaussian and condition it. This is how it is computed.
+- **Way A, the Bayesian view.** It is Lecture 2's posterior predictive with $\mathbf f$ in the place of $\theta$.
+- **Way B, the Gaussian shortcut.** It conditions one joint Gaussian, and it is how the posterior is computed.
+:::
+
+::: note
+Source alignment: p. 15 of the source, a distribution over functions used as a Bayesian prior.
 :::
 
 ### A1 — the graphical model
-{sub: p. 14 of the Lecture 2 source, redrawn — θ becomes the latent function values}
+{sub: Lecture 2's graph, redrawn with the latent function values in place of θ}
 
-<div class="routes"><div class="rlane">A · Bayesian view</div><div class="rstep on">A1  Graph</div><div class="rarr"></div><div class="rstep">A2  Integrate f out</div><div class="rbrace"></div><div class="rmeet">same posterior<br>p(f* | x*, X, y)</div><div class="rlane">B · Gaussian shortcut</div><div class="rstep">B1  Joint</div><div class="rarr"></div><div class="rstep">B2  Condition</div></div>
+<div class="routes"><div class="rlane">A · Bayesian view</div><div class="rstep on">A1  Graph</div><div class="rarr"></div><div class="rstep">A2  Integrate f out</div><div class="rbrace"></div><div class="rmeet">same posterior<br>p(f̃ | x̃, X, y)</div><div class="rlane">B · Gaussian shortcut</div><div class="rstep">B1  Joint</div><div class="rarr"></div><div class="rstep">B2  Condition</div></div>
 
 ::: widget gp-pgm
-The latent values $f_1,\dots,f_n,f^*$ are coupled by the GP prior; each training value is seen once, through noise. The query $f^*$ is never observed. Reading the arrows: ==$f^*\perp\mathbf y\mid\mathbf f$== — the data can reach the prediction only through the function values beneath it.
+The GP prior couples the latent values $f_1,\dots,f_n,\tilde f$, and each training value is seen once, through noise.
+The arrows give ==$\tilde f\perp\mathbf y\mid\mathbf f$==, so the data reaches the prediction only through the function values.
+:::
+
+::: note
+Source alignment: p. 14 of the Lecture 2 source, redrawn. The query value f̃ is never observed.
 :::
 
 ### A2 — integrate the function values out
-{sub: p. 15 of the source — Lecture 2's posterior predictive, verbatim}
+{sub: Lecture 2's posterior predictive, with a function in place of the parameter}
 
-<div class="routes"><div class="rlane">A · Bayesian view</div><div class="rstep done">A1  Graph</div><div class="rarr"></div><div class="rstep on">A2  Integrate f out</div><div class="rbrace"></div><div class="rmeet">same posterior<br>p(f* | x*, X, y)</div><div class="rlane">B · Gaussian shortcut</div><div class="rstep">B1  Joint</div><div class="rarr"></div><div class="rstep">B2  Condition</div></div>
+<div class="routes"><div class="rlane">A · Bayesian view</div><div class="rstep done">A1  Graph</div><div class="rarr"></div><div class="rstep on">A2  Integrate f out</div><div class="rbrace"></div><div class="rmeet">same posterior<br>p(f̃ | x̃, X, y)</div><div class="rlane">B · Gaussian shortcut</div><div class="rstep">B1  Joint</div><div class="rarr"></div><div class="rstep">B2  Condition</div></div>
 
 ::: cols
-::: col Lecture 2 — a parameter
+::: col Lecture 2: a parameter
 $$p(\hat y\mid y)=\int_\theta p(\hat y\mid\theta)\,p(\theta\mid y)\,d\theta$$
 :::
-::: col.accent Lecture 4 — a function
-$$p(f^*\mid x^*,\mathbf X,\mathbf y)=\int_{\mathbf f} \hl{p(f^*\mid x^*,\mathbf f)}\,\hl{p(\mathbf f\mid\mathbf X,\mathbf y)}\,d\mathbf f$$
+::: col.accent Lecture 4: a function
+$$p(\tilde f\mid \tilde x,\mathbf X,\mathbf y)=\int_{\mathbf f} \hl{p(\tilde f\mid \tilde x,\mathbf f)}\,\hl{p(\mathbf f\mid\mathbf X,\mathbf y)}\,d\mathbf f$$
 :::
 :::
 
 ::: reveal
 | factor | what it is | why it has this form |
 |---|---|---|
-| $p(\mathbf f\mid\mathbf X,\mathbf y)\propto p(\mathbf y\mid\mathbf f)\,p(\mathbf f)$ | the **posterior** over the function values | Bayes' rule — Gaussian likelihood times Gaussian prior |
-| $p(f^*\mid x^*,\mathbf f)$ | the **GP prior** read at $x^*$, given $\mathbf f$ | $f^*\perp\mathbf y\mid\mathbf f$ from A1 lets $\mathbf y$ drop out |
+| $p(\mathbf f\mid\mathbf X,\mathbf y)\propto p(\mathbf y\mid\mathbf f)\,p(\mathbf f)$ | the **posterior** over the function values | Bayes' rule: a Gaussian likelihood times a Gaussian prior |
+| $p(\tilde f\mid \tilde x,\mathbf f)$ | the **GP prior** read at $\tilde x$, given $\mathbf f$ | $\tilde f\perp\mathbf y\mid\mathbf f$ from A1 removes $\mathbf y$ |
 :::
 
 ::: reveal
 ::: keypoint
-Integrate $\mathbf f$ out and what remains depends ==only on the data $(\mathbf X,\mathbf y)$ and the query $x^*$==. Every factor is Gaussian, so the integral closes — route B finds its value without doing it.
+The integral over $\mathbf f$ leaves a function of ==the data $(\mathbf X,\mathbf y)$ and the query $\tilde x$ only==.
+Every factor is Gaussian, so the integral has a closed form.
+Way B finds its value without doing the integral.
 :::
+:::
+
+::: note
+Source alignment: p. 15 of the source, Lecture 2's posterior predictive verbatim.
 :::
 
 ### B1 — the joint of the data and the query
-{sub: p. 37 of the source — one Gaussian over everything we see and everything we want}
+{sub: One Gaussian over the observations and the query value}
 
-<div class="routes"><div class="rlane">A · Bayesian view</div><div class="rstep done">A1  Graph</div><div class="rarr"></div><div class="rstep done">A2  Integrate f out</div><div class="rbrace"></div><div class="rmeet">same posterior<br>p(f* | x*, X, y)</div><div class="rlane">B · Gaussian shortcut</div><div class="rstep on">B1  Joint</div><div class="rarr"></div><div class="rstep">B2  Condition</div></div>
+<div class="routes"><div class="rlane">A · Bayesian view</div><div class="rstep done">A1  Graph</div><div class="rarr"></div><div class="rstep done">A2  Integrate f out</div><div class="rbrace"></div><div class="rmeet">same posterior<br>p(f̃ | x̃, X, y)</div><div class="rlane">B · Gaussian shortcut</div><div class="rstep on">B1  Joint</div><div class="rarr"></div><div class="rstep">B2  Condition</div></div>
 
-Stack the observations and the query value. They are jointly Gaussian — fill in the three blocks:
+Stack the observations and the query value.\
+They are jointly Gaussian, and the covariance has three blocks:
 
-$$\begin{bmatrix}\mathbf y_{1:n}\\ f^*\end{bmatrix}\sim\mathcal N\!\left(\mathbf 0,\begin{bmatrix}\mathbf K+\sigma_\epsilon^2\mathbf I & \mathbf k\\ \mathbf k^\top & k(x^*,x^*)\end{bmatrix}\right)$$
+$$\begin{bmatrix}\mathbf y_{1:n}\\ \tilde f\end{bmatrix}\sim\mathcal N\!\left(\mathbf 0,\begin{bmatrix}\mathbf K+\sigma_\epsilon^2\mathbf I & \mathbf k\\ \mathbf k^\top & k(\tilde x,\tilde x)\end{bmatrix}\right)$$
 
 ::: reveal
 | block | where it comes from |
 |---|---|
-| $\mathrm{cov}(\mathbf y,\mathbf y)=\mathrm{cov}(\mathbf f)+\mathrm{cov}(\boldsymbol\epsilon)=\hl{\mathbf K+\sigma_\epsilon^2\mathbf I}$ | $\mathbf y=\mathbf f+\boldsymbol\epsilon$, two independent Gaussians — ==their covariances add== |
-| $\mathrm{cov}(\mathbf y,f^*)=\mathrm{cov}(\mathbf f+\boldsymbol\epsilon,\,f^*)=\mathbf k$, $k_i=k(x_i,x^*)$ | the noise is independent of $f^*$, so it drops out |
-| $\mathrm{var}(f^*)=k(x^*,x^*)$ | the prior at the query |
+| $\mathrm{cov}(\mathbf y,\mathbf y)=\mathrm{cov}(\mathbf f)+\mathrm{cov}(\boldsymbol\epsilon)=\hl{\mathbf K+\sigma_\epsilon^2\mathbf I}$ | $\mathbf y=\mathbf f+\boldsymbol\epsilon$ sums two independent Gaussians, so ==their covariances add== |
+| $\mathrm{cov}(\mathbf y,\tilde f)=\mathrm{cov}(\mathbf f+\boldsymbol\epsilon,\,\tilde f)=\mathbf k$, $k_i=k(x_i,\tilde x)$ | the noise is independent of $\tilde f$, so it drops out |
+| $\mathrm{var}(\tilde f)=k(\tilde x,\tilde x)$ | the prior variance at the query |
 :::
 
-::: reveal
-::: small
-Noise sits on the $\mathbf y$–$\mathbf y$ block only: we predict the latent $f(x^*)$, not a future noisy reading of it. No separate $p(\mathbf y)$ is needed here — only this one block of the joint.
-:::
+
+::: note
+Source alignment: p. 37 of the source. No separate p(y) is needed here, only this one block of the joint. The noise sits only on the block of y with itself, because we predict the latent f(x̃) and not a new noisy reading.
 :::
 
 ### B2 — condition on the data
-{sub: pp. 38–39 of the source — Property 4, applied block by block}
+{math: compact}
 
-<div class="routes"><div class="rlane">A · Bayesian view</div><div class="rstep done">A1  Graph</div><div class="rarr"></div><div class="rstep done">A2  Integrate f out</div><div class="rbrace"></div><div class="rmeet">same posterior<br>p(f* | x*, X, y)</div><div class="rlane">B · Gaussian shortcut</div><div class="rstep done">B1  Joint</div><div class="rarr"></div><div class="rstep on">B2  Condition</div></div>
+<div class="routes"><div class="rlane">A · Bayesian view</div><div class="rstep done">A1  Graph</div><div class="rarr"></div><div class="rstep done">A2  Integrate f out</div><div class="rbrace"></div><div class="rmeet">same posterior<br>p(f̃ | x̃, X, y)</div><div class="rlane">B · Gaussian shortcut</div><div class="rstep done">B1  Joint</div><div class="rarr"></div><div class="rstep on">B2  Condition</div></div>
 
 ::: cols
-::: col Property 4 — Gaussian conditional
+::: col Property 4, the Gaussian conditional
 $$\begin{bmatrix}Y_1\\Y_2\end{bmatrix}\sim\mathcal N\!\left(\begin{bmatrix}\mu_1\\\mu_2\end{bmatrix},\begin{bmatrix}\Sigma_{11}&\Sigma_{12}\\\Sigma_{21}&\Sigma_{22}\end{bmatrix}\right)$$
 
 $$Y_2\mid Y_1\!=\!y \sim \mathcal N\big(\mu_2+\Sigma_{21}\Sigma_{11}^{-1}(y-\mu_1),\; \Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}\big)$$
 :::
 ::: col.accent Match the blocks from B1
-Set $Y_1=\mathbf y_{1:n}$, $Y_2=f^*$, and both means to zero:
+Set $Y_1=\mathbf y_{1:n}$, $Y_2=\tilde f$, and both means to zero:
 
 | Property 4 | GP |
 |---|---|
 | $\Sigma_{11}$ | $\hl{\mathbf K+\sigma_\epsilon^2\mathbf I}$ |
 | $\Sigma_{21}=\Sigma_{12}^\top$ | $\hl{\mathbf k^\top}$ |
-| $\Sigma_{22}$ | $k(x^*,x^*)$ |
+| $\Sigma_{22}$ | $k(\tilde x,\tilde x)$ |
 :::
 :::
 
 ::: reveal
-Substitute, and the **posterior predictive distribution** falls out:
+The substitution gives the **posterior predictive distribution**:
 
-$$\begin{gathered}p(f^*\mid x^*,\mathcal D)=\mathcal N\big(\mu(x^*\mid\mathcal D),\,\sigma^2(x^*\mid\mathcal D)\big)\\[4pt] \hl{\mu(x^*\mid\mathcal D) = \mathbf k^\top(\mathbf K+\sigma_\epsilon^2 \mathbf I)^{-1}\mathbf y_{1:n}},\qquad \hl{\sigma^2(x^*\mid\mathcal D) = k(x^*,x^*) - \mathbf k^\top(\mathbf K+\sigma_\epsilon^2\mathbf I)^{-1}\mathbf k}\end{gathered}$$
+$$\begin{gathered}p(\tilde f\mid \tilde x,\mathcal D)=\mathcal N\big(\mu(\tilde x\mid\mathcal D),\,\sigma^2(\tilde x\mid\mathcal D)\big)\\[4pt] \hl{\mu(\tilde x\mid\mathcal D) = \mathbf k^\top(\mathbf K+\sigma_\epsilon^2 \mathbf I)^{-1}\mathbf y_{1:n}},\qquad \hl{\sigma^2(\tilde x\mid\mathcal D) = k(\tilde x,\tilde x) - \mathbf k^\top(\mathbf K+\sigma_\epsilon^2\mathbf I)^{-1}\mathbf k}\end{gathered}$$
 :::
 
-### The posterior predictive — mean and uncertainty, in closed form
-{sub: what both routes bought}
+::: note
+Source alignment: pp. 38–39 of the source.
+:::
+
+### The posterior predictive — mean and uncertainty in closed form
+{sub: What both ways give}
 
 $$\mu(x\mid\mathcal D) = \mathbf k^\top(\mathbf K+\sigma_\epsilon^2 \mathbf I)^{-1}\mathbf y_{1:n}, \qquad \sigma^2(x\mid\mathcal D) = k(x,x) - \mathbf k^\top(\mathbf K+\sigma_\epsilon^2\mathbf I)^{-1}\mathbf k$$
 
 ::: cols
-::: col A · the Bayesian view
-Posterior over $\mathbf f$, then integrate $\mathbf f$ out. Says ==what the prediction *is*==: Lecture 2's posterior predictive over a function.
+::: col Way A, the Bayesian view
+It takes the posterior over $\mathbf f$ and integrates $\mathbf f$ out.\
+It says ==what the prediction *is*==: Lecture 2's posterior predictive over a function.
 :::
-::: col.accent B · the Gaussian shortcut
-One joint, one conditioning. Says ==how to *compute* it==: a single linear solve with $\mathbf K+\sigma_\epsilon^2\mathbf I$.
+::: col.accent Way B, the Gaussian shortcut
+It conditions one joint Gaussian.\
+It says ==how to *compute* it==: one linear solve.
 :::
 :::
 
 ::: reveal
 ::: keypoint
-The GP hands us, at every $x$, both a best guess *and* ==how much to trust it== — and that pair is exactly what the next decision needs.
+At every $x$, the GP gives a best guess and ==a measure of how much to trust it==.
+The next decision needs exactly that pair.
 :::
 :::
 
 ::: reveal
 ::: small
-Read the two formulas. The mean is a **linear combination of the observed $y$'s**, with weights set by the kernel — they need not be positive or sum to one. The variance starts at the prior value $k(x,x)$ and is reduced by $\mathbf k^\top(\cdot)^{-1}\mathbf k$, large near data and vanishing far from it. For a fixed kernel and noise level, $\sigma^2$ ==does not depend on $\mathbf y$==: where the GP is uncertain is fixed the moment you choose *where* to look.
+The mean is a **linear combination of the observed $y$ values**, with weights set by the kernel.
+The variance starts at the prior $k(x,x)$ and shrinks near data.
+$\sigma^2$ ==does not depend on $\mathbf y$== for a fixed kernel and noise level.
 :::
 :::
 
-### Check — route A, carried out, lands on route B
-{sub: two Gaussians and one integral — the algebra closes, math: compact}
+::: note
+The weights of the mean can be negative and need not sum to one. The variance is reduced by k^T(K + σ²I)^{-1} k, which is large near data and vanishes far from it. Because σ² does not depend on y, the choice of inputs alone fixes where the GP is uncertain.
+:::
 
-Write $\mathbf S=\sigma_\epsilon^2\mathbf I$ and $k^{**}=k(x^*,x^*)$. Both factors of A2 are Gaussian:
+### Check — way A gives the same posterior as way B
+{sub: Two Gaussians and one integral, math: compact}
 
-$$\mathbf f\mid\mathbf y\sim\mathcal N\big(\mathbf K(\mathbf K+\mathbf S)^{-1}\mathbf y,\;\mathbf K-\mathbf K(\mathbf K+\mathbf S)^{-1}\mathbf K\big),\qquad f^*\mid\mathbf f\sim\mathcal N\big(\mathbf k^\top\mathbf K^{-1}\mathbf f,\;k^{**}-\mathbf k^\top\mathbf K^{-1}\mathbf k\big)$$
+Write $\mathbf S=\sigma_\epsilon^2\mathbf I$ and $\tilde k=k(\tilde x,\tilde x)$.\
+Both factors of A2 are Gaussian:
+
+$$\mathbf f\mid\mathbf y\sim\mathcal N\big(\mathbf K(\mathbf K+\mathbf S)^{-1}\mathbf y,\;\mathbf K-\mathbf K(\mathbf K+\mathbf S)^{-1}\mathbf K\big),\qquad \tilde f\mid\mathbf f\sim\mathcal N\big(\mathbf k^\top\mathbf K^{-1}\mathbf f,\;\tilde k-\mathbf k^\top\mathbf K^{-1}\mathbf k\big)$$
 
 ::: reveal
-$f^*$ is a linear map of $\mathbf f$ plus independent noise, so its mean passes through and its variance adds:
+$\tilde f$ is a linear map of $\mathbf f$ plus independent noise.\
+The mean passes through the map, and the variances add:
 
 $$\mu=\mathbf k^\top\mathbf K^{-1}\,\mathbf K(\mathbf K+\mathbf S)^{-1}\mathbf y=\hl{\mathbf k^\top(\mathbf K+\mathbf S)^{-1}\mathbf y}$$
 
-$$\sigma^2=k^{**}-\mathbf k^\top\mathbf K^{-1}\mathbf k+\mathbf k^\top\mathbf K^{-1}\big[\mathbf K-\mathbf K(\mathbf K+\mathbf S)^{-1}\mathbf K\big]\mathbf K^{-1}\mathbf k=\hl{k^{**}-\mathbf k^\top(\mathbf K+\mathbf S)^{-1}\mathbf k}$$
+$$\sigma^2=\tilde k-\mathbf k^\top\mathbf K^{-1}\mathbf k+\mathbf k^\top\mathbf K^{-1}\big[\mathbf K-\mathbf K(\mathbf K+\mathbf S)^{-1}\mathbf K\big]\mathbf K^{-1}\mathbf k=\hl{\tilde k-\mathbf k^\top(\mathbf K+\mathbf S)^{-1}\mathbf k}$$
 :::
 
 ::: reveal
 ::: small
-The $\mathbf k^\top\mathbf K^{-1}\mathbf k$ terms cancel, leaving exactly route B. Checked numerically on six random points: the two routes agree to twelve decimal places. Route B is what you implement — it never forms $\mathbf K^{-1}$, only one solve with $\mathbf K+\mathbf S$.
+The $\mathbf k^\top\mathbf K^{-1}\mathbf k$ terms cancel and leave way B exactly.
+An implementation uses way B, because it needs one solve with $\mathbf K+\mathbf S$ and never forms $\mathbf K^{-1}$.
 :::
 :::
 
-### Read the GP formula — what each object means
-For $n$ observations and one query input $x$, $\mathbf K$ is an $n\times n$ matrix with $K_{ij}=k(x_i,x_j)$; $\mathbf k$ is a length-$n$ vector with $k_i=k(x_i,x)$.
+::: note
+Checked numerically on six random points: the two ways agree to twelve decimal places.
+:::
+
+### One noisy observation — the latent value and a new reading differ
+{math: compact}
+For $n$ observations and one query $x$, the matrix $\mathbf K$ is $n\times n$ with $K_{ij}=k(x_i,x_j)$.\
+The vector $\mathbf k$ has length $n$ and entries $k_i=k(x_i,x)$.
 
 ::: cols c2
 ::: col One noisy observation
-Use prior variances 1, covariance $k(x_1,x)=0.8$, noise variance $0.25$, and observe $y_1=1$.
+Take prior variances 1, covariance $k(x_1,x)=0.8$ and noise variance $0.25$, and observe $y_1=1$.
 
 $$\mu(x)=\frac{0.8}{1+0.25}(1)=0.64.$$
 
 $$\sigma_f^2(x)=1-\frac{0.8^2}{1.25}=0.488.$$
 :::
-::: col.accent A function value or a new measurement?
-The formula predicts the latent $f(x)$.
-
-For a future independent noisy measurement $y=f(x)+\epsilon$, add its noise:
+::: col.accent A new measurement adds the noise
+The formula predicts the latent $f(x)$.\
+A new reading $y=f(x)+\epsilon$ adds the noise variance:
 
 $$\sigma_y^2(x)=0.488+0.25=0.738.$$
 :::
 :::
 
 ::: keypoint
-==Uncertainty about the function and noise in a new measurement are different.== Numerically, solve linear systems with $\mathbf K+\sigma_\epsilon^2 I$ rather than explicitly forming its inverse.
+==Uncertainty about the function differs from noise in a new measurement.==
+In code, solve linear systems with $\mathbf K+\sigma_\epsilon^2 I$ and never form its inverse.
 :::
 
-### The kernel is the assumption
-{sub: pp. 22–25 of the source — every kernel is a different belief about f, visible before any data}
+### The kernel states the assumption about f
+{sub: Each kernel is a different belief about f, visible before any data}
 
 ::: widget kernel-gallery {"try":"Pick a kernel, drag λ","tryAt":"bar"}
-Pick a kernel and move the length scale. Left: the covariance $k(x,x')$ over the input range — a band along the diagonal says *nearby points agree*, stripes say *the pattern repeats*. Right: four functions the prior considers typical, drawn from ==the same random numbers for every kernel==, so what changes is the assumption alone. **ARD** is the SE kernel with one $\lambda_d$ per input dimension; a large $\lambda_d$ switches that dimension off.
+The left panel shows the covariance $k(x,x')$, and the right panel shows four functions that the prior considers typical.
+Every kernel uses ==the same random numbers==, so only the assumption changes.
 :::
 
 ::: wformulas
@@ -422,10 +511,16 @@ Pick a kernel and move the length scale. Left: the covariance $k(x,x')$ over the
 - $$k(x,x')=k_{\text{SE}}(x,x')\cdot k_{\text{per}}(x,x')\qquad\text{product: both similarities required}$$
 :::
 
-### Fitting the kernel — maximise the marginal likelihood
-{sub: p. 28 of the source — the hyperparameters are fitted, not chosen}
+::: note
+Source alignment: pp. 22–25 of the source. Pick a kernel and move the length scale. A band along the diagonal of the left panel says that nearby points agree; stripes say that the pattern repeats. ARD is the SE kernel with one λ_d per input dimension, k = σ0² exp[−½ Σ_d ((x_d − x_d')/λ_d)²]; a large λ_d means slow variation along dimension d and in effect switches that dimension off. The SE kernel is infinitely differentiable; the Matérn kernels are finitely differentiable, rougher and usually more realistic. Kernel algebra: k1 + k2 is the covariance of a sum of independent GPs; k1·k2 is a valid covariance, but multiplying GP sample paths does not generally give a GP. So Lin + Per is periodic with a trend, and Lin × Per has a growing amplitude.
+:::
 
-The kernel's knobs $\theta=(\sigma_\epsilon,\sigma_0,\boldsymbol\lambda)$ are chosen to make the observed data most probable, with $\mathbf f$ integrated out. Write $\mathbf C_\theta=\mathbf K_\theta+\sigma_\epsilon^2\mathbf I$, so that $\mathbf y\mid\theta\sim\mathcal N(\mathbf 0,\mathbf C_\theta)$:
+### Fitting the kernel — maximise the marginal likelihood
+{sub: The hyperparameters are fitted, not chosen by hand}
+
+The hyperparameters $\theta=(\sigma_\epsilon,\sigma_0,\boldsymbol\lambda)$ are chosen to make the observed data most probable, with $\mathbf f$ integrated out.\
+Write $\mathbf C_\theta=\mathbf K_\theta+\sigma_\epsilon^2\mathbf I$, so that $\mathbf y\mid\theta\sim\mathcal N(\mathbf 0,\mathbf C_\theta)$.\
+The log marginal likelihood, maximised to fit $\theta$:
 
 $$\mathcal L(\theta)=\log p(\mathbf y\mid\theta)
 =\underbrace{-\tfrac12\,\mathbf y^\top\mathbf C_\theta^{-1}\mathbf y}_{\mathcal F(\theta)\ :\ \hl{\text{data fit}}}\ \underbrace{-\,\tfrac12\log|\mathbf C_\theta|}_{\mathcal S(\theta)\ :\ \hl{\text{simplicity}}}\ \underbrace{-\ \tfrac n2\log 2\pi}_{\text{constant}}
@@ -434,131 +529,207 @@ $$\mathcal L(\theta)=\log p(\mathbf y\mid\theta)
 
 ::: reveal
 ::: cols
-::: col Data fit $\mathcal F(\theta)$ — always $\le 0$
-How typical the observed $\mathbf y$ is under $\mathcal N(\mathbf 0,\mathbf C_\theta)$. A flexible kernel — short $\lambda$ — can bend to any $\mathbf y$ and keeps $\mathcal F$ near $0$; a rigid one — long $\lambda$ — cannot, and $\mathcal F$ falls.
+::: col Data fit $\mathcal F(\theta)$, always $\le 0$
+It measures how typical the observed $\mathbf y$ is under $\mathcal N(\mathbf 0,\mathbf C_\theta)$.\
+$\mathcal F$ is largest at a moderate $\lambda$ that follows the data.\
+A longer $\lambda$ cannot bend, and $\mathcal F$ falls.
 :::
 ::: col.accent Simplicity $\mathcal S(\theta)$
-$\log|\mathbf C_\theta|$ is the log-volume of datasets the prior spreads itself over. With the minus sign, a kernel prepared for *fewer* datasets — long $\lambda$ — scores ==higher==. Rasmussen & Williams call $+\tfrac12\log|\mathbf C_\theta|$ the *complexity penalty*; $\mathcal S$ is its negative.
+$\log|\mathbf C_\theta|$ is the log-volume that the prior covers.\
+A kernel ready for *fewer* datasets scores ==higher==.
 :::
 :::
 :::
 
 ::: reveal
 ::: keypoint
-Both terms are **larger-is-better**, but ==no $\theta$ maximises both==: as $\lambda$ grows, $\mathcal S$ rises and $\mathcal F$ falls. So we maximise their **sum**, and $\theta^*$ is the best trade-off — not the maximiser of either term. The constant does not depend on $\theta$ and never moves $\theta^*$.
+Both terms are larger-is-better, but ==no $\theta$ maximises both==.
+$\theta^*$ maximises the sum, which is the best trade-off between them.
 :::
 :::
 
-### Why the two terms must disagree
-{sub: probability has to sum to one — and Occam's razor falls out of that}
+::: note
+Source alignment: p. 28 of the source. Rasmussen and Williams call +½ log|C_θ| the complexity penalty; S is its negative, so that both terms are larger-is-better. The constant does not depend on θ and never moves θ*. In minimisation form, θ* = argmin [½ yᵀ(K_θ + σ_ε² I)⁻¹ y + ½ log|K_θ + σ_ε² I|]. On the seven-point example of the widget two slides on, S climbs monotonically from −0.04 at λ = 0.05 to +12.2 at λ = 10, while F falls from −0.75 near λ = 0.45 to −58.9 at λ = 10; their sum peaks at λ ≈ 0.85. This fit is a Lecture 1 optimisation nested inside the Lecture 4 loop. Say aloud: S rises as λ grows and F falls beyond a moderate λ, so θ* maximises neither term alone.
+:::
 
-A kernel is a claim about which datasets are plausible, and that claim is a **distribution**: its total mass is fixed at $1$. So being ready for more costs you on each.
+### The two terms disagree because probability sums to one
+{sub: Occam's razor follows from normalisation}
+
+A kernel is a claim about which datasets are plausible.\
+That claim is a **distribution**, so its total mass is $1$.\
+A kernel that is ready for more datasets gives each of them less mass.
 
 ::: cols c2
-::: col A flexible kernel — short $\lambda$
-Prepared for a huge variety of $\mathbf y$. It must spread one unit of probability thinly, so the particular $\mathbf y$ you saw receives ==a small share==.
-
-It can bend to anything, and is rewarded for nothing.
+::: col A flexible kernel, short $\lambda$
+It is prepared for a huge variety of $\mathbf y$.\
+It spreads one unit of probability thinly, so the observed $\mathbf y$ receives ==a small share==.
 :::
-::: col.accent A rigid kernel — long $\lambda$
-Prepared for very few $\mathbf y$. If yours is among them it receives ==a large share==; if it is not, almost none.
-
-Simplicity pays — right up until it cannot reach the data.
+::: col.accent A rigid kernel, long $\lambda$
+It is prepared for very few $\mathbf y$.\
+An observed $\mathbf y$ among them receives ==a large share==.\
+An observed $\mathbf y$ outside them receives almost none.
 :::
 :::
 
 ::: reveal
 ::: keypoint
-==Occam's razor is not imposed here; it falls out of normalisation.== $\mathcal F$ asks *did it explain my data?*; $\mathcal S$ asks *how little else was it prepared to explain?*
+==Normalisation alone produces Occam's razor.==
+$\mathcal F$ asks whether the kernel explained the data.
+$\mathcal S$ asks how little else the kernel was prepared to explain.
 :::
 :::
 
-::: reveal
-::: small
-In symbols: as $\lambda$ grows, $\mathcal S(\theta)$ rises and $\mathcal F(\theta)$ falls. The widget two slides on draws exactly these two curves and their sum $\mathcal L(\theta)$.
-:::
+::: note
+In symbols: as λ grows, S(θ) rises and F(θ) falls. The widget two slides on draws exactly these two curves and their sum L(θ). A flexible kernel can bend to anything and is rewarded for nothing; simplicity pays until the kernel can no longer reach the data.
 :::
 
-### Why the *marginal* likelihood — and not the likelihood
-{sub: the question every student should ask of the previous slide}
+### Why the marginal likelihood — the likelihood alone cannot choose a kernel
+{sub: The question that the previous slide raises}
 
-The likelihood $p(\mathbf y\mid\mathbf f,\sigma_\epsilon)=\mathcal N(\mathbf f,\sigma_\epsilon^2\mathbf I)$ is right there. Why integrate $\mathbf f$ away first?
+The likelihood $p(\mathbf y\mid\mathbf f,\sigma_\epsilon)=\mathcal N(\mathbf f,\sigma_\epsilon^2\mathbf I)$ is available directly.\
+The marginal likelihood integrates $\mathbf f$ away first, for three reasons.
 
 ::: reveal
 ::: cols c3
-::: col 1 · It cannot see the kernel
-$\lambda$ and $\sigma_0$ do not appear in $p(\mathbf y\mid\mathbf f)$ at all — they live only in the prior $p(\mathbf f\mid\theta)$. ==Maximising the likelihood cannot choose a kernel.==
+::: col 1 · The likelihood cannot see the kernel
+$\lambda$ and $\sigma_0$ are absent from $p(\mathbf y\mid\mathbf f)$.\
+They appear only in the prior.\
+==It cannot choose a kernel.==
 :::
-::: col 2 · It has a trivial optimum
-Maximise over $\mathbf f$ as well and the answer is $\mathbf f=\mathbf y$, $\sigma_\epsilon\to 0$: the function threads every noisy point and the likelihood goes to $+\infty$. ==Perfect fit, zero information.==
+::: col 2 · The likelihood has a trivial optimum
+A fit of $\mathbf f$ too gives $\mathbf f=\mathbf y$, $\sigma_\epsilon\to 0$.\
+The curve passes through every point.\
+The likelihood goes to $+\infty$.\
+==Such a fit carries no information.==
 :::
-::: col.accent 3 · The marginal asks the right question
-$p(\mathbf y\mid\theta)=\int p(\mathbf y\mid\mathbf f)\,p(\mathbf f\mid\theta)\,d\mathbf f$ averages over every function the prior finds plausible: *how probable was this data under the kernel, before we saw it?*
+::: col.accent 3 · The marginal averages over the prior
+$p(\mathbf y\mid\theta)=\int p(\mathbf y\mid\mathbf f)\,p(\mathbf f\mid\theta)\,d\mathbf f$ averages over every function that the prior finds plausible.\
+It measures how probable the data was under the kernel before we saw it.
 :::
 :::
 :::
 
 ::: reveal
 ::: keypoint
-A kernel that could explain anything spreads its probability thin and scores low; a rigid one cannot reach the data. ==The marginal likelihood is Occam's razor, built in== — no validation set required.
+==The marginal likelihood builds Occam's razor in, without a validation set.==
 :::
 :::
 
-::: reveal
-::: small
-It is Lecture 2's **prior predictive** $p(y)=\int p(y\mid\theta)\,p(\theta)\,d\theta$ (p. 14 of that deck), with $\mathbf f$ in the place of $\theta$ — the same object that, in route A, the posterior was normalised by. The next slide shows $\mathcal F$ and $\mathcal S$ trading off as $\lambda$ moves.
-:::
+::: note
+The marginal likelihood is Lecture 2's prior predictive p(y) = ∫ p(y | θ) p(θ) dθ, with f in the place of θ, and Way A normalised its posterior by the same object. Lecture 2's prior predictive is on p. 14 of that deck. A kernel that could explain anything spreads its probability thin and scores low; a rigid one cannot reach the data. The next slide shows F and S trading off as λ moves.
 :::
 
-### Turn the dial and watch the assumption move
+### The length scale trades data fit against simplicity
 ::: widget gp-posterior {"try":"Click the plot to add a point"}
-The same seven observations, one kernel, one knob: $\theta=\lambda$, with $\sigma_0=1$ and $\sigma_\epsilon=0.1$ held fixed. Short $\lambda$: the posterior spikes at each datum and falls back to the prior between them. Long $\lambda$: a near-straight line that cannot bend to the data. Right: ==$\mathcal S$ rises, $\mathcal F$ falls, and their sum peaks where neither is at its own maximum== — the Occam balance, drawn.
+The widget fits seven observations with one kernel and varies only the length scale $\lambda$.
+==$\mathcal S$ rises as $\lambda$ grows, and $\mathcal F$ falls once $\lambda$ passes a moderate value.==
+Their sum peaks where neither term is at its maximum.
 :::
 
 ::: wformulas
 - $$\textcolor{#D97706}{\mathcal L(\lambda)}=\textcolor{#2563EB}{\underbrace{-\tfrac12\,\mathbf y^\top\mathbf C_\lambda^{-1}\mathbf y}_{\mathcal F(\lambda)\text{: data fit}}}\ \textcolor{#16A34A}{\underbrace{-\,\tfrac12\log|\mathbf C_\lambda|}_{\mathcal S(\lambda)\text{: simplicity}}}\ -\ \tfrac n2\log2\pi,\qquad \mathbf C_\lambda=\mathbf K_\lambda+\sigma_\epsilon^2\mathbf I$$
 :::
 
-### The original regression exercise — fit $x\sin x$ before optimising
-{sub: Rebuilt illustration with stated settings}
-
-::: figure gp-source-regression | 910
-True function $f(x)=x\sin x$; five observations at $x=0,2,4,6,8$. This redrawing uses observed values equal to $f(x)$, a zero-mean SE prior, amplitude 5, length scale 1.5, and assumed observation-noise standard deviation 0.2.
+::: note
+Here θ = λ, with σ0 = 1 and σε = 0.1 held fixed. A short λ makes the posterior spike at each datum and fall back to the prior between them. A long λ gives a near-straight line that cannot bend to the data. The right panel is the Occam balance, drawn.
 :::
 
-The line is the posterior mean. The band is **latent-function mean ± 2 standard deviations** under this model. An interval for a new noisy reading would be wider.
+### The source's regression exercise — a GP fitted to x sin x
+{sub: Redrawn with the settings stated}
+
+::: figure gp-source-regression | 860
+The true function is $f(x)=x\sin x$, observed at $x=0,2,4,6,8$.
+:::
+
+The line is the posterior mean.\
+The band is the latent-function mean ± 2 standard deviations.
 
 ::: keypoint
-Regression answers **what might the function be?** The next act adds the separate decision: **which input should we measure next?**
+Regression answers **what the function might be**.
+The next act adds a decision: **which input to measure next**.
 :::
 
 ::: note
-Source alignment: original PDF pp. 40–45.
+Source alignment: original PDF pp. 40–45. This redrawing uses observed values equal to f(x). The prior is a zero-mean SE kernel with amplitude 5, length scale 1.5 and noise standard deviation 0.2. An interval for a new noisy reading would be wider than the band.
+:::
+
+### Several outputs — a shared latent function couples them
+{sub: Intrinsic coregionalisation}
+{math: compact}
+
+One design has two measured responses, modelled as $f_1=u$ and $f_2=2u$ with $u\sim\mathcal{GP}(0,k)$.\
+Their joint covariance is a matrix over the outputs times a kernel over the inputs:
+
+$$\operatorname{cov}\!\left(\begin{bmatrix}f_1(x)\\f_2(x)\end{bmatrix},\begin{bmatrix}f_1(x')\\f_2(x')\end{bmatrix}\right)=\underbrace{\begin{bmatrix}1&2\\2&4\end{bmatrix}}_{B}\,k(x,x').$$
+
+| Object | What it relates |
+|---|---|
+| Scalar kernel $k(x,x')$ | different input locations |
+| Output matrix $B$ | different responses |
+| Independent observation noise | the error of each measurement, added separately |
+
+::: keypoint
+One measured response informs another **when the cross-output covariance is right**.
+A prediction of several outputs differs from a trade-off between several objectives.
+:::
+
+::: note
+Source alignment: original PDF pp. 46–59. The source places multi-output GPs right after GP regression; Act 4's correlated objectives use them.
+:::
+
+### ICM, SLFM and LMC — which latent patterns the outputs share
+{sub: One covariance form, three restrictions}
+{math: compact}
+
+Each output mixes independent latent GPs, and **their covariances add**:
+
+$$\operatorname{cov}(f_d(x),f_{d'}(x'))=\sum_q (B_q)_{dd'}\,k_q(x,x').$$
+
+| Model | Restriction | What it allows |
+|---|---|---|
+| **ICM** | one shared input kernel, $B\,k(x,x')$ | all output relationships share one spatial pattern |
+| **SLFM** | several kernels, each $B_q=a_qa_q^\top$ | each latent factor can have its own length scale |
+| **LMC** | several kernels and PSD matrices $B_q$ | several shared factors can use each kernel |
+
+::: reveal
+The stacked covariance of $D$ outputs over $N$ shared inputs is a $DN\times DN$ matrix:
+
+$$K_{\mathrm{ICM}}=B\otimes K_X,\qquad K_{\mathrm{LMC}}=\sum_q B_q\otimes K_q.$$
+:::
+
+
+::: note
+Source alignment: original PDF pp. 54–68. For D outputs every B_q is D × D; with R_q latent factors, B_q = A_q A_qᵀ has rank at most min(D, R_q), and K_q = [k_q(x_i, x_j)] is N × N. The stacked vector is f = [f_1ᵀ, …, f_Dᵀ]ᵀ, in output-major order. Each independent latent group contributes one PSD covariance, and adding them preserves positive semidefiniteness. Independent output-specific noise adds diag(σ_1², …, σ_D²) ⊗ I_N. For different input sets per output, use the corresponding covariance entries; the complete-grid Kronecker layout then need not remain available.
 :::
 
 ### Check — what the length scale controls
 {q: 2}
 
-::: quiz You shorten a GP kernel's length scale $\ell$. What happens to the posterior?
+::: quiz You shorten a GP kernel's length scale $\lambda$. What happens to the posterior?
 - It becomes smoother, and the uncertainty between data points shrinks
-- =It wiggles more, and the uncertainty grows back faster as you move away from a data point
-- Nothing changes between observations; $\ell$ only rescales the output
-- The mean is unaffected; only the observation noise changes
-The length scale says how far a datum's influence reaches. Short $\ell$ means each observation informs only its immediate neighbourhood, so the posterior returns to the prior — high variance — almost immediately beyond it. Long $\ell$ borrows strength across the whole domain and gives a smooth, confident, and possibly badly wrong fit. It is the single knob that decides how much the model is willing to extrapolate.
+- =It wiggles more, and its uncertainty grows faster away from each data point
+- Nothing changes between observations, because $\lambda$ only rescales the output
+- The mean stays the same, and only the observation noise changes
+The length scale sets how far the influence of one datum reaches.\
+A short $\lambda$ lets each observation inform only its neighbourhood, so the variance returns to the prior just beyond it.\
+A long $\lambda$ borrows strength across the domain and gives a smooth, confident fit that may be badly wrong.\
+$\lambda$ decides how far the model extrapolates.
 :::
 
-## Act 3 — where to look next
+## Act 3 — choosing the next query
 {short: ACT 3, num: Act 3}
 
-**Q3.** The posterior gives a best guess and a width at every $x$. One number has to fuse them, and that number is a rule for acting.
+**Q3.** The posterior gives a best guess and a width at every $x$.\
+The acquisition function combines the two into one score, and its maximiser is the next query.
 
-### Why not just fit a model and take its best point?
-{sub: the obvious thing to do — done honestly, and watched}
+### Greedy search on a fitted curve — query the predicted peak, refit, repeat
+{sub: The obvious method, run on an example}
 
-An expensive $f$, three samples, and a regression through them. The regression has a highest point. Spend a query there, refit, and repeat. No uncertainty anywhere — just fit and exploit.
+An expensive $f$ has three samples, and a regression passes through them.\
+The greedy rule queries the highest point of the regression, refits and repeats.\
+The rule uses no uncertainty at all.
 
 ::: widget greedy-trap {"try":"Click the red peak"}
-The green dashes are the **true $f$** — drawn for us, invisible to the fit, which has only the three grey samples. ==Click the red peak== to spend a query on it, then the new peak, and again. The tall peak on the right stays in plain sight the whole time.
 :::
 
 ::: note
@@ -566,112 +737,171 @@ Motivation for Act 3, placed before the acquisition function so the acquisition
 function answers a question the class has already felt. The regression is kernel
 ridge — the GP posterior mean of Act 2 with the variance thrown away — so the only
 thing removed between this slide and the rest of the lecture is the uncertainty.
+The tall peak on the right stays in plain sight the whole time.
 :::
 
-### What went wrong — the model had no way to say "I have not looked here"
-The greedy peak walks $2.98 \to 2.35 \to 2.30$ and then stops. Every later query lands on the same point, and nothing beyond $x=4.9$ is ever tried.
+### The fit cannot tell an unexplored region from a bad one
+The greedy peak moves from $2.98$ to $2.35$ to $2.30$ and then stops.\
+Every later query lands on the same point, and no query goes beyond $x=4.9$.
 
 ::: cols c2
 ::: col What it found
-Best value **$1.481$** at $x=2.30$, against a true optimum of **$2.636$** at $x=7.67$ — ==44% short==, and the optimum sits $2.8$ away from the furthest point ever queried.
+The best value is **$1.481$** at $x=2.30$.\
+The true optimum is **$2.636$** at $x=7.67$.\
+The search falls ==44% short==.
 :::
 ::: col.accent Why it never went there
-At $x=7.67$ the truth is $2.636$ and the fit predicts $-0.011$. We could see the peak; the fit could not. It does not report *ignorance* about the right half — it reports a **low value**, and a greedy rule has no reason to go and check.
+The first fit predicts only $-0.011$ at $x=7.67$.\
+The fit reports a **low value** there, not *ignorance*.\
+A greedy rule has no reason to check a low value.
 :::
 :::
 
 ::: reveal
 ::: keypoint
-A point estimate cannot distinguish ==“I looked, and it is bad”== from ==“I never looked.”== Both come back as a small number. Exploration has to be paid for by something the fit alone does not contain.
+A point estimate gives the same small number for ==“I looked, and it is bad”== and for ==“I never looked”==.
+Exploration needs information that the fit alone does not contain.
 :::
 :::
 
 ::: reveal
 ::: small
-This is not a failure of the optimiser — the argmax was computed exactly every time. It is a failure of what was handed to the optimiser. The fix is not a better search; it is a score that knows where the model is uncertain, which is the next slide.
+The optimiser computed the argmax exactly every time.
+The failure lies in the score that the optimiser was given.
+The fix is a score that knows where the model is uncertain.
 :::
 :::
 
 ::: note
 All figures from the widget's own arithmetic, verified in node: kernel ridge with
-$\ell=1.3$, $\lambda=10^{-3}$ on samples at $0.8, 3.3, 4.9$.
+$\ell=1.3$, $\lambda=10^{-3}$ on samples at $0.8, 3.3, 4.9$. The true optimum sits 2.8 away from the furthest point ever queried.
 :::
 
-### The acquisition function — a score you are allowed to optimise
+### The acquisition function — a cheap score whose maximiser is the next query
 {q: 3}
 
 ::: qstrip
 :::
 
-Given the posterior $(\mu,\sigma)$, the **acquisition function** $A(x)$ scores how worthwhile it would be to query $x$ next. Then
+The **acquisition function** $\alpha(x)$ scores the value of querying $x$ next, from the posterior $(\mu,\sigma)$.\
+The next query is its maximiser:
 
-$$x_{\text{next}} = \argmax_x\; A(x)$$
+$$x_{\text{next}} = \argmax_x\; \alpha(x)$$
 
-which is a *cheap* inner optimisation over the surrogate — no expensive evaluations, gradients available, run it as long as you like.
+This inner problem uses only the surrogate, so it is cheap and has gradients.
 
 ::: reveal
 ::: cols
-::: col Two impulses
-**High $\mu(x)$** says *probably good* — spend the query where the model already expects a win. That is **exploitation**.
-
-**High $\sigma(x)$** says *worth learning* — spend the query where the model is ignorant, because that is where a surprise can hide. That is **exploration**.
+::: col Two reasons to query x
+**High $\mu(x)$** means that $x$ is probably good.\
+A query there is **exploitation**.\
+**High $\sigma(x)$** means that the model knows little at $x$.\
+A query there is **exploration**.
 :::
 ::: col.accent One number
-$A(x)$ is whatever function of $\mu$ and $\sigma$ you are willing to defend. The three standard answers differ only in ==how they weigh the two impulses==, and the disagreement is real: on the same posterior they point at different places.
+$\alpha(x)$ is a function of $\mu$ and $\sigma$.\
+Three standard choices ==weigh the two reasons differently==.\
+They point at different places on the same posterior.
 :::
 :::
 :::
 
 ::: reveal
 ::: small
-This is the explore–exploit dilemma — the same one inside every reinforcement learner — but here it is not a heuristic. It is an explicit, differentiable, optimisable score, which is why Bayesian optimisation is the cleanest place in the course to meet it.
+This is the explore–exploit dilemma of every reinforcement learner.
+BO makes it an explicit score that can be differentiated and optimised.
 :::
 :::
 
-### Where the number comes from — one area at one point
-{sub: pp. 113–116 of the source, redrawn — probability of improvement}
+::: note
+A query at high σ is worth making because a surprise can hide where the model is ignorant. The score makes Bayesian optimisation the cleanest place in the course to meet the dilemma: it is not a heuristic here.
+:::
 
-At one input the GP is only a Gaussian, $f(x)\mid\mathcal D\sim\mathcal N(\mu(x),\sigma^2(x))$. Stand it on its side against the incumbent line and ask what fraction clears:
+### Probability of improvement — one tail area at one input
+{sub: The source's tail-area picture, redrawn}
+{math: compact}
 
-$$\mathrm{PI}(x)=\Pr\big(f(x)>f^{+}\big)=\int_{f^{+}}^{\infty} p(f\mid\mathcal D)\,\mathrm{d}f=\Phi\!\Big(\frac{\mu(x)-f^{+}}{\sigma(x)}\Big)$$
+At one input the GP is a Gaussian, $f(x)\mid\mathcal D\sim\mathcal N(\mu(x),\sigma^2(x))$.\
+PI is the probability mass of that Gaussian above the incumbent $f^{+}$, the best value observed so far:
+
+$$\mathrm{PI}(x)=\Pr\big(f(x)>f^{+}\big)=\int_{f^{+}}^{\infty} p(f\mid\mathcal D)\,\mathrm{d}f=\Phi\!\Big(\frac{\mu(x)-f^{+}}{\sigma(x)}\Big),\qquad \Phi=\text{standard normal CDF}$$
 
 ::: widget improvement-integral {"mode":"pi","try":"Press shade the tail","tryAt":"bar"}
-The curve on the dashed column *is* the posterior at that $x$, sideways; shade it and the number appears. ==That one area is one point of the PI curve below== — move the candidate and watch the dot travel along it. And there is the complaint against PI: a sliver a thousandth above the line counts the same as a gain of half a unit, because the integrand is $p(f)$, which has no idea how high $f$ is.
 :::
 
-### Expected improvement — the same tail, weighted by how far it clears
-{sub: pp. 118–123 of the source — five printed pages of one accumulating sum}
+::: note
+Source alignment: pp. 113–116 of the source. The curve on the dashed column is the posterior at that x, turned on its side; move the candidate and the dot travels along the PI curve. The integrand is p(f), which has no idea how high f is. Say aloud: PI counts a gain of 0.001 the same as a gain of 0.5, because its integrand ignores the size of the gain.
+:::
 
-Keep the region; change what a sliver is worth — not $1$, but the improvement it delivers.
+### Expected improvement — the same tail, weighted by the size of the improvement
+{sub: The source's accumulating sum, over five printed pages}
+
+EI weights each slice by its improvement instead of by $1$, and $\phi$ is the standard normal density:
 
 $$\mathrm{EI}(x)=\E\big[\max(0,f-f^{+})\big]=\int_{f^{+}}^{\infty}\hl{(f-f^{+})}\;p(f\mid\mathcal D)\,\mathrm{d}f
 \;=\;\sigma(x)\big[z\,\Phi(z)+\phi(z)\big],\quad z=\frac{\mu(x)-f^{+}}{\sigma(x)}$$
 
 ::: widget improvement-integral {"mode":"ei"}
-Each slice contributes ==the green length times the red one== — how far above $f^{+}$ it sits, times how probable that is. Watch the dot below climb onto $\mathrm{EI}(x)$ as the sum completes: ==the integral you are building is that point.== PI weighted every slice by $1$ and answered *how often*; EI weights each by $(f-f^{+})$, which is why it needs no margin $\xi$ to stop it hugging the incumbent.
+The dot climbs onto $\mathrm{EI}(x)$ as the sum completes, so ==the integral being built is that point==.
 :::
 
-### Three scores
-| | rule | reads as | leans |
-|---|---|---|---|
-| **Probability of improvement** | $\mathrm{PI}(x)=\Phi\!\big(\frac{\mu(x)-f^{+}-\xi}{\sigma(x)}\big)$ | *how likely* is any improvement at all | exploit |
-| **Expected improvement** | $\mathrm{EI}(x)=\E\big[\max(0,f(x)-f^{+})\big]$ | how likely **and by how much** | balanced |
-| **Upper confidence bound** | $\mathrm{UCB}(x)=\mu(x)+\kappa\,\sigma(x)$ | optimism, at an explicit price $\kappa$ | tunable |
+::: note
+Source alignment: pp. 118–123 of the source. PI weighted every slice by 1 and answered how often; EI weights each slice by (f − f⁺). That weight is why EI needs no margin ξ to stop it hugging the incumbent. The closed form on the right is derived on the next slide.
+:::
 
-Here $\Phi$ is the standard normal CDF, $\xi\ge0$ is an improvement margin, and $\kappa\ge0$ weights uncertainty. In the noiseless case, $f^{+}$ is the best observed value. With noise, the incumbent requires a noise-aware definition.
+### Expected improvement in closed form — an exploit term and an explore term
+{math: compact}
+
+Substitute $f=\mu+\sigma u$ with $u\sim\mathcal N(0,1)$ of density $\phi$, and write $z=(\mu-f^{+})/\sigma$.\
+The EI integral, solved one line per press:
+
+$$\begin{aligned}
+\mathrm{EI}(x)&=\int_{f^{+}}^{\infty}\big(f-f^{+}\big)\,p(f\mid\mathcal D)\,df\\
+&\step{1}{=\int_{-z}^{\infty}\big(\mu-f^{+}+\sigma u\big)\,\phi(u)\,du} &&\step{1}{\textcolor{#D64545}{\scriptstyle f>f^{+}\ \text{exactly when}\ u>-z}}\\
+&\step{2}{=(\mu-f^{+})\int_{-z}^{\infty}\phi(u)\,du+\sigma\int_{-z}^{\infty}u\,\phi(u)\,du} &&\step{2}{\textcolor{#D64545}{\scriptstyle \text{the integral splits in two}}}\\
+&\step{3}{=(\mu-f^{+})\,\Phi(z)+\sigma\,\phi(z)} &&\step{3}{\textcolor{#D64545}{\scriptstyle \int_{-z}^{\infty}\phi=\Phi(z),\quad \int_{-z}^{\infty}u\,\phi(u)\,du=\phi(z)}}\\
+&\step{4}{=\sigma\Big[\,\underbrace{z\,\Phi(z)}_{\text{exploit}}+\underbrace{\phi(z)}_{\text{explore}}\,\Big]} &&\step{4}{\textcolor{#D64545}{\scriptstyle \mu-f^{+}=\sigma z}}
+\end{aligned}$$
 
 ::: reveal
-::: block Why PI plays it safe — and why EI exists
-PI asks only ==*will* $x$ beat $f^{+}$?== — never *by how much*. A point just beside the incumbent, with $\mu$ a hair above $f^{+}$ and almost no uncertainty, wins almost surely: $\mathrm{PI}\approx1$, for a gain of almost nothing. An unexplored point that could win big — but whose mean is no better than $f^{+}$ — scores at most $\tfrac12$. So PI keeps taking the safe sliver: ==exploitation, not exploration==. It ranks bets by the chance of winning and ignores the payout.
-
-**Patch:** count only wins larger than a margin $\xi$ — a knob to tune: too small and the search stays local, too large and it wanders. **Fix:** EI weights each win by its size $(f-f^{+})$, so a large, uncertain gain can outscore a certain sliver, with no knob at all.
+::: keypoint
+The term $(\mu-f^{+})\Phi(z)$ is large where the mean already beats the incumbent.
+The term $\sigma\phi(z)$ is large where the uncertainty is high, even when the mean is ordinary.
 :::
 :::
 
-### Choose between two candidate experiments
-{sub: maximisation, incumbent 1, no improvement margin}
+::: note
+Φ and φ are the standard normal CDF and PDF. The third line uses φ′(u) = −u φ(u), so ∫_{−z}^∞ u φ(u) du = φ(−z) = φ(z). Adding a margin ξ gives the general form EI = (μ − f⁺ − ξ)Φ(Z) + σφ(Z) with Z = (μ − f⁺ − ξ)/σ; at σ = 0 use EI = max(0, μ − f⁺ − ξ). PI integrates the density above the line and counts whether an improvement happens; EI integrates the density weighted by how far above the line it lands and counts how big. The basic EI needs no explicit exploration margin, although variants use one. On the illustrative posterior of "PI, EI and UCB pick different points", EI moves the query from x = 0.630 (worth 1.075) to x = 0.470 (worth 1.301, against a true maximum of 1.303). Until 2026-12-08 this derivation was Backup 3.
+:::
 
-Suppose the posterior at candidate A is $\mathcal N(1.10,0.05^2)$ and at B is $\mathcal N(1.00,0.50^2)$. For UCB, use $\kappa=2$.
+### Three acquisition functions — PI, EI and UCB
+| | rule | reads as | leans |
+|---|---|---|---|
+| **Probability of improvement** | $\mathrm{PI}(x)=\Phi\!\big(\frac{\mu(x)-f^{+}-\xi}{\sigma(x)}\big)$ | *how likely* any improvement is | exploit |
+| **Expected improvement** | $\mathrm{EI}(x)=\E\big[\max(0,f(x)-f^{+})\big]$ | how likely **and by how much** | balanced |
+| **Upper confidence bound** | $\mathrm{UCB}(x)=\mu(x)+\kappa\,\sigma(x)$ | optimism, weighted by $\kappa$ | tunable |
+
+$\Phi$ is the standard normal CDF, $\xi\ge0$ is an improvement margin, and $\kappa\ge0$ weights the uncertainty.\
+$f^{+}$ is the best observed value when the observations carry no noise.\
+The incumbent needs a noise-aware definition when they do.
+
+::: reveal
+::: keypoint
+==PI asks only whether $x$ beats $f^{+}$, never by how much.==
+A near-certain tiny gain scores $\mathrm{PI}\approx1$, and an uncertain large gain whose mean does not beat $f^{+}$ scores at most $\tfrac12$.
+EI weights each gain by its size, so a large uncertain gain can win.
+:::
+:::
+
+::: note
+Why PI plays it safe, and why EI exists. A point just beside the incumbent, with μ a hair above f⁺ and almost no uncertainty, wins almost surely: PI ≈ 1 for a gain of almost nothing. An unexplored point that could win big, but whose mean is no better than f⁺, scores at most ½. So PI keeps taking the safe sliver: it ranks bets by the chance of winning and ignores the payout. The patch is a margin ξ that counts only wins larger than ξ; it is a knob to tune, since a small ξ keeps the search local and a large one makes it wander. The fix is EI, which weights each win by its size (f − f⁺) and needs no knob. Until 2026-12-08 this was an old block panel on the slide.
+:::
+
+### Two candidates — PI and EI choose differently
+{sub: Maximisation, incumbent 1, no improvement margin}
+
+The posterior is $\mathcal N(1.10,0.05^2)$ at candidate A and $\mathcal N(1.00,0.50^2)$ at candidate B.\
+UCB uses $\kappa=2$.
 
 | Score | Candidate A | Candidate B | Choice |
 |---|---|---|---|
@@ -681,196 +911,300 @@ Suppose the posterior at candidate A is $\mathcal N(1.10,0.05^2)$ and at B is $\
 | UCB | $1.10+2(0.05)=1.20$ | $1.00+2(0.50)=2.00$ | B |
 
 ::: keypoint
-A offers a likely small gain. B offers a less certain but potentially larger gain. ==The acquisition rule determines which opportunity is worth the next measurement.==
+A offers a likely small gain.
+B offers a less certain but possibly larger gain.
+==The acquisition rule decides which gain is worth the next measurement.==
 :::
 
-### The three rules, disagreeing
+### PI, EI and UCB pick different points on one posterior
 ::: widget acquisition-zoo {"try":"Change ξ and κ","tryAt":"bar"}
-One posterior, five observations, three scores drawn underneath it, each with its own $\argmax$ marked. At $\xi=0$, PI points at $x=0.630$ — hard against the incumbent at $0.65$, buying a near-certain sliver. EI points at $x=0.470$, into the wide-uncertainty valley where the true maximum actually is. Turn $\xi$ up and PI walks out to meet EI; turn $\kappa$ down and UCB collapses onto the greedy mean. ==The knob is the same knob in all three.==
+Each score and its $\argmax$ are drawn below one posterior from five observations.
+==At $\xi=0$ PI picks the point beside the incumbent, and EI picks the uncertain gap where the maximum lies.==
 :::
 
-### Temperature thread — choose an informative heater experiment
-{sub: shared teaching example · predict before revealing the calculation}
-
-Room at 20 °C, target 22 °C, so the error is $x=-2$. A heater command $u\in[0,2]$ gives $x'=x+u$ at cost $c=(x')^2+u^2$. BO **never sees this formula** — it can only run an experiment and read the score $f=-c$. Its GP currently believes:
-
-::: widget ucb-heater {"kappa":1}
-**Predict:** at $\kappa=1$, does UCB $a(u)=\mu(u)+\kappa\sigma(u)$ pick **A** (better mean, narrow band) or **B** (worse mean, wide band)? Press → to add each candidate's optimism bonus $\kappa\sigma$, and → again to run the experiment it picks.
+::: note
+At ξ = 0, PI points at x = 0.630, hard against the incumbent at 0.65, buying a near-certain sliver. EI points at x = 0.470, into the wide-uncertainty valley where the true maximum actually is. Turn ξ up and PI walks out to meet EI; turn κ down and UCB collapses onto the greedy mean. The knob is the same knob in all three.
 :::
 
-::: keypoint
-Acquisition value is not predicted reward or measured reward. A disappointing experiment can still provide useful information.
-:::
+### Temperature thread — UCB chooses between two heater commands
+{sub: The shared teaching example, predicted before it is calculated}
 
-### Try it — the exploration weight becomes zero
-{sub: work independently · reveal only after writing an answer}
+The room is at 20 °C and the target is 22 °C, so the error is $x=-2$.\
+A heater command $u\in[0,2]$ gives $x'=x+u$ at cost $c=(x')^2+u^2$.\
+BO **never sees this formula**.\
+It only runs an experiment and reads the score $f=-c$.
 
-Same two beliefs, but now $\kappa=0$. **Which candidate is selected?** And if its measured score turns out better, **does that show $\kappa=0$ is the better policy?** Write both answers, then press →.
-
-::: widget ucb-heater {"kappa":0,"try":"Drag κ","tryAt":"bar"}
-After the reveal, drag $\kappa$: each line's slope is its $\sigma$, so ==the more uncertain candidate gains faster as $\kappa$ grows==, and the pick flips where the lines cross.
+::: widget ucb-heater {"kappa":1,"scale":0.6}
+**Predict** whether UCB at $\kappa=1$ picks **A**, the better mean with a narrow band, or **B**, the worse mean with a wide band.
+Press → to add each bonus $\kappa\sigma$, then press → again to run the chosen experiment.
 :::
 
 ::: keypoint
-Distinguish a calculation about one acquisition choice from evidence about a whole optimization strategy.
+An acquisition value is neither a predicted reward nor a measured reward.
 :::
 
-### Optimise the acquisition — an optimisation inside the optimisation
-{sub: source pp. 139–140 · a cheap problem with an awkward shape}
+::: note
+UCB here is α(u) = μ(u) + κσ(u). Say aloud after the run: a disappointing experiment can still be informative, since the band at B collapses.
+:::
 
-Every round of BO ends in an inner problem, $\;x_{t+1}=\argmax_{x\in\mathcal X}\,a_t(x)$. One evaluation of $a_t$ is one GP prediction — $O(n^2)$ arithmetic, microseconds — against hours for one experiment. So we can afford ==thousands of evaluations of $a_t$==. What makes the problem awkward is its shape.
+### Try it — UCB with κ = 0
+{sub: Work alone, and reveal only after writing an answer}
+
+The beliefs are the same, but now $\kappa=0$.\
+**Which candidate is selected?**\
+**Does a better measured score show that $\kappa=0$ is the better policy?**
+
+::: widget ucb-heater {"kappa":0,"scale":0.6,"try":"Drag κ","tryAt":"bar"}
+Drag $\kappa$ after the reveal.
+Each line's slope is its $\sigma$, so ==the more uncertain candidate gains faster as $\kappa$ grows==.
+The choice flips where the lines cross.
+:::
+
+::: keypoint
+One outcome of one choice is not evidence about the whole strategy.
+:::
+
+::: note
+Distinguish a calculation about one acquisition choice from evidence about a whole optimisation strategy: the second needs many runs.
+:::
+
+### Maximising the acquisition — a cheap inner problem with an awkward shape
+{sub: The inner problem of every BO round}
+
+Every BO round ends in an inner problem, $\;x_{t+1}=\argmax_{x\in\mathcal X}\,\alpha_t(x)$.\
+One evaluation of $\alpha_t$ is one GP prediction, which takes microseconds.\
+BO can therefore afford ==thousands of evaluations of $\alpha_t$== per experiment.
 
 ::: widget acq-optimisers {"mode":"surface","try":"Drag the slice","tryAt":"bar"}
-A real EI surface: a GP on twenty observations (crosses) in $[0,1]^2$, colour $\propto\sqrt{a_t}$. Drag the slice to see the profile. EI is $\approx 0$ wherever the GP is confident a point cannot beat $f^+$ — ==flat almost everywhere, with a few narrow peaks==.
+The surface is EI for a GP on twenty observations in $[0,1]^2$, coloured by $\sqrt{\alpha_t}$.
+EI is ==flat almost everywhere, with a few narrow peaks==, because the GP is confident that most points cannot beat $f^+$.
 :::
 
-::: reveal
-::: small
-The source deck names three families of solver (p. 140): **gradient methods** (conjugate gradient, BFGS), **Lipschitz-based heuristics** (DIRECT) and **evolutionary algorithms** (CMA-ES). The next three slides run each one on this surface.
-:::
+
+::: note
+Source alignment: pp. 139–140 of the source. One GP prediction is O(n²) arithmetic, against hours for one experiment; the awkward part is the shape. The source's examples of each family (p. 140): conjugate gradient and BFGS; DIRECT; CMA-ES. The crosses on the surface are the twenty observations; drag the slice to see the profile. The source names three families of solver: gradient methods, Lipschitz-based heuristics and evolutionary algorithms, and the next three slides run one of each on this surface.
 :::
 
 ### Method 1 — gradient ascent, from many starts
-{sub: source p. 141 · Wilson, Hutter & Deisenroth (2018); BoTorch, Balandat et al. (2020)}
+{sub: Wilson, Hutter and Deisenroth, “Maximizing Acquisition Functions for Bayesian Optimization” · NeurIPS 2018}
+{math: compact}
 
-EI is differentiable, and with $z=(\mu-f^+)/\sigma$ its gradient is closed-form:
+::: paper
+- Why it is here | It is the first family of inner solvers.
+- What it is | It gives gradients of Monte Carlo acquisitions.
+- Why it matters | BoTorch maximises its acquisitions in this way.
+:::
 
-$$\frac{\partial\,\mathrm{EI}}{\partial\mu}=\Phi(z),\quad \frac{\partial\,\mathrm{EI}}{\partial\sigma}=\phi(z)\quad\Longrightarrow\quad \nabla_x a_t(x)=\Phi(z)\,\nabla_x\mu(x)+\phi(z)\,\nabla_x\sigma(x),\qquad x\leftarrow x+\eta\,\nabla_x a_t(x)$$
+EI's gradient has a closed form in $z=(\mu-f^+)/\sigma$, and the ascent step follows it:
 
-::: widget acq-optimisers {"mode":"grad"}
-Each → moves all six starts two ascent steps uphill; the last → keeps the best end point as $x_{t+1}$ (★). The dashed ring marks the true maximiser.
+$$\frac{\partial\,\mathrm{EI}}{\partial\mu}=\Phi(z),\quad \frac{\partial\,\mathrm{EI}}{\partial\sigma}=\phi(z)\quad\Longrightarrow\quad \nabla_x \alpha_t(x)=\Phi(z)\,\nabla_x\mu(x)+\phi(z)\,\nabla_x\sigma(x),\qquad x\leftarrow x+\eta\,\nabla_x \alpha_t(x)$$
+
+::: widget acq-optimisers {"mode":"grad","scale":0.7}
+Each → moves all six starts two ascent steps uphill, and the last → keeps the best end point.
 :::
 
 ::: note
-Recipe as in BoTorch (Balandat et al., NeurIPS 2020). Why this inner problem matters, and gradient-based maximisation of acquisition functions: Wilson, Hutter & Deisenroth, *Maximizing acquisition functions for Bayesian optimization*, NeurIPS 2018.
+Source alignment: p. 141 of the source. Recipe as in BoTorch (Balandat et al., NeurIPS 2020): multi-start gradient-based optimisation of the acquisition. Wilson, Hutter & Deisenroth, *Maximizing acquisition functions for Bayesian optimization*, NeurIPS 2018, explain why this inner problem matters and how to take gradients of Monte Carlo acquisitions.
 :::
 
 ### Method 2 — DIRECT, dividing rectangles
-{sub: source pp. 142–146 · Jones, Perttunen & Stuckman (1993); Finkel's user guide (2003)}
+{sub: Jones, Perttunen and Stuckman, “Lipschitzian Optimization without the Lipschitz Constant” · J. Optimization Theory and Applications 1993}
+{math: compact}
 
-Sample the centre $c_j$ of each box; $d_j$ is its centre-to-corner size. If $a_t$ were $K$-Lipschitz, box $j$ could hold at most $a_t(c_j)+K d_j$. DIRECT divides every box that is best for ==*some*== $K\ge0$:
-
-$$\exists K\ge0:\quad a_t(c_j)+K\,d_j\;\ge\;a_t(c_i)+K\,d_i\quad\text{for all boxes } i$$
-
-::: widget acq-optimisers {"mode":"direct"}
-Each → is one iteration: the yellow boxes are the potentially optimal ones, and they are trisected along their longest side. Right: every box as a point (size, value); the selected ones form the upper-right hull.
+::: paper
+- Why it is here | It is the second family, and it needs no gradients.
+- What it is | It divides boxes and needs no Lipschitz constant.
+- Why it matters | It is a standard global optimiser without derivatives.
 :::
 
-### Method 3 — CMA-ES, moving a Gaussian
-{sub: source pp. 147–149 · Hansen & Ostermeier (2001); Hansen, *The CMA Evolution Strategy: A Tutorial* (2016)}
+DIRECT samples the centre $c_j$ of each box, and $d_j$ is the box's centre-to-corner size.\
+A $K$-Lipschitz $\alpha_t$ could reach at most $\alpha_t(c_j)+K d_j$ in box $j$.\
+DIRECT divides every box that is best for ==*some*== $K\ge0$:
 
-Search with a distribution over inputs instead of a single point — **sample** $\lambda$ points, **select** the $\mu$ best, **re-fit** the Gaussian:
+$$\exists K\ge0:\quad \alpha_t(c_j)+K\,d_j\;\ge\;\alpha_t(c_i)+K\,d_i\quad\text{for all boxes } i$$
 
-$$\begin{aligned}
-&\mathbf x_k^{(g+1)}\sim\mathbf m^{(g)}+\sigma^{(g)}\mathcal N\big(\mathbf 0,\mathbf C^{(g)}\big),\qquad
-\mathbf m^{(g+1)}=\mathbf m^{(g)}+c_m\textstyle\sum_{i=1}^{\mu}w_i\big(\mathbf x_{i:\lambda}^{(g+1)}-\mathbf m^{(g)}\big),\\
-&\mathbf C_\mu^{(g+1)}=\textstyle\sum_{i=1}^{\mu}w_i\big(\mathbf x_{i:\lambda}^{(g+1)}-\mathbf m^{(g)}\big)\big(\mathbf x_{i:\lambda}^{(g+1)}-\mathbf m^{(g)}\big)^{\!\top}
-\end{aligned}$$
-
-::: widget acq-optimisers {"mode":"cma"}
-Each → is one generation: grey ellipse = the current Gaussian ($2\sigma$), dots = its $\lambda=12$ samples, blue = the $\mu=6$ kept, amber = the re-fitted Gaussian. $x_{i:\lambda}$ is the $i$-th best sample; $w_i$ are decreasing weights.
+::: widget acq-optimisers {"mode":"direct","scale":0.64}
+Each → trisects the yellow, potentially optimal boxes along their longest side.
 :::
 
 ::: note
-The widget uses the rank-$\mu$ estimation shown on the source's p. 148, blended with the previous $\mathbf C$; full CMA-ES adds evolution paths and step-size control.
+Source alignment: pp. 142–146 of the source. Finkel's user guide (2003) is the source's second reference. Point at the right panel: it plots each box by size and value, and the selected boxes form its upper-right hull.
 :::
 
-### Three optimisers, one inner problem
-{sub: what each spends, and when to reach for it}
+### Method 3 — CMA-ES, moving a Gaussian
+{sub: Hansen and Ostermeier, “Completely Derandomized Self-Adaptation in Evolution Strategies” · Evolutionary Computation 2001}
+{math: compact}
+
+::: paper
+- Why it is here | It is the third family, and it moves a distribution.
+- What it is | An evolution strategy that adapts a full covariance.
+- Why it matters | It is a standard optimiser for non-smooth problems.
+:::
+
+In CMA-ES's own symbols, each generation **samples** $\lambda$ points, **selects** the $\mu$ best and **refits** the Gaussian.\
+The update from generation $g$ to $g+1$, where $\mathbf x_{i:\lambda}$ is the $i$-th best sample with weight $w_i$:
+
+$$\begin{aligned}
+&\mathbf x^{(g+1)}\sim\mathbf m^{(g)}+\sigma^{(g)}\mathcal N\big(\mathbf 0,\mathbf C^{(g)}\big),\qquad
+\mathbf m^{(g+1)}=\mathbf m^{(g)}+\textstyle\sum_{i=1}^{\mu}w_i\big(\mathbf x_{i:\lambda}^{(g+1)}-\mathbf m^{(g)}\big),\\
+&\mathbf C_\mu^{(g+1)}=\textstyle\sum_{i=1}^{\mu}w_i\big(\mathbf x_{i:\lambda}^{(g+1)}-\mathbf m^{(g)}\big)\big(\mathbf x_{i:\lambda}^{(g+1)}-\mathbf m^{(g)}\big)^{\!\top}
+\end{aligned}$$
+
+::: widget acq-optimisers {"mode":"cma","scale":0.6}
+Each → runs one generation, with the $\mu=6$ kept samples of $\lambda=12$ in blue and the refit in amber.
+:::
+
+::: note
+Source alignment: pp. 147–149 of the source; Hansen, *The CMA Evolution Strategy: A Tutorial* (2016). CMA-ES searches with a Gaussian over inputs instead of a single point. The grey ellipse is the current Gaussian, drawn at 2σ; the weights w_i decrease with i. Here λ and μ are CMA-ES's own symbols (population size and number kept), not the GP's length scale and mean. The widget uses the rank-μ estimation shown on the source's p. 148, blended with the previous C; full CMA-ES adds evolution paths and step-size control.
+:::
+
+### Three optimisers for the inner problem — what each needs
+{sub: What each one spends, and when to use it}
 
 | | Gradient, multi-start | DIRECT | CMA-ES |
 |---|---|---|---|
-| uses | values **and gradients** of $a_t$ | values only | values only (ranks) |
-| global? | only through the starts | yes, by design (bounded box) | partly — one Gaussian, restarts help |
+| uses | values **and gradients** of $\alpha_t$ | values only | values only, as ranks |
+| global? | only through the starts | yes, by design, on a bounded box | partly: one Gaussian, helped by restarts |
 | cost grows with dimension | mildly | fast | moderately |
-| typical use | the default in BoTorch-style libraries | low-dimensional boxes | non-smooth or awkward $a_t$ |
+| typical use | the default in BoTorch-style libraries | low-dimensional boxes | non-smooth or awkward $\alpha_t$ |
 
 ::: flow
-- **Many cheap scores** | evaluate $a_t$ hundreds or thousands of times
-- **One selected input** | $x_{t+1}\approx\argmax_x a_t(x)$
+- **Many cheap scores** | evaluate $\alpha_t$ hundreds or thousands of times
+- **One selected input** | $x_{t+1}\approx\argmax_x \alpha_t(x)$
 - !**One expensive measurement** | query the real objective and update the data
 :::
 
 ::: keypoint
-DIRECT and CMA-ES could optimise $f$ itself when $f$ can be evaluated (source p. 140) — but they need hundreds of evaluations, exactly what an expensive $f$ cannot afford. ==BO spends those evaluations on $a_t$ instead==, and a locally optimised $a_t$ still costs only a slightly worse query, never an extra experiment.
+DIRECT and CMA-ES could optimise $f$ itself, but they need hundreds of evaluations.
+==BO spends those evaluations on $\alpha_t$ instead.==
+A local maximum of $\alpha_t$ gives a slightly worse query, not an extra experiment.
 :::
 
-### The loop
+::: note
+Source p. 140 makes the point that DIRECT and CMA-ES could optimise f itself when f can be evaluated; an expensive f cannot afford their hundreds of evaluations.
+:::
+
+### The BO loop — learn, optimise, observe
 {fill: center}
 
 ::: flow | | loop: new data, new posterior
-- **Learn** | GP posterior $(\mu,\sigma)$ — *Lecture 2, over a function*
-- **Optimise** | $x_{\text{next}}=\argmax_x A(x)$ — *Lecture 1, over a cheap surrogate*
-- !**Observe** | query $f(x_{\text{next}})$, append to $\mathcal D$ — *the one expensive thing*
+- **Learn** | GP posterior $(\mu,\sigma)$ · *Lecture 2, over a function*
+- **Optimise** | $x_{\text{next}}=\argmax_x \alpha(x)$ · *Lecture 1, over a cheap surrogate*
+- !**Observe** | query $f(x_{\text{next}})$, append to $\mathcal D$ · *the one expensive step*
 :::
 
 ::: reveal
-The dashed return arrow is what makes this a lecture rather than a technique. Each pass changes the belief, the changed belief changes the acquisition surface, and the changed surface changes where you look. ==Nothing in Part I had a return arrow.==
+The dashed return arrow makes this a loop.\
+Each pass changes the belief, and the new belief changes the acquisition surface and the next query.\
+==No method of Part I had a return arrow.==
 :::
 
 ::: reveal
 ::: small
-Note also what the loop does *not* do: it never touches $f$ except at step 3. All the optimisation happens on the surrogate. The whole design is an accounting trick for spending a scarce resource — expensive evaluations — by substituting a cheap one.
+The loop touches $f$ only at the observe step.
+All the optimisation happens on the surrogate.
+The loop replaces scarce expensive evaluations by cheap evaluations of the surrogate.
 :::
 :::
 
-### Ten queries on a quartic
+### Bayesian optimisation as an algorithm — one box for the loop
+::: algorithm Bayesian optimisation with expected improvement | input an initial design $\mathcal D_0=\{(x_i,y_i)\}_{i=1}^{n_0}$ and a budget $T$; output a recommendation $\hat x_T$
+[initialise] $\mathcal D\leftarrow\mathcal D_0$
+[for each] round $t=0,\dots,T-1$
+  [fit] $\theta\leftarrow\argmax_\theta\ \log p(\mathbf y\mid\theta)$ on $\mathcal D$ // marginal likelihood, Act 2
+  [compute] $\mu(x\mid\mathcal D)$ and $\sigma(x\mid\mathcal D)$ // the posterior predictive
+  ! [choose] $x_{t+1}\leftarrow\argmax_x\ \red{\mathrm{EI}(x)}$ // the inner problem
+  [observe] $y_{t+1}=f(x_{t+1})+\epsilon_{t+1}$ // the one expensive step
+  [append] $\mathcal D\leftarrow\mathcal D\cup\{(x_{t+1},y_{t+1})\}$
+[read off] $\hat x_T\leftarrow\argmax_x\ \mu(x\mid\mathcal D)$
+---
+the incumbent $f^{+}$ inside EI is the best value observed in $\mathcal D$, and one of the three optimisers solves the inner argmax
+:::
+
+::: reveal
+::: keypoint
+Only the lit line changes between PI, EI and UCB.
+The demo on the next slide runs this box with EI and fixed hyperparameters, so it skips the fit line.
+:::
+:::
+
+::: note
+The box is the loop of the previous slide written so that it can be programmed. Refitting θ every round is the textbook version; the frontier's Wall 3 re-estimates it on a schedule. With noise, the recommendation is the maximiser of the posterior mean, not the luckiest noisy y.
+:::
+
+### EI on a quartic — ten queries reach the maximum
 {sub: Example 4.1 · maximise $-1.3x^4+x^3+1.5x^2+1$ over $-1 \le x \le 1.5$ with noise $\sigma_\epsilon = 0.01$}
 
 ::: widget bo-run {"seed":5,"try":"Click a chart to pick a query"}
-Press *next query* and watch EI decide — or click either chart to spend a query where *you* think best, and compare it with EI's choice. The second query goes straight to the far boundary $x=-1$ — the mean there is unremarkable, but the uncertainty is enormous, and EI pays to find out. By the eighth the queries have collapsed onto $x=1.10$, and the EI peak has fallen from $0.48$ to $0.002$: ==the model expects little additional improvement under this acquisition rule.== A small EI is not a proof that the true global optimum has been found. The true maximum is $x^*=1.1010$, $f^*=2.2427$.
+Press *next query* to let EI decide, or click a chart to choose a query yourself.
+The second query goes to the far boundary $x=-1$, where the mean is ordinary but the uncertainty is large.
+The search settles on $x=1.10$ by the eighth query, and ==the EI peak falls from $0.48$ to $0.002$==.
+A small EI does not prove that the global optimum was found.
 :::
 
-::: small
-The lecture's own run took eleven queries and stopped at $x=1.11$, $y=2.24$ — the same answer, to the precision the noise allows.
+::: note
+The model then expects little additional improvement under this acquisition rule. The true maximum is x* = 1.1010, f* = 2.2427. The lecture's own run took eleven queries and stopped at x = 1.11, y = 2.24: the same answer, to the precision the noise allows.
 :::
 
 ### Two representative BO applications — the same loop, different experiments
-{sub: EGO for expensive engineering functions · practical BO for ML hyperparameters}
+{sub: Jones, Schonlau and Welch · J. Global Optimization 1998, and Snoek, Larochelle and Adams · NeurIPS 2012}
 
-| | Jones, Schonlau & Welch: EGO (1998) | Snoek, Larochelle & Adams (2012) |
-|---|---|---|
-| Decision $x$ | an engineering design | a model's hyperparameters |
-| One expensive observation | a simulation or physical evaluation | train the model and measure validation performance |
-| Shared idea | GP surrogate and expected improvement | GP-based acquisition and repeated experiments |
-| Additional emphasis | spend a small evaluation budget well | kernel/hyperparameter treatment, evaluation duration and parallelism |
-
-**Teaching experiment:** give grid search, random search and BO the same initial observations and evaluation budget. Plot the best observed value after each query; if evaluation costs differ, also compare elapsed cost. Keep a separate test set for the final ML evaluation.
+::: cols
+::: col “Efficient Global Optimization of Expensive Black-Box Functions”
+::: paper
+- Why it is here | It made a GP surrogate and expected improvement one method for engineering design.
+- What it is | Kriging fitted to simulations, with each next run chosen by maximising EI.
+- Why it matters | EGO is the standard reference for BO with expected improvement.
+:::
+:::
+::: col.accent “Practical Bayesian Optimization of Machine Learning Algorithms”
+::: paper
+- Why it is here | It runs the same loop with model training as the expensive experiment.
+- What it is | GP-based tuning of hyperparameters, with integrated kernel parameters and cost-aware EI.
+- Why it matters | It made BO a standard tool for tuning machine-learning models.
+:::
+:::
+:::
 
 ::: keypoint
-A smooth posterior plot is a regression result. **A better recommendation under the same experimental budget** is an optimization result. [EGO](https://doi.org/10.1023/A:1008306431147) · [Practical Bayesian Optimization](https://proceedings.neurips.cc/paper/2012/hash/05311655a15b75fab86956663e1819cd-Abstract.html)
+A smooth posterior plot is a regression result.
+**A better recommendation under the same budget** is an optimisation result.
+:::
+
+::: note
+[EGO](https://doi.org/10.1023/A:1008306431147) · [Practical Bayesian Optimization](https://proceedings.neurips.cc/paper/2012/hash/05311655a15b75fab86956663e1819cd-Abstract.html). The decision x is an engineering design in EGO and a model's hyperparameters in Snoek et al.; one expensive observation is a simulation or physical evaluation in EGO, and training the model and measuring validation performance in Snoek et al. EGO stresses spending a small evaluation budget well; Snoek et al. add the treatment of kernel hyperparameters (an ARD Matérn 5/2 kernel, integrated by MCMC), evaluation duration (EI per second) and parallel experiments. Teaching experiment: give grid search, random search and BO the same initial observations and evaluation budget; plot the best observed value after each query; if evaluation costs differ, also compare elapsed cost; keep a separate test set for the final ML evaluation. The source's computational exercises (pp. 164–175 and 207–208, GPflowOpt-era) follow the same rule: Branin and polynomial functions (a local result against the global best, best value against query count), Goldstein and other test functions (acquisitions compared from the same starting observations and budget), airline-passenger regression (initial against fitted hyperparameters, held-out predictions), the modified Binh multi-objective problem (the Pareto set and the hypervolume before and after a query). Record the function, bounds, initial points, noise model, budget and seed before comparing methods; a good-looking posterior plot alone does not measure optimisation performance.
 :::
 
 ### This loop is a policy — the first in the course
 {fill: center}
 
 ::: cols
-::: col The bandit, Lecture 4
+::: col The bandit
 $$\pi:\big[(a_1,r_1),\dots,(a_{t-1},r_{t-1})\big]\to a_t$$
 
-Find $\pi^*$ maximising $\E\big[\textstyle\sum_t r_t\big]$.
+The goal is a policy $\pi^*$ that maximises $\E\big[\textstyle\sum_t r_t\big]$.
 :::
-::: col.accent Bayesian optimisation, Lecture 4
+::: col.accent Bayesian optimisation
 $$\pi:\big[(x^1,y^1),\dots,(x^{n-1},y^{n-1})\big]\to x^n$$
 
-A common BO objective is a good **final recommendation** $\hat x_T$: maximise $\E[f(\hat x_T)]$ after $T$ queries.
+A common goal is a good **final recommendation** $\hat x_T$ that maximises $\E[f(\hat x_T)]$ after $T$ queries.
 :::
 :::
 
 ::: reveal
 ::: keypoint
-Both are rules mapping ==history to the next action==. Their goals can differ: cumulative reward values every trial; final-design optimisation values the recommendation after the trials.
+Both are rules that map ==the history to the next action==.
+Cumulative reward values every trial.
+Final-design optimisation values only the recommendation after the trials.
 :::
 :::
 
-::: reveal
-::: small
-An acquisition rule and an RL exploration rule both turn current information into the next action. Their stored objects differ: a GP posterior describes uncertainty about a function; a standard $Q$-table estimates expected returns and is not itself a posterior distribution. In Lecture 8, an exploration rule acts on those estimates.
-:::
+::: note
+An acquisition rule and an RL exploration rule both turn current information into the next action. Their stored objects differ: a GP posterior describes uncertainty about a function; a standard Q-table estimates expected returns and is not itself a posterior distribution. In Lecture 8, an exploration rule acts on those estimates.
 :::
 
-### Discuss — do the trials count, or only the answer?
-{sub: Same policy form, two objectives. Decide before the next slide.}
+### Discuss — cumulative reward or final recommendation
+{sub: Decide each case before the next slide}
 
 ::: cols
 ::: col Six problems
@@ -882,9 +1216,9 @@ An acquisition rule and an RL exploration rule both turn current information int
 6. Tuning a walking robot's gait on the real hardware
 :::
 ::: col.accent Three questions
-1. **Which objective?** $\E\big[\sum_t r_t\big]$ or $\E[f(\hat x_T)]$ — and what in the problem decides it?
-2. **Should exploration change?** More or less of it — and early or late in the budget?
-3. **What do you hand over at the end?** The last query, the best $y$ observed, or $\argmax_x\mu(x)$?
+1. **Which objective applies**, $\E\big[\sum_t r_t\big]$ or $\E[f(\hat x_T)]$, and what in the problem decides it?
+2. **How should exploration change** over the budget, and should it come early or late?
+3. **What is handed over at the end**: the last query, the best observed $y$, or $\argmax_x\mu(x)$?
 :::
 :::
 
@@ -893,47 +1227,46 @@ Pairs, three minutes. Ask one question the students can settle among themselves:
 :::
 
 ### Answers — the objective sets how much to explore
-{sub: simple regret $f^*-f(\hat x_T)$ versus cumulative regret $\sum_t\big(f^*-f(x^t)\big)$}
+{sub: simple regret $f^*-f(\hat x_T)$ against cumulative regret $\sum_t\big(f^*-f(x^t)\big)$, with $f^*=\max_x f(x)$}
 
 | | Only the answer counts | Every trial counts |
 |---|---|---|
 | Problems | 1 hyperparameters · 4 alloys | 2 headlines · 3 doses · 5 live wind farm |
-| A poor query costs | one unit of budget — only $\hat x_T$ is deployed | budget **and** its reward — each trial is a payoff, or a patient |
-| Exploration | cheap; still worth it at the last query | repaid only over the remaining horizon — explore early, exploit late |
-| Suited rules | EI, knowledge gradient, entropy search | UCB (GP-UCB), Thompson sampling |
-| Hand over | $\argmax_x\mu(x)$, not the luckiest noisy $y$ | nothing separate — the queries were the product |
-
-::: reveal
-::: small
-Problem 6 is a hybrid: only the final gait matters, but a query that topples the robot is not free. Safe BO (e.g. SafeOpt) keeps the final-answer objective and restricts every query to where the posterior is confidently safe.
-:::
-:::
+| A poor query costs | one unit of budget, since only $\hat x_T$ is deployed | budget **and** reward, since each trial is a payoff or a patient |
+| Exploration | cheap, and still worth it at the last query | repaid over the remaining horizon: explore early, exploit late |
+| Suited rules | EI, knowledge gradient, entropy search | UCB, GP-UCB, Thompson sampling |
+| Hand over | $\argmax_x\mu(x)$, not the luckiest noisy $y$ | nothing separate: the queries were the product |
 
 ::: reveal
 ::: keypoint
-The objective, not the model, sets the exploration schedule — and no rule is best at both. [Bubeck, Munos & Stoltz (2009)](https://doi.org/10.1007/978-3-642-04414-4_7): the smaller a strategy's cumulative regret, the larger its lower bound on simple regret.
+The objective sets the exploration schedule, and no rule is best for both objectives.
 :::
 :::
 
 ::: note
-EI belongs in the left column: it is the one-step-optimal rule when the recommendation must be a point already evaluated and observations are noise-free. Knowledge gradient drops that restriction and recommends $\argmax_x\mu(x)$. The Act 4 regret widget plots cumulative regret, so it is scoring the right-hand column.
+EI belongs in the left column: it is the one-step-optimal rule when the recommendation must be a point already evaluated and observations are noise-free. Knowledge gradient drops that restriction and recommends argmax μ(x). The Act 4 regret widget plots cumulative regret, so it is scoring the right-hand column. Bubeck, Munos & Stoltz, ALT 2009 (https://doi.org/10.1007/978-3-642-04414-4_7), proved that smaller cumulative regret forces a larger lower bound on simple regret. Problem 6, the walking robot, is a hybrid: only the final gait matters, but a query that topples the robot is costly. Safe BO such as SafeOpt keeps the final-answer objective and queries only where the posterior is confidently safe.
 :::
 
 ### Check — the acquisition function's job
 {q: 3}
 
-::: quiz An acquisition function turns a GP posterior into the next query. Why not simply query the point with the highest posterior *mean*?
+::: quiz An acquisition function turns a GP posterior into the next query.<br>Why not simply query the point with the highest posterior *mean*?
 - Because the mean is biased upward wherever data is scarce
 - Because the mean has no maximum when the domain is continuous
-- =Because that is pure exploitation — it never visits the regions the model admits it knows nothing about, where the true optimum may sit
+- =Because that is pure exploitation, which never visits the regions the model knows nothing about
 - Because the posterior mean is not differentiable, so it cannot be maximised
-Maximising the mean trusts the model exactly where the model is least entitled to be trusted. Every acquisition function is a rule for trading the mean against the **variance**, and that trade is the seed of the explore–exploit problem that returns as $\varepsilon$-greedy in Lecture 8. Lecture 5 shows what happens to a design pipeline that forgets this and optimises the surrogate alone.
+A query at the maximum of the mean trusts the model exactly where it has the least data.\
+Every acquisition function trades the mean against the **variance**.\
+That trade returns as $\varepsilon$-greedy in Lecture 8.\
+Lecture 5 shows a design pipeline that optimises the surrogate alone and fails.
 :::
 
-## Act 4 — beyond, toward RL
+## Act 4 — the bandit view, and three extensions
 {short: ACT 4, num: Act 4}
 
-**Q4.** Strip the function away and the loop is a bandit. Add a context and it is a contextual bandit. Add dynamics and it is reinforcement learning.
+**Q4.** Bayesian optimisation is a bandit with infinitely many arms.\
+A context makes it a contextual bandit, and dynamics make it reinforcement learning.\
+Constraints and several objectives change only the acquisition function.
 
 ### Bayesian optimisation is a bandit with infinitely many arms
 {q: 4}
@@ -941,146 +1274,208 @@ Maximising the mean trusts the model exactly where the model is least entitled t
 ::: qstrip
 :::
 
-Put a slot machine under every point of the domain. Pulling arm $x$ pays $f(x)$ plus noise; the payouts are unknown; you have a budget of pulls. That is the $n$-armed bandit with $\hl{n=\infty}$ — and the reason it is not hopeless is the ==kernel==, which makes pulling one arm tell you about its neighbours.
+Put a slot machine under every point of the domain.\
+Arm $x$ pays $f(x)$ plus noise, the payouts are unknown, and the number of pulls is fixed.\
+This problem is the $n$-armed bandit with $\hl{n=\infty}$.\
+The ==kernel== makes it tractable, because one pull informs the neighbouring arms.
 
 ::: reveal
 ::: cols
 ::: col What the bandit contributes
-The word *policy*, and the trade-off in its bare form: **acquiring new information** against **capitalising on the information already held**. A Bayesian finite-bandit model can carry a posterior for each arm; the GP additionally couples rewards across input locations.
+It contributes the word *policy* and the bare trade-off.\
+The trade-off sets **new information** against **known information**.\
+A Bayesian finite bandit carries one posterior per arm.
 :::
 ::: col.accent What BO contributes
-Structure. A kernel lets an observation inform other inputs. This can reduce the number of required evaluations when the smoothness assumptions fit the problem; there is no universal small-query guarantee.
+It contributes structure.\
+A kernel lets one observation inform other inputs.\
+This structure saves evaluations when the smoothness assumption fits the problem.
 :::
 :::
 :::
 
 ::: reveal
 ::: small
-The lineage runs both ways. The bandit's Bayesian form is Chapter 2 exactly: after $w$ wins and $l$ losses, arm $i$ has posterior $\mathrm{Beta}(1+w_i,\,1+l_i)$ and mean $\rho_i=\frac{w_i+1}{w_i+l_i+2}$ — the pseudo-count update from Lecture 2, now serving as ==a belief state that an action will change.==
+The bandit's Bayesian form is Lecture 2's coin.
+Arm $i$ has the posterior $\mathrm{Beta}(1+w_i,\,1+l_i)$ after $w_i$ wins and $l_i$ losses, with mean $\rho_i=\frac{w_i+1}{w_i+l_i+2}$.
+The pseudo-count update now serves as ==a belief state that an action changes==.
 :::
 :::
 
-### The finite-bandit calculation underneath the loop
+::: note
+The GP additionally couples rewards across input locations, which a finite bandit cannot do. There is no universal small-query guarantee: the kernel reduces the number of evaluations only when its smoothness assumption fits.
+:::
+
+### The finite bandit — an incremental mean per arm
 {sub: Evaluative feedback and incremental learning}
 
-A pull reveals the reward of **the chosen arm**, not the reward every alternative would have given. Suppose arm A has three observed rewards $1,0,1$, so $Q_3(A)=2/3$.
-
-After one more reward of 0,
+A pull reveals the reward of **the chosen arm** only.\
+Arm A has three observed rewards $1,0,1$, so $Q_3(A)=2/3$.\
+One more reward of 0 gives the incremental update:
 
 $$Q_4(A)=Q_3(A)+\tfrac14(0-Q_3(A))=\tfrac12.$$
 
 | Choice rule | What it uses | Remaining issue |
 |---|---|---|
-| Greedy / optimistic initial values | largest estimated reward / initially hopeful estimates | early luck can mislead; optimism is not a permanent exploration guarantee |
-| $\varepsilon$-greedy / softmax | uniform exploration / reward-based randomisation | exploration depends on the rate or temperature |
-| UCB | mean plus an uncertainty bonus | confidence assumptions and reward scale matter |
+| Greedy, optimistic initial values | the largest estimate, or a hopeful start | early luck can mislead, and optimism fades |
+| $\varepsilon$-greedy, softmax | uniform exploration, or reward-based randomisation | exploration depends on the rate or the temperature |
+| UCB | the mean plus an uncertainty bonus | confidence assumptions and reward scale matter |
 
-A constant step size tracks changing rewards by forgetting old observations; $1/k$ computes a sample average in a stationary problem. Preference and pursuit updates are in the appendix.
+A constant step size tracks changing rewards, because it forgets old observations.\
+The step $\eta_k=1/(k+1)$ gives the sample average in a stationary problem.
 
 ::: note
 Source alignment: original PDF pp. 69–94.
 :::
 
-### How much exploration is the right amount?
-::: widget explore-regret {"seed":21,"try":"Switch the rule, drag the dial","tryAt":"bar"}
-Ten arms, unknown payout probabilities, a thousand pulls, cumulative regret on the vertical axis. Pure greed ($\varepsilon=0$) locks onto whichever arm happened to pay first and never recovers. Constant thrashing ($\varepsilon=0.5$) pays a fixed toll on every round. ==Compare the fixed exploration rates with UCB in this simulated run== — because it explores where the uncertainty actually is, rather than at random. That is the whole argument for $\mu+\kappa\sigma$, made without a Gaussian process anywhere in sight.
+### The bandit rules return in Lectures 8 and 10
+{sub: The source's bandit toolkit, three lectures early}
+
+| rule | form | returns as |
+|---|---|---|
+| **Action value** | $Q_t(a)=\frac{r_1+\cdots+r_{k_a}}{k_a}$, greedy $a_t=\argmax_a Q_t(a)$ | the $Q$-function, Lecture 8 |
+| **Incremental update** | $Q_{k+1}=Q_k+\eta_k\big[r_{k+1}-Q_k\big]$ | the form of every RL update: new ← old $+$ step $\times$ (target $-$ old) |
+| **$\varepsilon$-greedy** | $\pi(a)=1-\varepsilon+\tfrac{\varepsilon}{\lvert\mathcal A\rvert}$ if $a=a^*$, else $\tfrac{\varepsilon}{\lvert\mathcal A\rvert}$ | Lecture 8's exploration rule, unchanged |
+| **Softmax** | $\pi_t(a)=e^{Q_t(a)/\tau}\big/\sum_b e^{Q_t(b)/\tau}$ | the Boltzmann policy, greedy as $\tau\to0$ |
+| **Reinforcement comparison** | $p_{t+1}(a_t)=p_t(a_t)+\beta[r_t-\bar r_t]$ | a forerunner of Lecture 10's policy gradient |
+| **UCB** | $a_t=\argmax_i\big(\mu_i+\kappa\sqrt{2\ln t / n_i}\big)$ | $\mu(x)+\kappa\sigma(x)$, this lecture, on a continuum |
+
+::: keypoint
+Every rule in the table returns in Part IV, and UCB is already this lecture's rule.
+Lecture 10's policy gradient updates every preference, and reinforcement comparison updates only the chosen arm.
 :::
 
-### From a function to a context
-Often the right action depends on a **context** $c$ revealed just before each decision — the best price given the season, the best treatment given the patient, the best yaw angles given the wind direction. The object we want is no longer a point but a map:
+::: note
+Source alignment: the source develops the finite-armed bandit in full before BO (pp. 69–94). The step η_k = 1/(k+1) gives the sample average; a constant η gives exponential recency weighting. For a stationary finite bandit with sufficient sampling, sample averages converge to the action means; under fixed ε and a unique best arm, its selection probability approaches 1 − ε + ε/|A|, so exploration has a continuing cost. Preference and pursuit (pp. 87–91) are different updates. Reinforcement comparison stores preferences h(a) and a reward baseline r̄ and raises the chosen arm's preference when its reward beats the baseline. Pursuit stores Q(a) and π(a) and moves the probabilities toward the greedy action: π_{t+1} = (1 − β)π_t + β e_{a*}, 0 < β < 1, which keeps them nonnegative and summing to one. The exact softmax bandit policy gradient updates every preference, h_b ← h_b + α(r − r̄)[1{b = a} − π(b)]; the source's chosen-arm-only rule is not that formula. Until 2026-12-08 this table and the preference slide were Backup 4 and a backup slide.
+:::
+
+### Exploration rates compared — ε-greedy against UCB
+::: widget explore-regret {"seed":21,"try":"Switch the rule, drag the dial","tryAt":"bar"}
+Pure greed at $\varepsilon=0$ locks onto the first arm that pays and never recovers.
+Constant exploration at $\varepsilon=0.5$ pays a fixed cost on every round.
+==UCB explores where the uncertainty is, not at random.==
+:::
+
+::: note
+Ten arms, unknown payout probabilities, a thousand pulls, cumulative regret on the vertical axis. Compare the fixed exploration rates with UCB in this simulated run. That is the whole argument for μ + κσ, made without a Gaussian process anywhere in sight.
+:::
+
+### Contextual BO — the best input depends on a context
+Often a **context** $c$ is revealed just before each decision, and the best action depends on it.\
+The season sets the best price, the patient sets the best treatment, and the wind direction sets the best yaw angles.\
+The target is a map from context to action:
 
 $$x^* = \pi^*(c) = \argmax_x f(x;c)$$
 
 ::: reveal
 ::: cols
-::: col How the GP absorbs a context
-Put a kernel on the context too and multiply:
+::: col A kernel on the context
+A product kernel adds the context:
 
 $$k\big((x,c),(x',c')\big) = k_X(x,x')\cdot k_C(c,c')$$
 
-which couples function values at similar inputs and contexts. Similar values do not guarantee similar argmax locations, especially when two peaks nearly tie.
+It couples function values at similar inputs and similar contexts.
 :::
-::: col.accent What we have just built
-A rule that takes past $(c,x,y)$ data, maintains a belief over the function, and chooses the next action for the observed context. The objective may be cumulative reward or the quality of a final recommendation.
-
-With a context-arrival model and a horizon, the decisions can be formulated over a belief state. A myopic acquisition rule is not generally the optimal policy of that planning problem.
+::: col.accent The rule this builds
+It keeps a belief built from past $(c,x,y)$ data.\
+It chooses the next action for the observed context.\
+Its goal is cumulative reward or a final design.
 :::
 :::
 :::
 
 ::: reveal
 ::: small
-And it costs something up front. In the professor's own wind-farm study, the contextual learner starts at 0.79 average power efficiency against a greedy controller's 0.93, crosses it at roughly 2 500 iterations, and finishes ahead at 0.94. ==This reported run illustrates a short-term exploration cost and a later benefit==. Other problems and exploration rules need not show the same pattern.
+The contextual learner of the professor's wind-farm study starts below a greedy controller and overtakes it later.
 :::
 :::
 
-### Unknown constraints — feasibility is also an experiment
-{sub: source pp. 176–178 · Gardner et al. (2014)}
+::: note
+Similar values do not guarantee similar argmax locations, especially when two peaks nearly tie. With a context-arrival model and a horizon, the decisions can be formulated over a belief state; a myopic acquisition rule is not generally the optimal policy of that planning problem. In the wind-farm study the contextual learner starts at 0.79 average power efficiency against a greedy controller's 0.93, crosses it at roughly 2 500 iterations, and finishes ahead at 0.94. The run illustrates a short-term exploration cost and a later benefit; other problems and exploration rules need not show the same pattern.
+:::
 
-Lecture 1 wrote constraints as known functions: you could check $c(x)$ before spending anything. Here the constraint is ==as expensive to evaluate as the objective==, and you learn whether $x$ was feasible only after running it.
+### Unknown constraints — feasibility is learned from experiments
+{sub: Gardner, Kusner, Xu, Weinberger and Cunningham, “Bayesian Optimization with Inequality Constraints” · ICML 2014}
 
-$$\max_x f(x)\quad\text{subject to}\quad c(x)\le\lambda$$
+::: paper
+- Why it is here | Here the experiment itself measures the constraint.
+- What it is | BO with a GP for the constraint and the rule EI × PF.
+- Why it matters | It applied EI × PF to tuning ML models.
+:::
 
-| Setting in the source | Maximise $f(x)$ | Constraint $c(x)\le\lambda$ |
+This constraint is ==as expensive as the objective==, and feasibility is known only after the run.
+
+$$\max_x f(x)\quad\text{subject to}\quad c(x)\le c_{\max}$$
+
+| Setting in the source | Maximise $f(x)$ | Constraint $c(x)\le c_{\max}$ |
 |---|---|---|
-| Tuning an approximate ML model | speed (shorter test time) | accuracy must match the exact model |
+| Tuning an approximate ML model | speed, as a shorter test time | accuracy must match the exact model |
 | Chemical experimental design | process yield | unwanted by-product below a threshold |
 | CPU micro-architecture | processor speed | power usage within a fixed budget |
 
 ::: reveal
-In each case **one experiment returns both numbers**: running $x$ yields $y^F\approx f(x)$ and $y^C\approx c(x)$ together. So the data set grows in pairs, and BO needs a belief about each.
-:::
-
 ::: keypoint
-A good predicted objective is not enough. **Feasibility is also uncertain**, and an acquisition score is not a guarantee that every tested design is safe.
+**One experiment returns both numbers**, $y^F\approx f(x)$ and $y^C\approx c(x)$.
+BO needs a belief about each, and an acquisition score does not guarantee a safe design.
+:::
 :::
 
 ::: note
-Source alignment: original PDF pp. 176–178. The source also writes several constraints as $h_i(x)<a_i$; that form returns two slides on.
+Source alignment: original PDF pp. 176–178. Lecture 1 could check c(x) before spending anything; here you learn whether x was feasible only after running it. The data set grows in pairs. A good predicted objective is not enough: feasibility is also uncertain. The source also writes several constraints as h_i(x) < a_i; that form returns two slides on. The source writes the threshold as λ; here it is c_max, because λ is the GP length scale.
 :::
 
-### Two surrogates, one loop
-{sub: source p. 179 · the BO loop with a second GP}
+### Constrained BO — one GP for the objective and one GP for the constraint
+{sub: The BO loop with a second GP}
 
 ::: flow | | loop: both data sets grow
-- **Learn twice** | $f\sim\mathcal{GP}$ from $\mathcal D^F_t$, $\;c\sim\mathcal{GP}$ from $\mathcal D^C_t$
-- **Choose** | $x_{t+1}=\argmax_x A_t(x;\mathcal D^F_t,\mathcal D^C_t)$
+- **Learn twice** | a GP for $f$ and a GP for $c$
+- **Choose** | $x_{t+1}=\argmax_x \alpha_t(x;\mathcal D^F_t,\mathcal D^C_t)$
 - !**Run one experiment** | observe $y^F_{t+1}$ *and* $y^C_{t+1}$
 - **Append** | $(x_{t+1},y^F_{t+1})\to\mathcal D^F$, $\;(x_{t+1},y^C_{t+1})\to\mathcal D^C$
 :::
 
 ::: cols
 ::: col Objective GP
-$f(x)\mid\mathcal D^F\sim\mathcal N\big(\mu_F(x),\sigma_F^2(x)\big)$ answers: *how much could this design improve performance?* It is the GP of Act 2, unchanged.
+$f(x)\mid\mathcal D^F\sim\mathcal N\big(\mu_F(x),\sigma_F^2(x)\big)$ estimates how much a design could improve performance.\
+It is the GP of Act 2, unchanged.
 :::
 ::: col.accent Constraint GP
-$c(x)\mid\mathcal D^C\sim\mathcal N\big(\mu_C(x),\sigma_C^2(x)\big)$ answers: *how likely is this design to be feasible?* Same machinery, its own kernel hyperparameters $\theta^C$.
+$c(x)\mid\mathcal D^C\sim\mathcal N\big(\mu_C(x),\sigma_C^2(x)\big)$ estimates how likely a design is to be feasible.\
+It uses the same machinery with its own hyperparameters $\theta^C$.
 :::
 :::
 
 ::: reveal
-Only the acquisition $A_t$ is new — it must read **both** posteriors. The source builds it by editing EI.
+Only the acquisition $\alpha_t$ is new, and it must read **both** posteriors.\
+The source builds it by editing EI.
+:::
+
+::: note
+Source alignment: original PDF p. 179.
 :::
 
 ### Constrained improvement — two edits to EI
-{sub: source pp. 180–181 · from I(x) to Δ(x)·I(x)}
+{sub: From $I(x)$ to $\Delta(x)\,I(x)$}
 
-Recall $\operatorname{EI}(x)=\mathbb E[I(x)\mid\mathcal D]$ with $I(x)=\max\big(0,f(x)-f(x^+)\big)$. Constraints enter through two edits:
+EI is $\operatorname{EI}(x)=\mathbb E[I(x)\mid\mathcal D]$, where the improvement is $I(x)=\max\big(0,f(x)-f^{+}\big)$.\
+Constraints enter through two edits:
 
 ::: cols
 ::: col 1 · The incumbent must be feasible
-A high but infeasible result is not a design you could ship, so it is no benchmark. $x^+$ becomes the best **feasible** observation:
-$$f^+=\max\{\,y^F_i : y^C_i\le\lambda\,\}$$
+An infeasible result cannot be shipped, so it is no benchmark.\
+The incumbent becomes the best **feasible** observation:
+$$f^+=\max\{\,y^F_i : y^C_i\le c_{\max}\,\}$$
 :::
 ::: col.accent 2 · Infeasible points improve nothing
-$$I_C(x)=\Delta(x)\,I(x),\qquad \Delta(x)=\begin{cases}1 & c(x)\le\lambda\\ 0 & \text{otherwise}\end{cases}$$
+$$I_C(x)=\Delta(x)\,I(x),\qquad \Delta(x)=\begin{cases}1 & c(x)\le c_{\max}\\ 0 & \text{otherwise}\end{cases}$$
 :::
 :::
 
 ::: reveal
-Before the experiment $\Delta(x)$ is unknown — a **Bernoulli** variable, and for $Y\sim\mathrm B(p)$, $\mathbb E[Y]=1\cdot p+0\cdot(1-p)=p$. Its parameter is read off the constraint GP:
+$\Delta(x)$ is unknown before the experiment, so it is a **Bernoulli** variable, and $Y\sim\mathrm B(p)$ has $\mathbb E[Y]=1\cdot p+0\cdot(1-p)=p$.\
+The constraint GP gives its parameter, the probability of feasibility:
 
-$$\mathbb E[\Delta(x)]=\operatorname{PF}(x)=P\big(c(x)\le\lambda\mid\mathcal D^C\big)=\int_{-\infty}^{\lambda}p\big(c(x)\mid\mathcal D^C\big)\,dc=\hl{\Phi\!\left(\frac{\lambda-\mu_C(x)}{\sigma_C(x)}\right)}$$
+$$\mathbb E[\Delta(x)]=\operatorname{PF}(x)=P\big(c(x)\le c_{\max}\mid\mathcal D^C\big)=\int_{-\infty}^{c_{\max}}p\big(c(x)\mid\mathcal D^C\big)\,dc=\hl{\Phi\!\left(\frac{c_{\max}-\mu_C(x)}{\sigma_C(x)}\right)}$$
 :::
 
 ::: note
@@ -1088,77 +1483,90 @@ Source alignment: original PDF pp. 180–181. The source writes $\Pr(x)$ for $\o
 :::
 
 ### Expected constrained improvement — PF × EI
-{sub: source p. 182 · where independence is used}
+{sub: Where independence is used}
 
 $$\operatorname{EI}_C(x)=\mathbb E\big[\Delta(x)\,I(x)\mid\mathcal D^F,\mathcal D^C\big]\;\overset{\text{indep.}}{=}\;\underbrace{\mathbb E\big[\Delta(x)\mid\mathcal D^C\big]}_{\operatorname{PF}(x)}\;\underbrace{\mathbb E\big[I(x)\mid\mathcal D^F\big]}_{\operatorname{EI}(x)}$$
 
-$\Delta(x)$ depends only on $c(x)$ and $I(x)$ only on $f(x)$. With **two separate GPs**, the posteriors of $c(x)$ and $f(x)$ are independent at each $x$, so the expectation factorises. Both factors are closed-form: the constrained score costs one extra GP prediction.
+$\Delta(x)$ depends only on $c(x)$, and $I(x)$ depends only on $f(x)$.\
+Two separate GPs make $c(x)$ and $f(x)$ independent at each $x$, so the expectation factorises.\
+Both factors have closed forms, so the score costs one extra GP prediction.
 
 ::: reveal
 | Candidate | $\operatorname{EI}(x)$ | $\operatorname{PF}(x)$ | $\operatorname{EI}_C(x)$ |
 |---|---:|---:|---:|
-| A — promising but risky | 2.0 | 0.20 | 0.40 |
-| B — modest but safe | 1.0 | 0.90 | **0.90** |
+| A, promising but risky | 2.0 | 0.20 | 0.40 |
+| B, modest but safe | 1.0 | 0.90 | **0.90** |
 
-B has less potential improvement but more **expected feasible improvement**. $\operatorname{PF}$ acts as a soft veto: $\operatorname{PF}\to0$ silences any EI, and $\operatorname{PF}\to1$ gives back ordinary EI.
+B has less potential improvement but more **expected feasible improvement**.\
+$\operatorname{PF}$ acts as a soft veto, and $\operatorname{PF}\to1$ gives back ordinary EI.
 :::
 
 ::: note
-Source alignment: original PDF p. 182. The source calls the step "conditional independence of $c(x)$ and $f(x)$ given $x$"; it is a modelling choice made by fitting two independent GPs, not a fact about the experiment.
+Source alignment: original PDF p. 182. The source calls the step "conditional independence of $c(x)$ and $f(x)$ given $x$"; it is a modelling choice made by fitting two independent GPs, not a fact about the experiment. PF → 0 silences any EI.
 :::
 
 ### Constrained BO, run — EI × PF against plain EI
 ::: widget constrained-ei {"try":"Switch EI × PF and EI alone","tryAt":"bar"}
-Press → to spend one query. Top: objective GP; middle: constraint GP and threshold $\lambda$; bottom: $\operatorname{PF}$ (green), EI (dashed) and ==the score actually maximised== (amber). Red shading is where $c>\lambda$ — drawn for us, unknown to the algorithm. Switch to *EI alone* to replay the same budget with a rule that ignores $c$.
+The top panel is the objective GP, and the middle panel is the constraint GP with its threshold $c_{\max}$.
+The bottom panel shows PF in green, EI dashed and ==the maximised score== in amber.
+Press → to spend one query, or switch to *EI alone* to replay the budget without $c$.
 :::
 
-### Several constraints, and no feasible point yet
-{sub: source p. 183 · and what the formula leaves open}
+::: note
+Red shading is where c > c_max — drawn for us, unknown to the algorithm. EI alone ignores the constraint and replays the same budget.
+:::
 
-For constraints $c_i(x)\le\lambda_i$, $i=1,\dots,m$, only $\operatorname{PF}$ changes; $\operatorname{EI}_C=\operatorname{PF}\cdot\operatorname{EI}$ stays.
+### Several constraints — PF becomes a product
+{sub: The source's extension, and what the formula leaves open}
 
-$$\operatorname{PF}(x)=P\big(c_1(x)\le\lambda_1,\dots,c_m(x)\le\lambda_m\mid\mathcal D^C\big)\;\approx\;\prod_{i=1}^{m}P\big(c_i(x)\le\lambda_i\mid\mathcal D^C\big)$$
+For constraints $c_i(x)\le c_{i,\max}$, $i=1,\dots,m$, only $\operatorname{PF}$ changes, and $\operatorname{EI}_C=\operatorname{PF}\cdot\operatorname{EI}$ stays.
 
-The product is exact when each $c_i$ has its own independent GP. For correlated constraints, use their **joint** posterior instead.
+$$\operatorname{PF}(x)=P\big(c_1(x)\le c_{1,\max},\dots,c_m(x)\le c_{m,\max}\mid\mathcal D^C\big)\;\approx\;\prod_{i=1}^{m}P\big(c_i(x)\le c_{i,\max}\mid\mathcal D^C\big)$$
+
+The product is exact when each $c_i$ has its own independent GP.\
+Correlated constraints need their **joint** posterior.
 
 ::: reveal
 | Situation | What the formula says | What to do |
 |---|---|---|
 | No feasible observation yet | $f^+$ is undefined, so EI is too | maximise $\operatorname{PF}(x)$ alone until one feasible point is found |
-| Constraint is cheap or known | nothing to learn about $c$ | check it directly and search only the feasible set (Lecture 1) |
-| An infeasible trial is unacceptable | $\operatorname{EI}_C$ only *discourages* risky queries | *safe* BO restricts queries to a high-confidence safe set (Sui et al., 2015) |
+| Constraint is cheap or known | nothing to learn about $c$ | check it directly and search only the feasible set, as in Lecture 1 |
+| An infeasible trial is unacceptable | $\operatorname{EI}_C$ only *discourages* risky queries | the *safe* BO of Sui et al. 2015 queries only a confidently safe set |
 :::
 
 ::: reveal
 ::: small
-The source closes (pp. 184–185) with Gardner et al.'s 2-D tests: uniform sampling spreads its budget everywhere, plain BO piles queries onto the infeasible optimum, and ==constrained BO concentrates on the best feasible region== — the pattern the widget shows in 1-D.
+In Gardner et al.'s 2-D tests, plain BO piles its queries onto the infeasible optimum.
+==Constrained BO concentrates on the best feasible region==, as the widget showed in 1-D.
 :::
 :::
 
 ::: note
-Source alignment: original PDF pp. 183–185. Gardner, Kusner, Xu, Weinberger & Cunningham, *Bayesian Optimization with Inequality Constraints*, ICML 2014. Sui, Gotovos, Burdick & Krause, *Safe Exploration for Optimization with Gaussian Processes*, ICML 2015.
+Source alignment: original PDF pp. 183–185. The source closes (pp. 184–185) with Gardner et al.'s 2-D tests: uniform sampling spreads its budget everywhere, plain BO piles queries onto the infeasible optimum, and constrained BO concentrates on the best feasible region. Gardner, Kusner, Xu, Weinberger & Cunningham, *Bayesian Optimization with Inequality Constraints*, ICML 2014. Sui, Gotovos, Burdick & Krause, *Safe Exploration for Optimization with Gaussian Processes*, ICML 2015.
 :::
 
 ### Several objectives — a Pareto set replaces one best number
 {sub: The fastest car and the most economical car are different cars}
 
-With $m$ objectives the unknown is a vector, $\mathbf f(x)=\big(f_1(x),\dots,f_m(x)\big)$, and no single value can play $f^+$. In this section ==both objectives are minimised== — less fuel, less time — so better lies toward the lower left.
+The unknown for $m$ objectives is a vector $\mathbf f(x)=\big(f_1(x),\dots,f_m(x)\big)$, and no single value can play $f^+$.\
+In this section ==fuel and time are both minimised==, so better designs lie toward the lower left.
 
 ::: widget mobo-hypervolume {"mode":"front","try":"Click any car"}
-Press → to walk it; click any design to test it. $\mathbf y''\succ\mathbf y'$, **dominates**: no worse in every objective, strictly better in one. **Pareto set**: $P(Y)=\{\mathbf y'\in Y:\nexists\,\mathbf y''\in Y,\ \mathbf y''\succ\mathbf y'\}$.
+A design $\mathbf y''$ **dominates** $\mathbf y'$, written $\mathbf y''\succ\mathbf y'$, when it is no worse in every objective and strictly better in one.
+The **Pareto set** is $P(Y)=\{\mathbf y'\in Y:\nexists\,\mathbf y''\in Y,\ \mathbf y''\succ\mathbf y'\}$.
 :::
 
 ::: note
 Source alignment: original PDF pp. 186–189. The car photographs of p. 187 become points; its green "no better car regarding both" box is the widget's first step, and p. 188's Pareto front and utopia point are its last. The rest of Chapter 4 maximises $f$; this section minimises, as the source does — say so once, aloud.
 :::
 
-### Multi-objective BO — the same loop, with a front where $f^+$ was
-{sub: One GP per objective; only the acquisition function is new}
+### Multi-objective BO — the Pareto front replaces the incumbent
+{sub: One GP per objective, and only the acquisition function is new}
 
 ::: flow | | | loop: new data, new front
 - **Learn** | one GP per objective
-- **Construct** | $A_t\big(x;P(\mathcal D_t)\big)$ from the front
-- **Decide** | $x_{t+1}=\argmax_x A_t$
+- **Construct** | $\alpha_t\big(x;P(\mathcal D_t)\big)$ from the front
+- **Decide** | $x_{t+1}=\argmax_x \alpha_t$
 - !**Observe** | a *vector* $\mathbf y_{t+1}$, appended
 :::
 
@@ -1168,7 +1576,7 @@ Source alignment: original PDF pp. 186–189. The car photographs of p. 187 beco
 | What one outcome improves | how far $f(x)$ beats $f^+$ | ==the hypervolume it adds to $P$==, $\mathrm{HVI}\big(P,\mathbf f(x)\big)$ |
 | Chance of any improvement | PI | **PHVI** |
 | Improvement, on average | EI | **EHVI** |
-| A cheaper stand-in | — | **HVPI** $=\mathrm{HVI}(P,\boldsymbol\mu)\times\mathrm{PHVI}$ |
+| A cheaper stand-in | none | **HVPI** $=\mathrm{HVI}(P,\boldsymbol\mu)\times\mathrm{PHVI}$ |
 
 ::: note
 Source alignment: original PDF pp. 190 and 196. The line to say: each multi-objective acquisition is a single-objective one with "beats $f^+$" replaced by "adds hypervolume to $P$" — so the one new object to understand is the hypervolume.
@@ -1178,7 +1586,8 @@ Source alignment: original PDF pp. 190 and 196. The line to say: each multi-obje
 {sub: What the front dominates, what one outcome adds, and where that gain is positive}
 
 ::: widget mobo-hypervolume {"mode":"hvi","try":"Drag the red point f"}
-Press → for each piece, and ==drag **f**== anywhere. The reference point $r$ is a deliberately poor corner, fixed before the search, that fences the area off. An outcome dropped into the blue is dominated and adds nothing.
+The reference point $r$ is a poor corner that bounds the area, and it is fixed before the search, so the formulas omit it.
+An outcome inside the blue region is dominated and adds nothing.
 :::
 
 ::: wformulas
@@ -1192,33 +1601,33 @@ Press → for each piece, and ==drag **f**== anywhere. The reference point $r$ i
 Source alignment: original PDF pp. 191–195, on the source's own coordinates — its five Pareto points and $r$. The HVI rectangle of p. 194 is $(4.4-3.4)\times(4.2-3.2)=1$.
 :::
 
-### PHVI — will the outcome move the front at all?
+### PHVI — the probability that the outcome improves the front
 {sub: Probability of improvement, with “beats $f^+$” replaced by “lands in $A(P)$”}
 
 ::: widget mobo-hypervolume {"mode":"phvi","try":"Drag the mean, widen σ"}
-Press → to shade the belief that lands in $A(P)$, then to count 160 draws. Drag the mean, widen $\sigma$. The product form assumes one independent GP per objective.
+Press → to shade the belief that lands in $A(P)$, then press again to count 160 draws.
 :::
 
 ::: wformulas
-- $$\textcolor{#D64545}{p\big(\mathbf f(x)\big)}=\prod_{j=1}^{m}\phi_j\big(f_j(x)\big),\qquad f_j(x)\mid\mathcal D\sim\mathcal N\big(\mu_j(x),\sigma_j^2(x)\big)$$
-- $$\mathrm{PHVI}(P,x,r)=\int_{\mathbf f\in\textcolor{#16A34A}{A(P)}}\textcolor{#D64545}{p\big(\mathbf f(x)\big)}\,d\mathbf f$$
-- $$\mathrm{PHVI}(P,x,r)=\int_{\mathbf f\in\textcolor{#16A34A}{A(P)}}\textcolor{#D64545}{p\big(\mathbf f(x)\big)}\,d\mathbf f\;\approx\;\frac1N\sum_{k=1}^{N}\mathbf 1\big[\mathbf f^{(k)}\in\textcolor{#16A34A}{A(P)}\big],\qquad \mathbf f^{(k)}\sim p\big(\mathbf f(x)\big)$$
+- $$\textcolor{#D64545}{p\big(\mathbf f(x)\big)}=\prod_{j=1}^{m}\mathcal N\big(f_j(x);\,\mu_j(x),\sigma_j^2(x)\big)\qquad\text{one independent GP per objective}$$
+- $$\mathrm{PHVI}(P,x)=\int_{\mathbf f\in\textcolor{#16A34A}{A(P)}}\textcolor{#D64545}{p\big(\mathbf f(x)\big)}\,d\mathbf f$$
+- $$\mathrm{PHVI}(P,x)=\int_{\mathbf f\in\textcolor{#16A34A}{A(P)}}\textcolor{#D64545}{p\big(\mathbf f(x)\big)}\,d\mathbf f\;\approx\;\frac1N\sum_{k=1}^{N}\mathbf 1\big[\mathbf f^{(k)}\in\textcolor{#16A34A}{A(P)}\big],\qquad \mathbf f^{(k)}\sim p\big(\mathbf f(x)\big)$$
 :::
 
 ::: note
-Source alignment: original PDF pp. 197–199; the contours sit where p. 198 draws them. The widget's PHVI is exact: $A(P)$ splits into vertical strips — one left of the front, one under each Pareto point — and each contributes $P(f_1\in\text{strip})\,P(f_2<\text{its cap})$.
+Source alignment: original PDF pp. 197–199; the contours sit where p. 198 draws them. The widget's PHVI is exact: $A(P)$ splits into vertical strips — one left of the front, one under each Pareto point — and each contributes $P(f_1\in\text{strip})\,P(f_2<\text{its cap})$. The product form of the density assumes one independent GP per objective.
 :::
 
-### EHVI — how far will it move the front, on average?
-{sub: Expected improvement for a set — every possible outcome, weighted by the hypervolume it adds}
+### EHVI — the expected hypervolume improvement
+{sub: Expected improvement for a set, with every outcome weighted by the hypervolume it adds}
 
 ::: widget mobo-hypervolume {"mode":"ehvi","try":"Drag the mean, widen σ"}
-Press → for three possible outcomes ①–③ and a dominated one ④, then 160 draws sized by the hypervolume each adds — their average is EHVI.
+Press → for three possible outcomes ①–③ and a dominated outcome ④, then for 160 draws.
 :::
 
 ::: wformulas
-- $$\mathrm{EHVI}(P,x,r)=\mathbb E\big[\max\{0,\mathrm{HVI}(P,\mathbf f(x),r)\}\big]=\int_{\mathbf f(x)\in\textcolor{#16A34A}{A(P)}}\mathrm{HVI}\big(P,\mathbf f(x),r\big)\,\textcolor{#D64545}{p\big(\mathbf f(x)\big)}\,d\mathbf f$$
-- $$\mathrm{EHVI}(P,x,r)\;\approx\;\frac1N\sum_{k=1}^{N}\mathrm{HVI}\big(P,\mathbf f^{(k)},r\big),\qquad \mathbf f^{(k)}\sim\textcolor{#D64545}{p\big(\mathbf f(x)\big)}\quad\text{— each draw's gain, averaged}$$
+- $$\mathrm{EHVI}(P,x)=\mathbb E\big[\max\{0,\mathrm{HVI}(P,\mathbf f(x))\}\big]=\int_{\mathbf f(x)\in\textcolor{#16A34A}{A(P)}}\mathrm{HVI}\big(P,\mathbf f(x)\big)\,\textcolor{#D64545}{p\big(\mathbf f(x)\big)}\,d\mathbf f$$
+- $$\mathrm{EHVI}(P,x)\;\approx\;\frac1N\sum_{k=1}^{N}\mathrm{HVI}\big(P,\mathbf f^{(k)}\big),\qquad \mathbf f^{(k)}\sim\textcolor{#D64545}{p\big(\mathbf f(x)\big)}\quad\text{each draw's gain, averaged}$$
 :::
 
 ::: note
@@ -1226,10 +1635,11 @@ Source alignment: original PDF pp. 200–204; outcomes ①–③ are the three p
 :::
 
 ### HVPI — the improvement at the mean, times PHVI
-{sub: A cheaper stand-in for EHVI, and the candidate it cannot see}
+{sub: A cheaper stand-in for EHVI that misses one kind of candidate}
 
 ::: widget mobo-hypervolume {"mode":"hvpi","try":"Drag the mean, widen σ"}
-Press → for the rectangle at the mean, the product, EHVI beside it — then two candidates: **A**, a near-certain small gain; **B**, a wide belief whose mean is dominated.
+Press → for the rectangle at the mean, the product, and EHVI beside it.
+Two candidates follow: **A** has a near-certain small gain, and **B** has a wide belief with a dominated mean.
 :::
 
 ::: wformulas
@@ -1240,59 +1650,92 @@ Press → for the rectangle at the mean, the product, EHVI beside it — then tw
 :::
 
 ::: note
-Source alignment: original PDF p. 205. The source's HVPI figure reuses p. 203's outcome; here the rectangle stands at the mean, which is where the formula evaluates it. Before the last press, ask which candidate each rule picks: A has PHVI 0.954 and HVPI 0.453; B has EHVI 0.615 against A's 0.487, and HVPI exactly 0 because its mean is dominated. It is Act 3's "Choose between two candidate experiments", with two objectives: only EHVI weighs how far as well as how likely, so only EHVI can pick B — as EI could, and PI could not.
+Source alignment: original PDF p. 205. The source's HVPI figure reuses p. 203's outcome; here the rectangle stands at the mean, which is where the formula evaluates it. Before the last press, ask which candidate each rule picks: A has PHVI 0.954 and HVPI 0.453; B has EHVI 0.615 against A's 0.487, and HVPI exactly 0 because its mean is dominated. It is Act 3's "Two candidates — PI and EI choose differently", with two objectives: only EHVI weighs how far as well as how likely, so only EHVI can pick B — as EI could, and PI could not.
 :::
 
-### The bridge — one table, four lectures
+### Computing EHVI — more objectives, correlated outputs, batches and contexts
+{sub: Where the two-objective picture needs more machinery}
+
+| Situation | What changes |
+|---|---|
+| Two objectives, independent GPs | exact and differentiable: split $A(P)$ into strips and integrate each in closed form |
+| Three or more objectives | $A(P)$ splits into boxes whose number grows quickly with $m$, so Monte Carlo is the usual fallback |
+| Correlated objectives | draw $\mathbf f(x)$ jointly from a multi-output GP, as at the end of Act 2 |
+| A batch of $q$ experiments | qEHVI: Monte Carlo over the joint outcome of all $q$ experiments |
+| A context $c_{t+1}$ seen first | contextual MOBO: build the front from $\boldsymbol\mu(x,c_{t+1})$, then choose $x_{t+1}$ for that context |
+
+::: keypoint
+Multiple outputs describe **what is predicted**.
+Multiple objectives describe **what is valued**.
+Every variant keeps the hypervolume improvement and changes only how its expectation is computed.
+:::
+
+::: note
+Source alignment: original PDF pp. 204 and 206–208 — the 3-D EHVI figure of Yang et al., contextual MOBO, and the GPflowOpt HVI example. The two-objective strips: K. Yang, M. Emmerich, A. Deutz & T. Bäck, *Multi-objective Bayesian global optimization using expected hypervolume improvement gradient*, Swarm and Evolutionary Computation 44 (2019). qEHVI: S. Daulton, M. Balandat & E. Bakshy, *Differentiable expected hypervolume improvement for parallel multi-objective Bayesian optimization*, NeurIPS 2020. Until 2026-12-08 this slide sat in an Extensions section after the closing.
+:::
+
+### Bandits, BO and RL in one table — known or unknown model, one state or many
 ::: table center
-|   | **Model known** — only exploitation | **Model unknown** — explore vs exploit |
+|   | **Model known**: only exploitation | **Model unknown**: explore vs exploit |
 |---|---|---|
 | **Single state** *(optimum action)* | optimisation *(Lec 1)* | ==bandit · Bayesian optimisation *(Lec 4)*== |
 | **Multiple states** *(optimum policy)* | dynamic programming *(Lec 7)* | contextual bandit → reinforcement learning *(Lec 8, 10)* |
 :::
 
 ::: reveal
-Read across the bottom row and you have Part IV. Read down the right column and you have this course's central axis. The one missing ingredient between a contextual bandit and full RL is **state dynamics**: in BO your action does not change the world it is asking about. ==Let the action move the state, and the bandit becomes reinforcement learning.==
+The bottom row covers Part IV, and the right column is the course's central axis.\
+A contextual bandit lacks one ingredient of full RL: **state dynamics**.\
+In BO the action does not change the world that it measures.\
+==The bandit becomes reinforcement learning once the action moves the state.==
 :::
 
 ::: reveal
 ::: small
-What carries over intact is the explore–exploit machinery of this lecture. What is added is a **value function**, to account for the future an action unlocks and not merely the reward it returns. That is Lecture 7.
+The explore–exploit machinery of this lecture carries over intact.
+RL adds a **value function** for the future that an action opens, not only the reward it returns.
+Lecture 7 introduces the value function.
 :::
 :::
 
 ### Check — what BO assumes it may do
 {q: 4}
 
-::: quiz Bayesian optimisation is a loop: fit, choose, **evaluate**, repeat. Which assumption does the next lecture take away?
+::: quiz Bayesian optimisation is a loop: fit, choose, **evaluate**, repeat.<br>Which assumption does the next lecture take away?
 - That $f$ is smooth enough for a GP prior
 - That the domain is low-dimensional
 - That evaluations are noiseless
-- =That you may query $f$ at a point of your choosing and get an answer back
-BO earns its sample efficiency by choosing where to look — it needs an **oracle** it can call. Lecture 5 removes exactly that: a fixed dataset, gathered by someone else, and no way to ask a new question. The loop collapses to a single pass, and every safeguard the loop provided has to be rebuilt from inside the model.
+- =That $f$ can be queried at any chosen point and returns an answer
+BO is sample-efficient because it chooses where to look, and that choice needs an **oracle** to call.\
+Lecture 5 removes the oracle and gives only a fixed dataset that someone else gathered.\
+The loop collapses to a single pass.\
+The model itself must then rebuild every safeguard that the loop provided.
 :::
 
-## Beyond the textbook loop — three walls, and the research that climbs them
+## Three walls of the textbook loop, and the research on each
 {short: FRONTIER, num: Frontier}
 
-The loop of Acts 1–3 quietly assumed **a kernel you could choose**, **inputs few enough to cover** and **observations few enough to invert**. Real problems break all three — and each break opened a research stream, ours included.
+The loop of Acts 1 to 3 assumed **a kernel that can be chosen**, **few inputs** and **few observations**.\
+Real problems break all three assumptions.\
+Each break started a research stream, and our lab has papers in each.
 
 ### Three walls between the textbook loop and real problems
-{sub: Each stream replaces one exact GP calculation with something learned or approximated}
+{sub: Each stream replaces one exact GP calculation with a learned or approximate one}
 
 ::: widget bo-frontier {"mode":"map","try":"Click any paper"}
-Press → for each wall; click any paper for what it does. **Filled** chips are our lab's papers; a **dashed** chip is a paper that answers a second wall too.
+Press → for each wall, and click any paper to see what it does.
+**Filled** chips are our lab's papers, and a **dashed** chip marks a paper that answers a second wall too.
 :::
 
 ::: note
 Source alignment: original PDF pp. 209–225 — input-dimension scalability, data-point scalability, the frequency of parameter updates, and GPs combined with deep learning. They are regrouped here as three walls; refitting frequency belongs to Wall 3, since every refit pays O(n³). Lab papers: https://silab.kaist.ac.kr/publications-2/.
 :::
 
-### Wall 1 — the kernel is a guess, and the guess picks the next experiment
-{sub: Same seven observations; SE, Matérn-1/2 and periodic kernels, each fitted by marginal likelihood}
+### Wall 1 — a hand-picked kernel decides the next experiment
+{sub: Seven observations, with SE, Matérn-1/2 and periodic kernels fitted by marginal likelihood}
 
 ::: widget bo-frontier {"mode":"kernel"}
-Press → for each kernel, then all three together. The log evidence $\log p(\mathbf y\mid k,\hat\theta)$ ranks the kernels you tried — it cannot propose one you did not.
+Press → for each kernel, then for all three together.
+The log evidence $\log p(\mathbf y\mid k,\hat\theta)$ ranks the kernels that were tried, but it cannot propose a new one.
 :::
 
 ::: note
@@ -1300,27 +1743,29 @@ Source alignment: original PDF pp. 22–25 (a kernel is an assumption) and p. 22
 :::
 
 ### Wall 1 — average the prior, learn it, or transfer it
-{sub: Three ways around a kernel picked by hand}
+{sub: Three ways to replace a hand-picked kernel}
 
 | Stream | Idea | Representative work | Our lab |
 |---|---|---|---|
-| **Average or choose** | integrate over $\theta$; search kernel structures by evidence | Snoek et al. (2012) · Duvenaud et al. (2013) · Malkomes et al. (2016) | |
-| **Learn a richer kernel** | a spectral mixture can represent any stationary kernel; a network can learn the features | Wilson & Adams (2013) · Wilson et al. (2016) | ==spectral-mixture kernels learned by random Fourier features and variational inference== — Jung, Song & Park (ICML 2022) |
-| **Transfer from related tasks** | meta-learn the prior: neural processes, prior-fitted networks, pre-trained GPs | Garnelo et al. (2018) · Müller et al. (2022) · Wang et al. (2024) | ==Bayesian ConvDeepSets with a task-dependent stationary prior== — Jung & Park (AISTATS 2023) · offline meta-BBO for traffic lights — Yun, Lee et al. (KDD 2024) |
+| **Average or choose** | integrate over $\theta$,<br>or search kernel structures by evidence | Snoek et al. 2012<br>Duvenaud et al. 2013<br>Malkomes et al. 2016 | |
+| **Learn a richer kernel** | a spectral mixture can represent any stationary kernel, and a network can learn the features | Wilson & Adams 2013<br>Wilson et al. 2016 | ==spectral-mixture kernels by random features==<br>Jung, Song & Park, ICML 2022 |
+| **Transfer from related tasks** | meta-learn the prior with neural processes, prior-fitted networks or pre-trained GPs | Garnelo et al. 2018<br>Müller et al. 2022<br>Wang et al. 2024 | ==Bayesian ConvDeepSets==, Jung & Park, AISTATS 2023<br>meta-BBO for traffic lights, Yun, Lee et al., KDD 2024 |
 
 ::: keypoint
-A richer kernel moves the guess from the kernel's **form** into its **parameters** — and many parameters overfit a few points. Taming that is what the 2022 paper does; borrowing other tasks' data is what transfer does.
+A richer kernel moves the guess from the kernel's **form** into its **parameters**, and many parameters overfit a few points.
 :::
 
 ::: note
-Snoek, Larochelle & Adams, NeurIPS 2012 (MCMC over hyperparameters); Duvenaud, Lloyd, Grosse, Tenenbaum & Ghahramani, ICML 2013; Malkomes, Schaff & Garnett, NeurIPS 2016; Wilson & Adams, ICML 2013; Wilson, Hu, Salakhutdinov & Xing, AISTATS 2016; Garnelo et al., ICML 2018; Müller, Hollmann, Pineda Arango, Grabocka & Hutter, ICLR 2022 (and PFNs4BO, ICML 2023); Wang et al., *Pre-trained Gaussian processes for Bayesian optimization*, JMLR 2024. Lab: Jung, Song & Park, ICML 2022 (first as arXiv:2006.07036, 2020); Jung & Park, AISTATS 2023 (arXiv:2210.12363); Yun, Lee et al., KDD 2024 (arXiv:2408.07327).
+Snoek, Larochelle & Adams, NeurIPS 2012 (MCMC over hyperparameters); Duvenaud, Lloyd, Grosse, Tenenbaum & Ghahramani, ICML 2013; Malkomes, Schaff & Garnett, NeurIPS 2016; Wilson & Adams, ICML 2013; Wilson, Hu, Salakhutdinov & Xing, AISTATS 2016; Garnelo et al., ICML 2018; Müller, Hollmann, Pineda Arango, Grabocka & Hutter, ICLR 2022 (and PFNs4BO, ICML 2023); Wang et al., *Pre-trained Gaussian processes for Bayesian optimization*, JMLR 2024. Lab: Jung, Song & Park, ICML 2022 (first as arXiv:2006.07036, 2020); Jung & Park, AISTATS 2023 (arXiv:2210.12363); Yun, Lee et al., KDD 2024 (arXiv:2408.07327). The 2022 paper controls that overfitting, and transfer borrows the data of other tasks.
 :::
 
 ### Wall 2 — too many inputs: the data needed to fill the space grows as 10ᵈ
-{sub: Cut each variable into 10 cells of width 0.1 — every cell needs at least one experiment}
+{sub: Each variable is cut into 10 cells of width 0.1, and each cell needs at least one experiment}
 
 ::: widget bo-frontier {"mode":"dim"}
-Press → to add variables. One variable has 10 cells, two have 100, three 1 000: each new variable multiplies the count by ten. To leave no cell empty you need at least one experiment per cell, and a typical BO budget fills only the first two.
+Press → to add variables.
+One variable gives 10 cells, two give 100 and three give 1 000, so each new variable multiplies the count by ten.
+A typical BO budget fills only the first two counts.
 :::
 
 ::: note
@@ -1332,37 +1777,45 @@ Source alignment: original PDF pp. 211–212 — the samples needed to cover the
 
 | Stream | Idea | Representative work | Our lab |
 |---|---|---|---|
-| **Assume structure** | $f$ is a sum of low-dimensional parts, or depends on a few directions | Wang et al. (2013) · Kandasamy et al. (2015) · Eriksson & Jankowiak (2021) | |
-| **Stay local** | model and search only inside a trust region, grown on success and shrunk on failure | Eriksson et al., TuRBO (2019) | ==Bayesian Ascent== — Park & Law (IEEE TCST 2016) · contextual CBOTR — Park (2020) |
-| **Search a learned space** | optimise in the latent space of a generative model | Gómez-Bombarelli et al. (2018), next slide | latent-space posterior inference with constraints — Om, Sim, Yun et al. (NeurIPS 2025 workshop) |
-| **Sample, don't maximise** | draw candidates from a posterior: (good designs) × exp(acquisition) | generative optimisers — Lecture 6 | ==DiBO== — Yun, Om et al. (ICML 2025), next slide |
+| **Assume structure** | $f$ is a sum of low-dimensional parts<br>or depends on a few directions | Wang et al. 2013<br>Kandasamy et al. 2015<br>Eriksson & Jankowiak 2021 | |
+| **Stay local** | model and search only inside a trust region, grown on success and shrunk on failure | Eriksson et al., TuRBO, 2019 | ==Bayesian Ascent==, Park & Law, IEEE TCST 2016<br>contextual CBOTR, Park, 2020 |
+| **Search a learned space** | optimise in the latent space of a generator | Gómez-Bombarelli et al. 2018, next slide | latent-space inference with constraints<br>Om, Sim, Yun et al., NeurIPS 2025 workshop |
+| **Sample instead of maximising** | draw candidates from a posterior that weights good designs by exp(acquisition) | generative optimisers, Lecture 6 | ==DiBO==, Yun, Om et al., ICML 2025, next slide |
 
 ::: keypoint
-There is no universal "BO works in any dimension" guarantee. Each stream buys tractability with an assumption — **few relevant directions, a good local start, a faithful latent space** — so pick the one your problem keeps.
+Each stream gains tractability from one assumption: **few relevant directions, a good local start or a faithful latent space**.
+The right stream is the one whose assumption the problem satisfies.
 :::
 
 ::: note
-Wang, Zoghi, Hutter, Matheson & de Freitas, IJCAI 2013 (REMBO; source p. 213); Garnett, Osborne & Hennig, UAI 2014 (source p. 213); Kandasamy, Schneider & Póczos, ICML 2015; Eriksson & Jankowiak, UAI 2021 (SAASBO); Eriksson, Pearce, Gardner, Turner & Poloczek, NeurIPS 2019 (TuRBO); Gómez-Bombarelli et al., ACS Central Science 2018 (VAE-BO; source pp. 214–215). Lab: Park & Law, IEEE TCST 24(5), 2016 — the next query is confined to a trust region around the incumbent so that power rises monotonically, validated in a wind tunnel (Park, Kwon & Law, Energies 2017); contextual Bayesian ascent, ACC 2017; CBOTR, Sustainable Energy Technologies and Assessments 38, 2020; Om, Sim, Yun, Kang & Park, NeurIPS 2025 SPIGM workshop (oral), arXiv:2507.00480.
+No guarantee says that BO works in any dimension. Wang, Zoghi, Hutter, Matheson & de Freitas, IJCAI 2013 (REMBO; source p. 213); Garnett, Osborne & Hennig, UAI 2014 (source p. 213); Kandasamy, Schneider & Póczos, ICML 2015; Eriksson & Jankowiak, UAI 2021 (SAASBO); Eriksson, Pearce, Gardner, Turner & Poloczek, NeurIPS 2019 (TuRBO); Gómez-Bombarelli et al., ACS Central Science 2018 (VAE-BO; source pp. 214–215). Lab: Park & Law, IEEE TCST 24(5), 2016 — the next query is confined to a trust region around the incumbent so that power rises monotonically, validated in a wind tunnel (Park, Kwon & Law, Energies 2017); contextual Bayesian ascent, ACC 2017; CBOTR, Sustainable Energy Technologies and Assessments 38, 2020; Om, Sim, Yun, Kang & Park, NeurIPS 2025 SPIGM workshop (oral), arXiv:2507.00480.
 :::
 
-### Latent-space BO — turn molecules into points a GP can search
-{sub: Gómez-Bombarelli et al., ACS Central Science 2018 — the classic of the "search a learned space" stream}
+### Latent-space BO — a VAE maps molecules to points that a GP can search
+{sub: Gómez-Bombarelli et al., “Automatic Chemical Design Using a Data-Driven Continuous Representation of Molecules” · ACS Central Science 2018}
+
+::: paper
+- Why it is here | It is the classic paper of Wall 2's stream that searches a learned space.
+- What it is | A VAE maps molecules to continuous points, and a GP searches that space for better molecules.
+- Why it matters | It started latent-space optimisation of molecules, and later work repaired its invalid decodings.
+:::
 
 ::: cols wide-l
 ::: col
-::: figure latent-bo-fig1 | 640
-(a) Encoder, continuous latent space and decoder, with a property predictor $f(\mathbf z)$ trained jointly. (b) Climb $f(\mathbf z)$ in the latent space and decode each point back to a molecule. Figure 1 of the paper.
+::: figure latent-bo-fig1 | 560
+Panel a shows the VAE and its jointly trained predictor $f(\mathbf z)$.
+Panel b shows the search, which climbs $f(\mathbf z)$ and decodes molecules.
 :::
 :::
 ::: col.accent The recipe
-1. **Encode.** A VAE trained on 250 000 drug-like molecules (ZINC) maps each SMILES string to a point $\mathbf z\in\mathbb R^{196}$ — and back.
-2. **Organise.** The predictor $f(\mathbf z)$, trained with the VAE, lays the space out by property: similar molecules, similar values.
-3. **Search.** Fit a GP to 2 000 encoded molecules, optimise in $\mathbf z$, decode, test.
+1. **Encode.** A VAE trained on 250 000 drug-like molecules maps each SMILES string to a point $\mathbf z\in\mathbb R^{196}$ and back.
+2. **Organise.** The jointly trained predictor $f(\mathbf z)$ orders the space by property.
+3. **Search.** A GP on 2 000 encoded molecules is optimised in $\mathbf z$.
 :::
 :::
 
 ::: note
-Gómez-Bombarelli, Wei, Duvenaud, Hernández-Lobato, Sánchez-Lengeling, Sheberla, Aguilera-Iparraguirre, Hirzel, Adams & Aspuru-Guzik, *Automatic chemical design using a data-driven continuous representation of molecules*, ACS Central Science 4(2):268–276, 2018 (arXiv:1610.02415). Figure 1 is reproduced for teaching, as on p. 214 of the original deck. Encoder: three 1-D convolutions and a 196-wide dense layer (ZINC; 156 for QM9); decoder: three GRU layers. The GP's 2 000 training molecules were chosen to be maximally diverse. Source alignment: original PDF pp. 214–215.
+Gómez-Bombarelli, Wei, Duvenaud, Hernández-Lobato, Sánchez-Lengeling, Sheberla, Aguilera-Iparraguirre, Hirzel, Adams & Aspuru-Guzik, *Automatic chemical design using a data-driven continuous representation of molecules*, ACS Central Science 4(2):268–276, 2018 (arXiv:1610.02415). Figure 1 is reproduced for teaching, as on p. 214 of the original deck. The molecules come from ZINC; similar molecules get similar predicted values. Encoder: three 1-D convolutions and a 196-wide dense layer (ZINC; 156 for QM9); decoder: three GRU layers. The GP's 2 000 training molecules were chosen to be maximally diverse. Source alignment: original PDF pp. 214–215.
 :::
 
 ### Latent-space BO — what the search found, and what it assumes
@@ -1371,51 +1824,63 @@ Gómez-Bombarelli, Wei, Duvenaud, Hernández-Lobato, Sánchez-Lengeling, Sheberl
 ::: cols wide-l
 ::: col
 ::: figure latent-bo-fig4a | 560
-Percentile reached from the bottom 10% of ZINC: random search (400 iterations), a genetic algorithm, and latent-space GP optimisation (200 iterations) with the GP trained on 500, 1 000 or 2 000 molecules. Figure 4a of the paper.
+The plot shows the percentile reached from the bottom 10% of ZINC.
+It compares random search, a genetic algorithm and latent-space GP optimisation with 500, 1 000 or 2 000 training molecules.
 :::
 :::
 ::: col.accent What it assumes
-The search is only as good as the space: nearby points must decode to **valid, similar** molecules. Yet only about 74% of random latent points decode to a valid molecule — the space has "dead areas".
-
-Later work fixed the decoder (grammar and graph VAEs) or reshaped the space while searching (weighted retraining). Lecture 6 builds the VAE itself.
+The search is only as good as the space.\
+Nearby points must decode to similar molecules.\
+Every point must decode to a **valid** molecule.\
+Only about 74% of random points are valid.\
+Later work improved the decoder and the space.
 :::
 :::
 
 ::: keypoint
-Latent-space BO trades the curse of dimensionality for one assumption: ==a faithful latent space==. Our lab's DiBO, next, replaces the arg-max by posterior inference; its 2025 follow-up runs that inference in a learned latent space, with constraints.
+Latent-space BO replaces the curse of dimensionality by one assumption: ==a faithful latent space==.
+Our lab's DiBO replaces the argmax by posterior inference.
 :::
 
 ::: note
-Validity figures from the paper: 73.9% of 5 000 random latent points of the ZINC VAE decode to a valid molecule within 1 000 attempts (Table 4); newly generated strings were valid between 70% and under 1% of the time, depending on the region. Later work: Kusner, Paige & Hernández-Lobato, *Grammar variational autoencoder*, ICML 2017; Jin, Barzilay & Jaakkola, *Junction tree variational autoencoder for molecular graph generation*, ICML 2018; Tripp, Daxberger & Hernández-Lobato, *Sample-efficient optimization in the latent space of deep generative models via weighted retraining*, NeurIPS 2020. Lab: Om, Sim, Yun, Kang & Park, NeurIPS 2025 SPIGM workshop (oral), arXiv:2507.00480.
+Figure 4a of the paper: random search ran 400 iterations, latent-space GP optimisation 200. The space has "dead areas". Validity figures from the paper: 73.9% of 5 000 random latent points of the ZINC VAE decode to a valid molecule within 1 000 attempts (Table 4); newly generated strings were valid between 70% and under 1% of the time, depending on the region. Later work fixed the decoder with grammar and graph VAEs, or reshaped the space while searching with weighted retraining: Kusner, Paige & Hernández-Lobato, *Grammar variational autoencoder*, ICML 2017; Jin, Barzilay & Jaakkola, *Junction tree variational autoencoder for molecular graph generation*, ICML 2018; Tripp, Daxberger & Hernández-Lobato, *Sample-efficient optimization in the latent space of deep generative models via weighted retraining*, NeurIPS 2020. Lecture 6 builds the VAE itself. DiBO's 2025 follow-up runs that inference in a learned latent space, with constraints. Lab: Om, Sim, Yun, Kang & Park, NeurIPS 2025 SPIGM workshop (oral), arXiv:2507.00480.
 :::
 
 ### DiBO — sample a posterior instead of maximising the acquisition
-{sub: Our lab's answer to Wall 2 — and to Wall 3, since no step inverts an n × n matrix}
+{sub: Yun, Om, Lee, Yun and Park, “Posterior Inference with Diffusion Models for High-dimensional Black-box Optimization” · ICML 2025}
 
-$$p_{\text{tar}}(\mathbf x)\;\propto\;\underbrace{p_\theta(\mathbf x)}_{\text{diffusion prior over good designs}}\cdot\exp\!\Big(\beta\,\underbrace{\big[\mu_\phi(\mathbf x)+\gamma\,\sigma_\phi(\mathbf x)\big]}_{\text{UCB of a deep ensemble (Act 3)}}\Big)$$
+::: paper
+- Why it is here | It is our lab's answer to Walls 2 and 3.
+- What it is | It samples designs instead of maximising.
+- Why it matters | It beats strong baselines with 100 to 400 inputs.
+:::
+
+The target distribution that DiBO samples:
+
+$$p_{\text{tar}}(\mathbf x)\;\propto\;\underbrace{p_\theta(\mathbf x)}_{\text{diffusion prior over good designs}}\cdot\exp\!\Big(\beta\,\underbrace{\big[\mu_\omega(\mathbf x)+\kappa\,\sigma_\omega(\mathbf x)\big]}_{\text{UCB of a deep ensemble (Act 3)}}\Big)$$
 
 ::: flow | | | loop: new data, retrain
-- **Fit** | ensemble $(\mu_\phi,\sigma_\phi)$ and prior $p_\theta$, both weighted toward high $y$
-- **Fine-tune** | a copy $p_\psi$ to sample $p_{\text{tar}}$ — amortised inference
-- **Sample** | many candidates; refine them; keep the best $B$
+- **Fit** | ensemble $(\mu_\omega,\sigma_\omega)$ and prior $p_\theta$, both weighted toward high $y$
+- **Fine-tune** | a copy $p_\psi$ to sample $p_{\text{tar}}$, as amortised inference
+- **Sample** | many candidates, refined, of which the best $B$ are kept
 - !**Evaluate** | $B$ expensive experiments
 :::
 
-Tested on four synthetic functions with 200 and 400 inputs (10 000 evaluations) and on HalfCheetah-102D, Rover-100D and DNA-180D (2 000 evaluations), against TuRBO, LA-MCTS, MCMC-BO, CMA-ES and generative baselines.
-
 ::: keypoint
-Nothing in this loop is a GP — yet UCB's ==exploration bonus survives, as the likelihood==. Lecture 6 builds the diffusion model it rests on.
+No GP appears in this loop, but ==UCB's exploration bonus survives inside the likelihood==.
+Lecture 6 builds the diffusion model that the loop rests on.
 :::
 
 ::: note
-Yun, Om, Lee, Yun & Park, *Posterior Inference with Diffusion Models for High-dimensional Black-box Optimization*, ICML 2025 (arXiv:2502.16824). The fine-tuning objective is relative trajectory balance; sampled candidates are refined by gradient steps on the unnormalised target and the top B by posterior density are evaluated. The ensemble has K = 5 networks. Follow-up for constraints, in a flow model's latent space: Om, Sim, Yun, Kang & Park, NeurIPS 2025 SPIGM workshop (oral).
+Yun, Om, Lee, Yun & Park, *Posterior Inference with Diffusion Models for High-dimensional Black-box Optimization*, ICML 2025 (arXiv:2502.16824). Tested on four synthetic functions with 200 and 400 inputs (10 000 evaluations) and on HalfCheetah-102D, Rover-100D and DNA-180D (2 000 evaluations), against TuRBO, LA-MCTS, MCMC-BO, CMA-ES and generative baselines. The fine-tuning objective is relative trajectory balance; sampled candidates are refined by gradient steps on the unnormalised target and the top B by posterior density are evaluated. The ensemble has K = 5 networks. Follow-up for constraints, in a flow model's latent space: Om, Sim, Yun, Kang & Park, NeurIPS 2025 SPIGM workshop (oral). It answers Wall 3 as well because no step inverts an n × n matrix.
 :::
 
-### Wall 3 — too many observations: O(n³), and a few inducing points
-{sub: 400 noisy observations; the exact GP against a sparse GP built on m inducing points}
+### Wall 3 — an exact GP costs O(n³) in the number of observations
+{sub: 400 noisy observations, with the exact GP against a sparse GP on m inducing points}
 
 ::: widget bo-frontier {"mode":"data","try":"Drag the m slider","tryAt":"bar"}
-Press → to add inducing points (▲), or drag $m$. An exact refit factorises an $n\times n$ matrix; the sparse one, after a single pass over the data, only an $m\times m$ one.
+Press → to add inducing points ▲, or drag $m$.
+An exact refit factorises an $n\times n$ matrix, and the sparse GP factorises only an $m\times m$ matrix after one pass over the data.
 :::
 
 ::: note
@@ -1427,24 +1892,45 @@ Source alignment: original PDF pp. 216–221 — data-point scalability (DNGO, o
 
 | Stream | Idea | Representative work | Our lab |
 |---|---|---|---|
-| **Summarise the data** | $m$ inducing points stand in for $n$ observations: $O(nm^2)$ | Snelson & Ghahramani (2006) · Titsias (2009) · Hensman et al. (2013) | ==real-time sparse GP regression== — Park et al. (BigData 2015) |
-| **Approximate the kernel** | $M$ random features: Bayesian linear regression, $O(nM^2)$ | Rahimi & Recht (2007) · Wilson & Nickisch (2015) | ==random-feature spectral-mixture kernels== — Jung, Song & Park (ICML 2022) · GP-emission HMMs (JCGS 2022) |
-| **Split the space** | a local GP per region or trust region | Wang et al. (2018) · Eriksson et al. (2019) | Bayesian Ascent and CBOTR stay local too |
-| **Stop using a GP** | networks that carry uncertainty | Snoek et al. (2015) · Lakshminarayanan et al. (2017) · Garnelo et al. (2018) | ConvDeepSets (AISTATS 2023) · DiBO's ensemble (ICML 2025) |
+| **Summarise the data** | $m$ inducing points stand in for $n$ observations.<br>The cost is $O(nm^2)$. | Snelson & Ghahramani 2006<br>Titsias 2009<br>Hensman et al. 2013 | ==real-time sparse GP regression==<br>Park et al., BigData 2015 |
+| **Approximate the kernel** | $M$ random features give Bayesian linear regression.<br>The cost is $O(nM^2)$. | Rahimi & Recht 2007<br>Wilson & Nickisch 2015 | ==random-feature spectral mixtures==, ICML 2022<br>GP-emission HMMs, JCGS 2022 |
+| **Split the space** | a local GP per region or trust region | Wang et al. 2018<br>Eriksson et al. 2019 | Bayesian Ascent and CBOTR stay local too |
+| **Stop using a GP** | networks that carry uncertainty | Snoek et al. 2015<br>Lakshminarayanan et al. 2017<br>Garnelo et al. 2018 | ConvDeepSets, AISTATS 2023<br>DiBO's ensemble, ICML 2025 |
 
 ::: keypoint
-Refitting is part of the wall: re-estimate the hyperparameters **on a schedule**, and update the posterior in between.
+This wall includes refitting.
+Re-estimate the hyperparameters **on a schedule**, and update the posterior in between.
 :::
 
 ::: note
 Also: GPU solvers, Gardner, Pleiss, Bindel, Weinberger & Wilson, NeurIPS 2018 (GPyTorch); online sparse GPs for BO, McIntire, Ratner & Ermon, UAI 2016. Snelson & Ghahramani, NeurIPS 2005 (published 2006); Titsias, AISTATS 2009; Hensman, Fusi & Lawrence, UAI 2013; McIntire, Ratner & Ermon, UAI 2016 (source p. 218); Rahimi & Recht, NeurIPS 2007; Wilson & Nickisch, ICML 2015 (KISS-GP); Gardner, Pleiss, Bindel, Weinberger & Wilson, NeurIPS 2018 (GPyTorch); Wang, Gehring, Kohli & Jegelka, AISTATS 2018 (EBO; source pp. 219–220); Snoek et al., ICML 2015 (DNGO; source p. 217); Lakshminarayanan, Pritzel & Blundell, NeurIPS 2017. Lab: Park, Bhinge, Chen, Dornfeld & Law, IEEE BigData 2015; Jung & Park, J. Computational and Graphical Statistics 31(3), 2022.
 :::
 
-### Our lab's thread — one real problem, followed through the walls
+### GPs and neural networks — three different model families
+{sub: The source's three ways to combine them}
+
+| Source direction | Construction | What changes |
+|---|---|---|
+| Deep Gaussian process | compose latent GP layers | a nonlinear latent transformation<br>with approximate inference |
+| Deep kernel learning | $k_\theta(x,x')=k(h_\theta(x),h_\theta(x'))$ | a neural network learns the features that a GP uses |
+| Conditional neural process | encode a context set<br>and predict at query inputs | a learned conditional predictor<br>that is not automatically a GP posterior |
+
+::: keypoint
+The phrase “uses a neural network” does not specify the uncertainty model.
+Ask what is random, what is fitted, and which posterior calculation is exact or approximate.
+:::
+
+::: note
+Source alignment: original PDF pp. 222–225. The source also connects variational autoencoders to latent GP models and low-dimensional search; Lecture 6 develops the latent-variable machinery. Until 2026-12-08 this table was a backup slide after the closing.
+:::
+
+### Our lab's papers — one wind-farm problem across the three walls
 {sub: From a wind farm in 2015 to diffusion-based search in 2025}
 
 ::: widget bo-frontier {"mode":"map","view":"lab","try":"Click any paper"}
-Press → to walk the papers in time order. Each step replaced an exact GP calculation with something **learned** — so each inherits Lecture 5's warning: ==a learned surrogate's errors become the optimiser's target==.
+Press → to walk the papers in time order.
+Each step replaced an exact GP calculation with something **learned**.
+Each step therefore inherits Lecture 5's warning that ==the optimiser targets the errors of a learned surrogate==.
 :::
 
 ::: note
@@ -1454,9 +1940,10 @@ Along the way the same loop also designed composites (2022, 2023) and injection-
 ## Closing
 {short: CLOSING}
 
-Part II is complete: belief built, belief structured, belief put to work.
+Part II is complete.\
+Lecture 2 built a belief, Lecture 3 structured it, and Lecture 4 used it to choose.
 
-### Where we are — Part II complete
+### Part II is complete — the static, data-driven cell is filled
 ::: table center
 |   | Model-based | Data-driven |
 |---|---|---|
@@ -1464,244 +1951,101 @@ Part II is complete: belief built, belief structured, belief put to work.
 :::
 
 ::: reveal
-What this lecture hands on is ==the acquisition policy — the seed of an RL policy — and the bandit.== Two roads lead out from it.
+This lecture hands on ==the acquisition policy and the bandit==.\
+Two paths lead out of it.
 
-- **Lectures 5–6** — what if you ==cannot query $f$ at all==, and hold only a fixed dataset? Offline design optimisation, forward and inverse. Bayesian optimisation minus the loop.
-- **Lectures 7–10** — what if the action ==moves the world==? The loop stays, a value function is added, and the bandit becomes reinforcement learning.
+- **Lectures 5 and 6** keep only a fixed dataset, so ==no new query of $f$ is possible==.
+- **Lectures 7 to 10** let the action ==move the world==, keep the loop and add a value function.
 :::
 
-::: reveal
-::: small
-Honest limits, before you go: dense exact GP training costs $O(n^3)$, and high-dimensional acquisition optimisation can be difficult. The practical range depends on evaluation budget, effective dimension, kernels and approximations. Latent-space and neural surrogates push on both walls, and the first of them, learning a low-dimensional representation to optimise inside, is Lecture 6.
-:::
+::: note
+The acquisition policy is the seed of an RL policy. Lectures 5 and 6 are offline design optimisation, forward and inverse: Bayesian optimisation minus the loop. In Lectures 7 to 10 the bandit becomes reinforcement learning. Honest limits: dense exact GP training costs O(n³), and high-dimensional acquisition optimisation can be difficult. The practical range depends on the evaluation budget, the effective dimension, the kernels and the approximations. Latent-space and neural surrogates push on both walls, and the first of them, learning a low-dimensional representation to optimise inside, is Lecture 6.
 :::
 
-### A known objective can be optimised; an unknown, expensive one must be learned while it is optimised.
-{layout: standout}
+### Notation — the symbols of Acts 1 and 2
+{sub: and where they differ from Lecture 2}
 
-A Gaussian process for the belief, an acquisition function to weigh learning against winning, and a loop that — quietly, three lectures before the words appear — is the first reinforcement learner in the course.
+::: table center
+| Symbol | Meaning | Symbol | Meaning |
+|---|---|---|---|
+| $x$, $\mathcal X$, $f$ | input, domain, objective | $x^*$, $f^*$ | maximiser, maximum |
+| $y$, $\epsilon$, $\sigma_\epsilon$ | reading, noise, noise s.d. | $\mathcal D$, $n$, $\mathbf X$, $\mathbf y$ | data, its size, inputs, readings |
+| $\mathbf f$, $f_0$, $\mathcal H$ | latent values, one function, all functions | $m(\cdot)$, $k(\cdot,\cdot)$ | GP mean, kernel |
+| $\mathbf m$, $s_0$ | Act 1 prior's mean, scale | $\mathbf K$, $\mathbf k$, $\tilde k$ | kernel matrix, covariances with $\tilde x$, prior variance |
+| $\tilde x$, $\tilde f$ | test input, its value | $\mu$, $\sigma$ | posterior mean, s.d. |
+| $\lambda$, $\sigma_0$, $p$, $r$ | length scale, amplitude, period, distance | $\theta$, $\mathbf C_\theta$ | hyperparameters, $\mathbf K+\sigma_\epsilon^2\mathbf I$ |
+| $\mathcal L$, $\mathcal F$, $\mathcal S$ | log evidence, data fit, simplicity | $Y_1,Y_2$, $\Sigma_{ij}$, $\mathbf S$ | Property 4's blocks, $\sigma_\epsilon^2\mathbf I$ |
+| $\rho$, $u$, $B$ | a correlation, shared latent, output matrix | $B_q$, $k_q$, $D$, $N$ | factor matrices, kernels, outputs, inputs |
+:::
 
-### Questions?
-{layout: standout}
+::: note
+Lecture 2's parameter θ is the function f here, and θ now names the kernel's hyperparameters; Lecture 2's predictive p(ŷ | y) is the GP's p(f̃ | x̃, D). Clashes to say aloud: σ(x) is the GP's posterior s.d., while σ_0 is the kernel's amplitude and σ_ε the noise. f* is the true maximum and f̃ the GP's value at a test input; Act 3 adds f⁺, the best value observed. m(·) is the mean function and 𝐦 the Act 1 prior's mean. In the multi-output slides D counts outputs and N shared inputs. The evidence terms are the log marginal likelihood L, its data fit F and its simplicity S. r is a distance in the kernels; it becomes a reward and a reference point later.
+:::
 
-The acquisition function is a policy over a belief state. Everything Part IV does is add dynamics to that sentence.
+### Notation — the symbols of Act 3 and the bandit
+{sub: the acquisition, its inner solvers and the bandit's own letters}
 
-## Appendix — backup slides
-{short: APPENDIX}
+::: table center
+| Symbol | Meaning | Symbol | Meaning |
+|---|---|---|---|
+| $\alpha(x)$, $\alpha_t$ | acquisition, at round $t$ | $x_{t+1}$, $T$, $\hat x_T$ | next query, budget, recommendation |
+| $f^{+}$, $I(x)$ | incumbent, improvement | $\xi$, $\kappa$, $z$ | PI's margin, UCB's weight, standardised gain |
+| $\Phi$, $\phi$, $u$ | normal CDF, density, a standard normal | $\eta$, $c_j$, $d_j$, $K$ | ascent step, DIRECT's centre, size, bound |
+| $\lambda$, $\mu$, $\sigma$ | CMA-ES's population, kept count, step size | $\mathbf m$, $\mathbf C$, $g$, $w_i$ | CMA-ES's mean, spread, generation, weights |
+| $x$, $u$, $c$ in the heater | room error, command, cost | $a_t$, $r_t$, $\mathcal A$, $\pi$ | action, reward, action set, policy |
+| $Q_t(a)$, $k_a$, $\eta_k$ | action value, pulls, step | $\varepsilon$, $\tau$, $\beta$ | exploration rate, temperature, comparison step |
+| $\mu_i$, $n_i$ | UCB's arm mean, pulls | $w_i$, $l_i$, $\rho_i$ | wins, losses, Beta mean |
+:::
 
-Derivations and the bandit toolkit, kept out of the narrative.
+::: note
+Clashes to say aloud: PI, EI and UCB read the GP's posterior σ, while CMA-ES's σ is a step size. μ is the posterior mean, and CMA-ES's μ is a count. λ is the length scale and CMA-ES's population. f⁺ is the incumbent, the best value observed so far, against f* the true maximum. K is the kernel matrix and DIRECT's Lipschitz bound. u is the shared latent function of Act 2, the standard normal of the EI derivation and the heater command. In the heater thread x is the room error, as in every later lecture, not the BO input, and c is its cost. a_t is only ever an action, since the acquisition is α. η is a step size in both places it appears. ε is the bandit's exploration rate and the GP's noise. ρ_i is a Beta mean and ρ a correlation.
+:::
 
-### Reading guide — from an expensive experiment to the next measurement
-{sub: one main idea to explain, one comparison, one application}
+### Notation — the symbols of the extensions and the frontier
+{sub: constraints, several objectives and the frontier's methods}
+
+::: table center
+| Symbol | Meaning | Symbol | Meaning |
+|---|---|---|---|
+| $c$, $\pi^*$, $k_X$, $k_C$ | context, best response, the two kernels | $c(x)$, $c_{\max}$ | constraint, threshold |
+| $y^F$, $y^C$, $\mathcal D^F$, $\mathcal D^C$ | the two readings, the two data sets | $\mu_C$, $\sigma_C$, $\mathrm{PF}$ | constraint GP, probability of feasibility |
+| $\Delta$, $I_C$ | feasibility indicator, constrained improvement | $m$, $\mathbf f(x)$, $f_j$ | objectives, outcome vector, one objective |
+| $Y$, $\succ$, $P$; $r$ | designs, dominance, Pareto set; reference point | $\mathrm{HV}$, $\mathrm{HVI}$, $A(P)$ | hypervolume, its gain, non-dominated region |
+| PHVI, EHVI, HVPI | the three MOBO acquisitions | $N$, $\mathbf f^{(k)}$, $\mu_j$, $\sigma_j$ | draws, one draw, one objective's GP |
+| $\mathbf z$, $h_\theta$, $q$ | VAE latent, deep-kernel features, batch size | $m$, $M$ | inducing points, random features |
+| $p_\theta$, $p_\psi$, $p_{\text{tar}}$ | DiBO's prior, sampler, target | $\mu_\omega$, $\sigma_\omega$, $\beta$, $B$ | DiBO's ensemble, temperature, batch |
+:::
+
+::: note
+Clashes to say aloud: the multi-objective section minimises both objectives, unlike the rest of the lecture. A(P) is the non-dominated region, not an acquisition, because acquisitions are α. r is the reference point here, a reward in the bandit and a distance in the kernels. m counts objectives here, inducing points in Wall 3, and is the GP's mean function in Act 2. N counts Monte Carlo draws here and shared inputs in the multi-output slides. c is the context, then the constraint, and the heater's cost in Act 3. The source writes the constraint threshold as λ; here it is c_max, because λ is the length scale. β is the bandit's comparison step and DiBO's temperature. B is DiBO's batch and the multi-output matrix. The ensemble's σ_ω and the constraint's σ_C are spreads of other models, not the objective GP's σ.
+:::
+
+### Reading guide — one tutorial, one founding paper, one application
+{sub: One main idea to explain, one comparison, one application}
 
 | Role | Read or revisit | Question to answer |
 |---|---|---|
-| **Core** | [Frazier, *A Tutorial on Bayesian Optimization* (2018)](https://arxiv.org/abs/1807.02811) | How do GP regression and an acquisition rule form one loop? |
+| **Core** | [Frazier, *A Tutorial on Bayesian Optimization* (2018)](https://arxiv.org/abs/1807.02811) | How do a GP and an acquisition rule form a loop? |
 | **Compare** | [Jones, Schonlau & Welch, *Efficient Global Optimization of Expensive Black-Box Functions* (1998)](https://doi.org/10.1023/A:1008306431147) | Why evaluate expected improvement instead of only the predicted optimum? |
 | **Apply** | [Snoek, Larochelle & Adams, *Practical Bayesian Optimization of Machine Learning Algorithms* (NeurIPS 2012)](https://proceedings.neurips.cc/paper/2012/hash/05311655a15b75fab86956663e1819cd-Abstract.html) | How does the same loop select expensive model-training hyperparameters? |
 
 ::: keypoint
-Understand one GP update and one acquisition choice first. The original traffic and wind cases then add context; multi-output, constrained and multiobjective BO extend the same loop.
-:::
-
-### Backup 1 — the GP posterior, from one Gaussian fact
-**The fact.** If $\begin{bmatrix}Y_1\\Y_2\end{bmatrix}\sim\mathcal N\!\left(\begin{bmatrix}\mu_1\\\mu_2\end{bmatrix},\begin{bmatrix}\Sigma_{11}&\Sigma_{12}\\\Sigma_{21}&\Sigma_{22}\end{bmatrix}\right)$, then
-
-$$Y_2\mid Y_1 = y \sim \mathcal N\big(\mu_2 + \Sigma_{21}\Sigma_{11}^{-1}(y-\mu_1),\; \Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}\big)$$
-
-**The application.** Take $Y_1=\mathbf y_{1:n}$ (observed, with $\sigma_\epsilon^2$ on the diagonal) and $Y_2=f(x)$ (the value we want). Then $\Sigma_{11}=\mathbf K+\sigma_\epsilon^2\mathbf I$, $\Sigma_{21}=\mathbf k^\top$, $\Sigma_{22}=k(x,x)$, and with $m\equiv 0$:
-
-$$\mu(x\mid\mathcal D) = \mathbf k^\top(\mathbf K+\sigma_\epsilon^2\mathbf I)^{-1}\mathbf y, \qquad \sigma^2(x\mid\mathcal D) = k(x,x)-\mathbf k^\top(\mathbf K+\sigma_\epsilon^2\mathbf I)^{-1}\mathbf k \quad\blacksquare$$
-
-::: small
-Three readings. The mean is a **linear combination** of observed $y$ values; its weights need not form an average. The variance shrinks near data and returns to the prior $k(x,x)$ far from it. For fixed hyperparameters, the variance depends on the inputs and noise level, not directly on $\mathbf y$ — which is why a GP can plan an experiment before running it. The cost is the factorisation: $O(n^3)$ once, $O(n^2)$ per prediction, one reason dense exact GPs become expensive as the dataset grows.
-:::
-
-### Backup 2 — kernels, and hyperparameters by marginal likelihood
-**Squared exponential.** $k(x,x')=\sigma_0^2\exp\!\big(-\tfrac12\|x-x'\|^2/\lambda^2\big)$ — stationary, infinitely differentiable. **Matérn $\tfrac32$:** $\alpha(1+\sqrt3 r)e^{-\sqrt3 r}$; **Matérn $\tfrac52$:** $\alpha(1+\sqrt5 r+\tfrac53 r^2)e^{-\sqrt5 r}$, with $r=\|x-x'\|_2/l$ — finitely differentiable, rougher, usually more realistic. **ARD:** one $\lambda_d$ per dimension, $k=\sigma_0^2\exp\!\big[-\tfrac12\sum_d ((x_d-x_d')/\lambda_d)^2\big]$, and a large $\lambda_d$ means slow variation along dimension $d$ on the studied range. **Algebra:** $k_1+k_2$ is the covariance of a sum of independent GPs; $k_1k_2$ is a valid covariance, but multiplying GP sample paths does not generally produce a GP — so Lin $+$ Per is *periodic with a trend*, Lin $\times$ Per is *growing amplitude*.
-
-**Fitting $\theta=(\sigma_\epsilon,\sigma_0,\boldsymbol\lambda)$.** Marginalise the latent $\mathbf f$ away and maximise what is left:
-
-$$\theta^*=\argmax_\theta \log\!\int p(\mathbf y\mid\mathbf f,\theta)\,p(\mathbf f\mid\theta)\,d\mathbf f = \argmin_\theta\Big[\tfrac12\mathbf y^\top(\mathbf K_\theta+\sigma_\epsilon^2\mathbf I)^{-1}\mathbf y + \tfrac12\log|\mathbf K_\theta+\sigma_\epsilon^2\mathbf I|\Big] = \argmax_\theta\big[\mathcal F(\theta)+\mathcal S(\theta)\big]$$
-
-::: small
-The two terms pull opposite ways as the length scale grows. On the seven-point example of the Act 2 widget, the simplicity term $\mathcal S=-\tfrac12\log|\mathbf K+\sigma_\epsilon^2\mathbf I|$ — the negative of Rasmussen & Williams' *complexity penalty*, so that larger is better — climbs monotonically from $-0.04$ at $\lambda=0.05$ to $+12.2$ at $\lambda=10$, because a rigid model is *rewarded* for being prepared for little, while the data-fit term $\mathcal F=-\tfrac12\mathbf y^\top(\mathbf K+\sigma_\epsilon^2\mathbf I)^{-1}\mathbf y$ falls from $-0.75$ near $\lambda=0.45$ to $-58.9$ at $\lambda=10$. Their sum $\mathcal F+\mathcal S$ peaks at $\lambda\approx0.85$. That is an Occam's razor you did not have to write down, and it is a Lecture 1 optimisation nested inside the Lecture 4 loop.
-:::
-
-### Backup 3 — Expected Improvement, in closed form
-With $f(x)\sim\mathcal N(\mu,\sigma^2)$ and incumbent $f^{+}$, define $I=\max(0,f(x)-f^{+})$. Integrate:
-
-$$\mathrm{EI}(x)=\int_{f^{+}}^{\infty}\big(f-f^{+}\big)\,p(f\mid\mathcal D)\,df = \sigma(x)\Big[\,\underbrace{\tfrac{\mu-f^{+}}{\sigma}\,\Phi(z)}_{\text{exploit}} + \underbrace{\phi(z)}_{\text{explore}}\,\Big], \qquad z=\frac{\mu-f^{+}}{\sigma}$$
-
-with $\Phi,\phi$ the standard normal CDF and PDF. Adding a margin $\xi$ gives the general form $\mathrm{EI}=(\mu-f^{+}-\xi)\Phi(Z)+\sigma\phi(Z)$, $Z=(\mu-f^{+}-\xi)/\sigma$, and at $\sigma=0$ use $\mathrm{EI}=\max(0,\mu-f^{+}-\xi)$.
-
-::: small
-**Reading the two terms.** $(\mu-f^{+})\Phi(z)$ is large where the mean already beats the incumbent; $\sigma\phi(z)$ is large where the uncertainty is high, even if the mean is unremarkable. **Why EI and PI differ.** PI integrates the *density* above the line — it counts whether an improvement happens. EI integrates the density *weighted by how far above the line it lands* — it counts how big. The basic EI formula needs no explicit exploration margin, although variants use one. On the illustrative Act 3 posterior it moves the query from $x=0.630$ (worth $1.075$) to $x=0.470$ (worth $1.301$, against a true maximum of $1.303$).
-:::
-
-### Backup 4 — the bandit toolkit, three lectures early
-The source lecture develops the finite-armed bandit in full before reaching BO. Every rule below reappears in Part IV.
-
-| rule | form | reappears as |
-|---|---|---|
-| **Action value** | $Q_t(a)=\frac{r_1+\cdots+r_{k_a}}{k_a}$, greedy $a_t=\argmax_a Q_t(a)$ | the $Q$-function, Lecture 8 |
-| **Incremental update** | $Q_{k+1}=Q_k+\alpha_k\big[r_{k+1}-Q_k\big]$, with $\alpha_k=\tfrac{1}{k+1}$ or a constant | *new ← old $+$ step $\times$ (target $-$ old)* — every RL update, and a constant $\alpha$ gives exponential recency weighting |
-| **$\varepsilon$-greedy** | $\pi(a)=1-\varepsilon+\tfrac{\varepsilon}{\lvert A\rvert}$ if $a=a^*$, else $\tfrac{\varepsilon}{\lvert A\rvert}$ | Lecture 8's exploration rule, unchanged |
-| **Softmax** | $\pi_t(a)=e^{Q_t(a)/\tau}\big/\sum_b e^{Q_t(b)/\tau}$ | the Boltzmann policy; $\tau\to0$ recovers greedy |
-| **Preference rules** | reinforcement comparison $p_{t+1}(a_t)=p_t(a_t)+\beta[r_t-\bar r_t]$; pursuit, keeping both $Q_t$ and $\pi_t$ | preference learning anticipates policy gradients; see the distinction in the later backup slide |
-| **UCB** | $a_t=\argmax_i\big(\mu_i+\sqrt{2\ln t / n_i}\big)$ | $\mu(x)+\kappa\sigma(x)$, this lecture, continuous |
-
-::: small
-For a stationary finite bandit with sufficient sampling, sample averages converge to action means. Under uniform fixed-$\varepsilon$ exploration and a unique best arm, its selection probability approaches $1-\varepsilon+\varepsilon/|A|$, so exploration still incurs a continuing cost.
-:::
-
-### Backup — the multi-output covariance, with dimensions visible
-{sub: Kronecker product and the latent-factor construction}
-
-For $D$ outputs measured at the same $N$ inputs, stack $\mathbf f=[\mathbf f_1^\top,\ldots,\mathbf f_D^\top]^\top$ in **output-major order**.
-
-$$K_{\mathrm{ICM}}=B\otimes K_X,\qquad K_{\mathrm{LMC}}=\sum_q B_q\otimes K_q.$$
-
-| Matrix | Size |
-|---|---|
-| $B_q=A_qA_q^\top$ | $D\times D$ |
-| $K_q=[k_q(x_i,x_j)]$ | $N\times N$ |
-| Stacked covariance | $DN\times DN$ |
-
-Each independent latent group contributes one PSD covariance; adding them preserves positive semidefiniteness. Independent output-specific noise adds $\operatorname{diag}(\sigma_1^2,\ldots,\sigma_D^2)\otimes I_N$.
-
-For different input sets per output, use the corresponding covariance entries; the simple complete-grid Kronecker layout need not remain available.
-
-::: note
-Source alignment: original PDF pp. 56–68.
-:::
-
-### Backup — preference and pursuit are different bandit updates
-{sub: Keep their relationship to policy gradients precise}
-
-| Method | Stored object | Update idea |
-|---|---|---|
-| Reinforcement comparison | preferences $h(a)$ and a reward baseline $\bar r$ | increase the chosen arm's preference when its reward exceeds the baseline |
-| Pursuit | action-value estimates $Q(a)$ **and** probabilities $\pi(a)$ | move probabilities toward the currently greedy action $a^*$ |
-
-For pursuit, $\pi_{t+1}=(1-\beta)\pi_t+\beta e_{a^*}$ with $0<\beta<1$. This preserves nonnegative probabilities summing to one.
-
-The exact softmax bandit policy gradient instead updates **every** preference:
-
-$$h_b\leftarrow h_b+\alpha(r-\bar r)\big[\mathbf1\{b=a\}-\pi(b)\big].$$
-
-::: keypoint
-Reward-relative preference learning anticipates Lecture 10, but the source's chosen-arm-only reinforcement-comparison rule is **not the full softmax policy-gradient formula**.
+Understand one GP update and one acquisition choice first.
+Contexts, multiple outputs, constraints and several objectives extend the same loop.
 :::
 
 ::: note
-Source alignment: original PDF pp. 87–91.
+Until 2026-12-08 the reading guide opened the appendix. The original traffic and wind cases add context to the loop.
 :::
 
-### Backup — the source's computational exercises
-{sub: GPflowOpt-era lab material}
+### An unknown, expensive objective must be learned while it is optimised.
+{layout: standout}
 
-| Original exercise | Learning task retained here |
-|---|---|
-| Branin / polynomial functions | distinguish a local search result from the global best; plot best measured value versus query count |
-| Goldstein and other test functions | compare acquisitions using the same starting observations and evaluation budget |
-| Airline-passenger regression | compare initial and fitted kernel hyperparameters; evaluate held-out predictions |
-| Modified Binh multiobjective problem | identify the Pareto set and compare hypervolume before and after a query |
+A Gaussian process holds the belief, and an acquisition function weighs learning against winning.\
+Their loop is the first reinforcement learner of the course, three lectures before the term appears.
 
-The source's package installation screens are historical implementation material. The mathematical exercises do not depend on that specific library. Record the function, bounds, initial points, noise model, budget, and random seed before comparing methods.
+### Questions?
+{layout: standout}
 
-::: keypoint
-An experiment compares **the same problem under controlled settings**. A good-looking posterior plot alone does not measure optimisation performance.
-:::
-
-::: note
-Source alignment: original PDF pp. 164–175 and 207–208.
-:::
-
-### Backup — three ways to combine Gaussian processes and neural networks
-{sub: These are different model families}
-
-| Source direction | Construction | What changes |
-|---|---|---|
-| Deep Gaussian process | compose latent GP layers | nonlinear latent transformation; inference is generally approximate |
-| Deep kernel learning | $k_\theta(x,x')=k(\phi_\theta(x),\phi_\theta(x'))$ | a neural network learns the features used by a GP |
-| Conditional neural process | encode a context dataset and predict distributions at query inputs | learn a conditional predictor; it is not automatically a GP posterior |
-
-The source also connects variational autoencoders to latent GP models and low-dimensional search. Lecture 6 develops the latent-variable machinery.
-
-::: keypoint
-“Uses a neural network” does not specify the uncertainty model. Ask what is random, what is fitted, and which posterior calculation is exact or approximate.
-:::
-
-::: note
-Source alignment: original PDF pp. 222–225.
-:::
-
-## Extensions — shared outputs and hypervolume acquisition
-{short: EXTENSION}
-
-Read after completing the main route.
-
-### More than one output — share information through a latent function
-{sub: Intrinsic coregionalisation}
-
-Suppose one design has two measured responses. A simple shared latent model is $u\sim\mathcal{GP}(0,k)$, $f_1(x)=u(x)$ and $f_2(x)=2u(x)$.
-
-$$\operatorname{cov}\!\left(\begin{bmatrix}f_1(x)\\f_2(x)\end{bmatrix},\begin{bmatrix}f_1(x')\\f_2(x')\end{bmatrix}\right)=\underbrace{\begin{bmatrix}1&2\\2&4\end{bmatrix}}_{B}\,k(x,x').$$
-
-| Object | What it relates |
-|---|---|
-| Scalar kernel $k(x,x')$ | different input locations |
-| Output matrix $B$ | different responses |
-| Independent observation noise | uncertainty in each measurement; added separately |
-
-::: keypoint
-Measuring one response can inform another **if the cross-output covariance model is appropriate**. Predicting several outputs is distinct from deciding how to trade off several objectives.
-:::
-
-::: note
-Source alignment: original PDF pp. 46–59.
-:::
-
-### ICM, SLFM and LMC — change which latent patterns are shared
-{sub: Retain the model hierarchy}
-
-Write each output as a linear combination of independent latent GPs. Their covariance always has the form
-
-$$\operatorname{cov}(f_d(x),f_{d'}(x'))=\sum_q (B_q)_{dd'}\,k_q(x,x').$$
-
-| Model | Restriction | What the extra freedom buys |
-|---|---|---|
-| **ICM** | one shared input kernel, $B\,k(x,x')$ | all output relationships share one spatial pattern |
-| **SLFM** | several kernels, each $B_q=a_qa_q^\top$ | each latent factor can have its own length scale |
-| **LMC** | several kernels and PSD matrices $B_q$ | several shared factors can use each kernel |
-
-For $D$ outputs, every $B_q$ is **$D\times D$**. With $R_q$ latent factors, $B_q=A_qA_q^\top$ has rank at most $\min(D,R_q)$.
-
-::: keypoint
-The source's many covariance derivations implement one rule: **independent latent contributions add their covariances**. The appendix gives the stacked matrix.
-:::
-
-::: note
-Source alignment: original PDF pp. 54–68.
-:::
-
-### Computing EHVI — more objectives, correlated outputs, batches, contexts
-{sub: Where the two-objective picture of Act 4 needs more machinery}
-
-| Situation | What changes |
-|---|---|
-| Two objectives, independent GPs | exact: split $A(P)$ into strips and integrate each in closed form — differentiable too (Yang et al., 2019) |
-| Three or more objectives | $A(P)$ splits into boxes whose number grows quickly with $m$; Monte Carlo is the usual fallback |
-| Correlated objectives | draw $\mathbf f(x)$ jointly from a multi-output GP — the covariance of the previous two slides |
-| A batch of $q$ experiments | qEHVI: Monte Carlo over the joint outcome of all $q$ at once (Daulton, Balandat & Bakshy, 2020) |
-| A context $c_{t+1}$ seen first | contextual MOBO: build the front from $\boldsymbol\mu(x,c_{t+1})$, then choose $x_{t+1}$ for that context |
-
-::: keypoint
-Multiple outputs describe **what is predicted**; multiple objectives describe **what is valued**. Every variant keeps the same hypervolume improvement and changes only how its expectation is computed.
-:::
-
-::: note
-Source alignment: original PDF pp. 204 and 206–208 — the 3-D EHVI figure of Yang et al., contextual MOBO, and the GPflowOpt HVI example. K. Yang, M. Emmerich, A. Deutz & T. Bäck, *Multi-objective Bayesian global optimization using expected hypervolume improvement gradient*, Swarm and Evolutionary Computation 44 (2019). S. Daulton, M. Balandat & E. Bakshy, *Differentiable expected hypervolume improvement for parallel multi-objective Bayesian optimization*, NeurIPS 2020.
-:::
-
+The acquisition function is a policy over a belief state.\
+Part IV adds dynamics to that policy.

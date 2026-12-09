@@ -42,6 +42,9 @@ IE437.widget('ucb-heater', function (host, opts) {
   var sv1 = IE437.svg(W1, H), sv2 = IE437.svg(W2, H);
   host.querySelector('[data-c1]').appendChild(sv1);
   host.querySelector('[data-c2]').appendChild(sv2);
+  /* opts.scale shrinks the drawings by CSS on a slide that also carries a paper card or long prose */
+  if (opts && opts.scale) [[sv1, W1, H], [sv2, W2, H]].forEach(function (a) {
+    a[0].style.width = Math.round(a[1] * opts.scale) + 'px'; a[0].style.height = Math.round(a[2] * opts.scale) + 'px'; });
   function clear(s) { while (s.firstChild) s.removeChild(s.firstChild); }
   function T(sv, x, y, s, o) {
     var a = { x: x, y: y, 'font-size': 10, fill: INK, text: s };
@@ -149,7 +152,7 @@ IE437.widget('ucb-heater', function (host, opts) {
     [-2.2, -1.8, -1.4].forEach(function (t) {
       T(sv2, L2 - 6, QY(t) + 3.5, t, { 'text-anchor': 'end', 'font-size': 9, 'fill-opacity': .45, 'font-family': MONO });
     });
-    T(sv2, L2 - 30, TP - 14, 'a = μ + κσ', { 'font-size': 10, 'font-weight': 700, 'fill-opacity': .7 });
+    T(sv2, L2 - 30, TP - 14, 'α = μ + κσ', { 'font-size': 10, 'font-weight': 700, 'fill-opacity': .7 });
 
     if (st < 1) {
       T(sv2, (L2 + W2 - R2) / 2, (TP + H - BT) / 2, 'predict first — then →', { 'text-anchor': 'middle',
@@ -184,16 +187,16 @@ IE437.widget('ucb-heater', function (host, opts) {
     var c = C[w], o = C[1 - w], y = f(c.u), k = kappa.toFixed(2);
     var ab = function (d) { return '<b style="color:' + d.col + '">' + d.n + '</b>: ' + d.mu.toFixed(1) + ' + ' + k +
       '·' + d.s.toFixed(1) + ' = <b>' + (d.mu + kappa * d.s).toFixed(2) + '</b>'; };
-    if (st === 0) return 'Two beliefs about two untried settings. <b>Which one will UCB pick?</b> Commit to an answer, then press →.';
-    var s1 = ab(C[0]) + ' &nbsp;·&nbsp; ' + ab(C[1]) + ' &nbsp;→&nbsp; <b style="color:' + GREEN + '">UCB picks ' + c.n + '</b>. ' +
+    if (st === 0) return 'The GP holds two beliefs about two untried settings.<br><b>Which one will UCB pick?</b> Commit to an answer, then press →.';
+    var s1 = ab(C[0]) + ' &nbsp;·&nbsp; ' + ab(C[1]) + ' &nbsp;→&nbsp; <b style="color:' + GREEN + '">UCB picks ' + c.n + '</b>.<br>' +
       (w === 1 ? 'The wider band earns the bigger bonus, enough to overcome the worse mean.'
-               : (kappa < 0.001 ? 'With no bonus, UCB is just the mean — pure exploitation.'
+               : (kappa < 0.001 ? 'Without a bonus, UCB is the mean alone, which is pure exploitation.'
                                 : 'The bonus is too small to overcome A\'s better mean.')) +
-      ' The pick flips at κ = ' + KX.toFixed(2) + '.';
+      '<br>The pick flips at κ = ' + KX.toFixed(2) + '.';
     if (st === 1) return s1;
-    return 'Measured f(' + c.n + ') = <b>' + y.toFixed(2) + '</b>. ' + (w === 1
-      ? 'Worse than either prediction — a disappointing score, yet now the model knows high u is bad and its band at B collapses.'
-      : 'A better score this time — but one lucky comparison is not evidence that κ = ' + k + ' is the better policy over a whole budget.');
+    return 'The measured value f(' + c.n + ') = <b>' + y.toFixed(2) + '</b> ' + (w === 1
+      ? 'is worse than either prediction.<br>The model now knows that a high u is bad, and its band at B collapses.'
+      : 'is better this time.<br>One lucky comparison is no evidence that κ = ' + k + ' is the better policy over a whole budget.');
   }
   function draw() { var w = pick(); drawLeft(w); drawRight(w); host.querySelector('[data-note]').innerHTML = note(w); }
   function show(s) { st = s; draw(); }

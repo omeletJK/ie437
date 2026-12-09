@@ -203,16 +203,16 @@ IE437.widget('bo-run', function (host, opts) {
       '<span style="width:34px">by</span><span>query</span><span>best</span></div>' + rows;
 
     var gap = FSTAR - fmax, note;
-    if (X.length === 1) note = 'One seed point. The posterior is nearly the prior and EI is largest where the model knows least.';
-    else if (X.length === 2) note = 'The second query went to <b>the far boundary</b>. The mean there is unremarkable; the uncertainty is enormous. That is exploration, priced.';
-    else if (gap > 0.05) note = 'Still climbing. EI is being spent partly on learning, partly on winning.';
-    else if (b > 0.02) note = 'On the peak, and still checking &mdash; EI has not yet gone quiet.';
-    else note = '<b>Converged.</b> Max EI is ' + b.toFixed(3) + ': the model no longer expects to learn anything by asking again.';
+    if (X.length === 1) note = 'The run starts from one seed point.<br>The posterior is nearly the prior, and EI is largest where the model knows least.';
+    else if (X.length === 2) note = 'The second query went to <b>the far boundary</b>.<br>The mean there is ordinary, but the uncertainty is large.<br>EI pays for that exploration.';
+    else if (gap > 0.05) note = 'The search is still climbing.<br>EI spends queries partly on learning and partly on winning.';
+    else if (b > 0.02) note = 'The search is on the peak and still checking.<br>EI has not yet fallen to zero.';
+    else note = '<b>The search has converged.</b><br>The largest EI is ' + b.toFixed(3) + ', so the model expects almost no further improvement.';
     var last = M[M.length - 1];
     if (last.src === 'you') note = 'You queried <b>x = ' + X[X.length - 1].toFixed(3) + '</b>, where EI was ' +
-      last.ei.toFixed(3) + '. EI would have gone to x = ' + last.xBest.toFixed(3) + ' (EI ' + last.eiBest.toFixed(3) + ').' +
-      (full ? '' : '<br>' + (gap > 0.05 ? 'Best so far is ' + gap.toFixed(3) + ' below f*.' : 'The best so far is on the peak.'));
-    if (full) note += ' <b>Budget spent</b> &mdash; reset to try another route.';
+      last.ei.toFixed(3) + '.<br>EI would have gone to x = ' + last.xBest.toFixed(3) + ', where EI was ' + last.eiBest.toFixed(3) + '.' +
+      (full ? '' : '<br>' + (gap > 0.05 ? 'The best so far is ' + gap.toFixed(3) + ' below f*.' : 'The best so far is on the peak.'));
+    if (full) note += '<br>The <b>budget is spent</b>, and R resets the run.';
     host.querySelector('[data-note]').innerHTML =
       note + '<br><span style="color:var(--ink4)">true optimum f* = 2.2427 at x* = 1.1010</span>';
   }

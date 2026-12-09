@@ -128,7 +128,7 @@ IE437.widget('mobo-hypervolume', function (host, opts) {
   var TITLES = {
     front: 'Two objectives, both minimised',
     hvi: 'Hypervolume, and what one outcome adds',
-    phvi: 'PHVI &mdash; how likely is any gain in hypervolume',
+    phvi: 'PHVI &mdash; the chance of any gain in hypervolume',
     ehvi: 'EHVI &mdash; the gain, averaged over every outcome',
     hvpi: 'HVPI &mdash; the gain at the mean, times PHVI'
   };
@@ -395,7 +395,7 @@ IE437.widget('mobo-hypervolume', function (host, opts) {
       var ux = Math.min.apply(null, CARS.map(function (d) { return d.p[0]; })),
           uy = Math.min.apply(null, CARS.map(function (d) { return d.p[1]; }));
       S('path', { d: 'M' + X(ux) + ' ' + (Y(uy) - 6.5) + 'l6.5 6.5l-6.5 6.5l-6.5 -6.5Z', fill: '#FFFFFF', stroke: AMBER, 'stroke-width': 1.8 }, layer);
-      txt(X(ux) + 10, Y(uy) + 4, 'utopia point — no design reaches it', { size: 10.5, fill: AMBER, weight: 600 });
+      txt(X(ux) + 10, Y(uy) + 4, 'utopia point: no design reaches it', { size: 10.5, fill: AMBER, weight: 600 });
       txt(X(3.9), Y(2.05), 'Pareto front', { anchor: 'end', size: 12, fill: RED, weight: 700 });
     }
     CARS.forEach(function (d, j) {
@@ -412,18 +412,18 @@ IE437.widget('mobo-hypervolume', function (host, opts) {
 
     var num, note, nm = c && c.n ? c.n : 'this design';
     if (!c && st === 0) {
-      num = b('14 designs') + ', two costs each:<br>fuel per km &nbsp;and&nbsp; time to reach 100 km/h.<br>Both are <b>minimised</b> &mdash; lower-left is better.';
-      note = 'Which car is best? The fastest is the thirstiest. This section minimises both objectives &mdash; only the direction changes from the rest of the chapter, which maximised.';
+      num = b('14 designs') + ', two costs each:<br>fuel per km &nbsp;and&nbsp; time to reach 100 km/h.<br>Both are <b>minimised</b>, so lower-left is better.';
+      note = 'The fastest car uses the most fuel.<br>This section minimises both objectives.<br>The rest of the chapter maximised, and only the direction changes.';
     } else if (c) {
-      num = b(nm) + ' &mdash; a car better on both would sit in its box.<br>' +
+      num = b(nm) + ': a car better on both would sit in its box.<br>' +
         (beats.length ? 'In the box: ' + b(beats.length + ' design' + (beats.length > 1 ? 's' : ''), RED) + ' &rarr; ' + b(nm, RED) + ' is ' + b('dominated', RED) + '.'
                       : 'The box is ' + b('empty', GREEN) + ' &rarr; ' + b(nm, GREEN) + ' is ' + b('Pareto-optimal', GREEN) + '.');
       note = beats.length
-        ? '<i>y</i>&Prime; dominates <i>y</i>&prime; if it is no worse in every objective and strictly better in one. The ringed designs dominate this one: nobody should choose it.'
-        : 'Improving either objective from here makes the other worse. Click any design to test it.';
+        ? '<i>y</i>&Prime; dominates <i>y</i>&prime; if it is no worse in every objective and strictly better in one.<br>The ringed designs dominate this one, so no one should choose it.'
+        : 'Any gain in one objective from here makes the other worse.<br>Click any design to test it.';
     } else {
-      num = b(ISP.filter(Boolean).length + ' of 14', BLUE) + ' designs are non-dominated: the ' + b('Pareto set', BLUE) + '. Joined up, they are the ' + b('Pareto front', RED) + '.';
-      note = 'Each point on the front is the best car for <i>some</i> trade-off between fuel and time. The utopia point takes the best of each and no car reaches it; choosing among the front needs a preference.';
+      num = b(ISP.filter(Boolean).length + ' of 14', BLUE) + ' designs are non-dominated.<br>They form the ' + b('Pareto set', BLUE) + '.<br>Joined up, they form the ' + b('Pareto front', RED) + '.';
+      note = 'Each point on the front is the best car for <i>some</i> trade-off between fuel and time.<br>The utopia point takes the best of each objective, and no car reaches it.<br>A choice among the front needs a preference.';
     }
     show(num, note);
   }
@@ -457,20 +457,20 @@ IE437.widget('mobo-hypervolume', function (host, opts) {
     var hvu = HVP + sh.area;
     if (st === 0) {
       num = b('HV(<i>P</i>)', BLUE) + ' = ' + b(f2(HVP)) + '<br>the area the front dominates, fenced off by the reference point <i>r</i>.';
-      note = 'One number for a whole set of trade-offs: the further the front sits from <i>r</i>, the larger it is. Each Pareto point adds the strip that it alone dominates.';
+      note = 'The hypervolume is one number for a whole set of trade-offs.<br>It grows as the front moves away from <i>r</i>.<br>Each Pareto point adds the strip that it alone dominates.';
     } else if (st === 1) {
       num = 'a new outcome ' + b('<b>f</b>(<i>x</i>) = ' + pt(f), RED) + '<br>' +
-        b('HV(<i>P</i>, <b>f</b>(<i>x</i>))', AMBER) + ' = ' + b(f2(hvu)) + '<br>&mdash; the front as it would be with <b>f</b> in it.';
-      note = 'Add one point to the set and measure the area again: a front that moved outward dominates more.';
+        b('HV(<i>P</i>, <b>f</b>(<i>x</i>))', AMBER) + ' = ' + b(f2(hvu)) + '<br>This is the front with <b>f</b> added.';
+      note = 'Add one point to the set and measure the area again.<br>A front that moved outward dominates more.';
     } else if (st === 2) {
       num = b('HVI', RED) + ' = ' + f2(hvu) + ' &minus; ' + f2(HVP) + ' = ' + b(f2(sh.area), RED) +
         (sh.rects.length ? '<br>= ' + arith(sh) : '');
-      note = 'Only the orange region is new. It is the improvement: the part of the plane that <b>f</b> dominates and the old front did not. Drag <b>f</b> toward the lower left and it grows.';
+      note = 'Only the orange region is new, and it is the improvement.<br><b>f</b> dominates this region, and the old front did not.<br>It grows as <b>f</b> moves toward the lower left.';
     } else {
       num = (inA ? b('<b>f</b>(<i>x</i>) &isin; <i>A</i>(<i>P</i>)', GREEN) + ' &rarr; HVI = ' + b(f2(sh.area), RED) + ' &gt; 0'
                  : b('<b>f</b>(<i>x</i>) &notin; <i>A</i>(<i>P</i>)', SLATE) + ' &rarr; HVI = ' + b('0', RED)) +
         (dom.length ? '<br>dominated by ' + dom.map(pname).join(', ') : '');
-      note = '<span style="color:' + GREEN + '"><b>A(<i>P</i>)</b></span> is the non-dominated region: an outcome landing there moves the front; one landing in the blue does nothing. Drag <b>f</b> into the blue and watch the orange vanish.';
+      note = '<span style="color:' + GREEN + '"><b>A(<i>P</i>)</b></span> is the non-dominated region.<br>An outcome there moves the front.<br>An outcome in the blue region does nothing.<br>The orange area then vanishes.';
     }
     show(num, note);
   }
@@ -490,10 +490,10 @@ IE437.widget('mobo-hypervolume', function (host, opts) {
       if (st >= 1) num += '<br>' + b('PHVI', RED) + ' = mass in <i>A</i>(<i>P</i>) = ' + b(f3(a.phvi), RED);
       if (cl) num += '<br>draws landing in <i>A</i>(<i>P</i>): ' + b(cl.n + ' / ' + NMC) + ' = ' + f3(cl.n / NMC);
       note = st === 0
-        ? 'The GP gives each objective a Gaussian, so before <i>x</i> is run its outcome <b>f</b>(<i>x</i>) could land anywhere under these contours.'
+        ? 'The GP gives each objective a Gaussian.<br>Before <i>x</i> is run, its outcome <b>f</b>(<i>x</i>) could land anywhere under these contours.'
         : st === 1
-          ? 'Red mass lands in <i>A</i>(<i>P</i>) and moves the front; grey mass lands where <i>P</i> already dominates. PHVI is the red fraction. Widen &sigma; and watch it fall.'
-          : 'PHVI only <b>counts</b>: every red draw is worth one, whether it clears the front by a hair or by a mile &mdash; the same blind spot as PI.';
+          ? 'Red mass lands in <i>A</i>(<i>P</i>) and moves the front.<br>Grey mass lands where <i>P</i> already dominates.<br>PHVI is the red fraction, and it falls as &sigma; widens.'
+          : 'PHVI only <b>counts</b> the red draws.<br>A draw far beyond the front is worth one, like a draw just past it.<br>PI has the same blind spot.';
     } else if (MODE === 'ehvi') {
       var o = st >= 1 && st <= 4 ? OUT[st - 1] : null, sh = o ? hviShape(o.f) : null, mc = null;
       if (o) hviPatch(o.f, true);
@@ -521,12 +521,12 @@ IE437.widget('mobo-hypervolume', function (host, opts) {
       if (st === 5) num += '<br>average HVI over ' + NMC + ' draws = ' + b(f3(mc.mean)) + '<br>' + b('EHVI', RED) + ' (exact) = ' + b(f3(a.ehvi), RED);
       if (st === 0) num += '<br>' + b('EHVI', RED) + ' = ' + b(f3(a.ehvi), RED);
       note = [
-        'EHVI averages the improvement over every place <b>f</b>(<i>x</i>) might land. Walk three possible outcomes, one that adds nothing, then all of them.',
-        'Outcome ① lands just inside the notch: one small rectangle of improvement, at a likely spot.',
-        'Outcome ② lands further out: it now dominates a strip under <i>p</i><sub>1</sub> too, so its gain is L-shaped and three times larger &mdash; at a less likely spot.',
-        'Outcome ③ clears two Pareto points at once. Rare, but worth five times ①. EHVI keeps both ingredients of EI: <b>how likely</b> and <b>how far</b>.',
-        'Outcome ④ lands where <i>P</i> already dominates. It adds nothing: max{0, HVI} = 0, exactly as in EI.',
-        'Each dot is one draw of <b>f</b>(<i>x</i>), sized by its HVI; hollow ones add nothing. Their average is EHVI. Widen &sigma; and it <b>rises</b> &mdash; while PHVI falls.'][st];
+        'EHVI averages the improvement over every place <b>f</b>(<i>x</i>) might land.<br>The next presses show three outcomes, one that adds nothing, then all of them.',
+        'Outcome ① lands just inside the notch, at a likely spot.<br>It adds one small rectangle.',
+        'Outcome ② lands further out, at a less likely spot.<br>It also dominates a strip under <i>p</i><sub>1</sub>.<br>Its gain is L-shaped and three times larger.',
+        'Outcome ③ clears two Pareto points at once.<br>It is rare, but it is worth five times ①.<br>EHVI keeps both parts of EI: <b>how likely</b> and <b>how far</b>.',
+        'Outcome ④ lands where <i>P</i> already dominates.<br>It adds nothing, since max{0, HVI} = 0, as in EI.',
+        'Each dot is one draw of <b>f</b>(<i>x</i>), sized by its HVI.<br>Hollow dots add nothing.<br>The average over all dots is EHVI.<br>EHVI <b>rises</b> as &sigma; widens, while PHVI falls.'][st];
     } else {
       /* hvpi */
       if (!cmp) {
@@ -546,16 +546,16 @@ IE437.widget('mobo-hypervolume', function (host, opts) {
         if (st >= 1) num += '<br>&times; ' + b('PHVI', RED) + ' = ' + f3(a.phvi) + '<br>= ' + b('HVPI = ' + f3(a.hvpi), RED);
         if (st >= 2) num += '<br>compare ' + b('EHVI = ' + f3(a.ehvi), BLUE);
         note = [
-          'HVPI takes the improvement at one point only &mdash; the mean. That is a single rectangle, not an average.',
-          'Then it multiplies by the chance of any improvement at all: HVI at the mean, times PHVI. Cheap: no integral of HVI is needed.',
-          'A product of two summaries is not the average of a product: HVPI &ne; EHVI in general. Widen &sigma;: EHVI rises, HVPI falls.'][st];
+          'HVPI takes the improvement at one point only, the mean.<br>The result is a single rectangle, not an average.',
+          'HVPI multiplies HVI at the mean by PHVI, the chance of any improvement.<br>No integral of HVI is needed, so HVPI is cheap.',
+          'A product of two summaries is not the average of a product.<br>HVPI &ne; EHVI in general.<br>EHVI rises and HVPI falls as &sigma; widens.'][st];
       } else {
         CAND.forEach(function (c0, i) {
           var c = cand[i], sdc = sdOf(c.s);
           var hs = hviPatch(c.mu, true);
           density(c.mu, sdc, { mass: false, levels: [0.5, 1.0, 2.0], label: false });
           txt(X(c.mu[0]) + c0.dx, Y(c.mu[1]) - 8, c0.n, { anchor: c0.dx < 0 ? 'end' : 'start', size: 15, weight: 700, fill: RED });
-          if (!hs.pts) txt(X(c.mu[0]) + c0.dx + 15, Y(c.mu[1]) - 8, '— HVI at its mean = 0', { size: 10.5, fill: RED, weight: 600 });
+          if (!hs.pts) txt(X(c.mu[0]) + c0.dx + 15, Y(c.mu[1]) - 8, 'HVI at its mean = 0', { size: 10.5, fill: RED, weight: 600 });
         });
         paretoDots();
         mlabel(X(5.6), Y(6.3), lHV(), { size: 19 }); mlabel(X(0.25), Y(1.2), lA(), { size: 20 });
@@ -571,8 +571,8 @@ IE437.widget('mobo-hypervolume', function (host, opts) {
           }).join('') +
           '<tr><td style="padding:1px 6px;color:var(--ink3)">picks</td><td style="padding:1px 6px;text-align:right">' + CAND[win('phvi')].n +
           '</td><td style="padding:1px 6px;text-align:right">' + CAND[win('ehvi')].n + '</td><td style="padding:1px 6px;text-align:right">' + CAND[win('hvpi')].n + '</td></tr></table>';
-        note = '<b>A</b> is a near-certain small gain in the notch. <b>B</b>&rsquo;s mean is dominated, so HVI at its mean is 0 and ' +
-          '<b>HVPI can never choose it</b> &mdash; yet its wide posterior reaches deep into <i>A</i>(<i>P</i>), and EHVI prefers it. The same split as PI against EI.';
+        note = '<b>A</b> is a near-certain small gain in the notch.<br><b>B</b>&rsquo;s mean is dominated, so <b>HVPI can never choose it</b>.<br>' +
+          'B&rsquo;s wide posterior reaches deep into <i>A</i>(<i>P</i>).<br>EHVI therefore prefers B.<br>PI and EI split the same way.';
       }
     }
     if (dial) { dial.el.style.opacity = cmp ? .35 : 1; dial.input.disabled = cmp; }

@@ -4,12 +4,12 @@
    Gardner et al. 2014), run live on a 1-D problem built so that the
    unconstrained optimum sits inside the infeasible region:
 
-       maximise f(x)  subject to  c(x) <= lambda,   x in [0, 1]
+       maximise f(x)  subject to  c(x) <= c_max,   x in [0, 1]
 
    One experiment returns both f(x) and c(x). Two independent GPs
    are fitted, one to each, and the next query maximises
 
-       EI_C(x) = PF(x) * EI(x),   PF(x) = Phi((lambda - mu_c)/sigma_c)
+       EI_C(x) = PF(x) * EI(x),   PF(x) = Phi((c_max - mu_c)/sigma_c)
 
    with f+ the best *feasible* observation. Both seeds are
    infeasible, so the first query has no incumbent and maximises PF
@@ -201,8 +201,7 @@ IE437.widget('constrained-ei', function (host, opts) {
     E('path', { d: line(S.PC.map(function (p) { return p.mu; }), Y2), fill: 'none', stroke: RED, 'stroke-width': 2,
       'stroke-dasharray': '6 4' }, sv2);
     E('line', { x1: L, y1: Y2(LAMBDA), x2: W - R, y2: Y2(LAMBDA), stroke: INK, 'stroke-width': 1.2, 'stroke-dasharray': '2 3' }, sv2);
-    mono(sv2, L - 4, Y2(LAMBDA) + 3.5, 'λ', { 'text-anchor': 'end', 'fill-opacity': .8, 'font-size': 11 });
-    mono(sv2, L + 6, Y2(LAMBDA) - 5, 'feasible below λ');
+    mono(sv2, L + 6, Y2(LAMBDA) - 5, 'feasible below c_max');
     dots(sv2, Y2, YC);
     axes(sv2, B2);
     E('text', { x: L + 6, y: 16, 'font-size': 10, 'font-weight': 700, fill: RED, text: 'constraint c(x): μ_c ± 2σ_c' }, sv2);
@@ -245,25 +244,25 @@ IE437.widget('constrained-ei', function (host, opts) {
         (k === X.length - 1 && k >= SEEDS.length ? ';color:' + AMBER + ';font-weight:600' : '') + '">' +
         '<span style="width:40px;font-size:10px">' + M[k] + '</span>' +
         '<span>x=' + x.toFixed(3) + '</span>' +
-        '<span style="width:16px;text-align:center;color:' + (ok ? GREEN : RED) + '">' + (ok ? '✓' : '✗') + '</span>' +
+        '<span style="width:44px;text-align:center;color:' + (ok ? GREEN : RED) + '">' + (ok ? '✓' : '✗') + '</span>' +
         '<span style="width:40px;text-align:right">' + (best == null ? '—' : best.toFixed(2)) + '</span></div>';
     }).join('');
     host.querySelector('[data-log]').innerHTML =
       '<div style="display:flex;justify-content:space-between;color:var(--ink4);font-size:9px;letter-spacing:.1em;' +
       'text-transform:uppercase;margin-bottom:2px"><span style="width:40px">by</span><span>query</span>' +
-      '<span style="width:16px">c≤λ</span><span style="width:40px;text-align:right;white-space:nowrap">best f+</span></div>' + rows;
+      '<span style="width:44px;text-align:center">c≤c_max</span><span style="width:40px;text-align:right;white-space:nowrap">best f+</span></div>' + rows;
 
     var note;
     if (shown === 0) note = rule === 'ei'
-      ? 'Plain EI ignores c. Its incumbent is the best f seen, feasible or not.'
-      : 'Both seeds are <b>infeasible</b>, so there is no feasible incumbent and EI is undefined. The first query maximises <b>PF</b> alone.';
-    else if (M[M.length - 1] === 'PF') note = 'A feasibility search: the query goes where the constraint GP is most confident that c ≤ λ.';
+      ? 'Plain EI ignores c.<br>Its incumbent is the best f seen, feasible or not.'
+      : 'Both seeds are <b>infeasible</b>, so EI has no incumbent.<br>The first query maximises <b>PF</b> alone.';
+    else if (M[M.length - 1] === 'PF') note = 'The query goes where the constraint GP is surest that c ≤ c_max.';
     else note = rule === 'ei'
-      ? 'Plain EI has spent <b>' + bad + '</b> of ' + shown + ' queries on infeasible designs &mdash; the tall peak it chases lies where c &gt; λ.'
-      : 'EI·PF has spent <b>' + bad + '</b> of ' + shown + ' queries on infeasible designs. PF vetoes the infeasible peak once the constraint GP has seen it.';
-    if (full) note += ' Best feasible: <b>' + (best == null ? '—' : best.toFixed(3)) + '</b>.';
+      ? 'Plain EI has spent <b>' + bad + '</b> of ' + shown + ' queries on designs where c &gt; c_max.<br>The tall peak that it chases lies there.'
+      : 'EI·PF has spent <b>' + bad + '</b> of ' + shown + ' queries on designs where c &gt; c_max.<br>PF vetoes the infeasible peak once the constraint GP has seen it.';
+    if (full) note += '<br>The best feasible value is <b>' + (best == null ? '—' : best.toFixed(3)) + '</b>.';
     host.querySelector('[data-note]').innerHTML = note +
-      '<br><span style="color:var(--ink4)">feasible optimum f* = ' + FSTAR.toFixed(3) + ' at x* = ' + XSTAR.toFixed(3) + ' (green ×)</span>';
+      '<br><span style="color:var(--ink4)">The green × is the optimum, f* = ' + FSTAR.toFixed(3) + '.</span>';
   }
 
   [].forEach.call(host.querySelectorAll('[data-r]'), function (b) {

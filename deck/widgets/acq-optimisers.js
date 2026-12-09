@@ -1,6 +1,6 @@
 /* ============================================================
    widget: acq-optimisers
-   The inner problem of Bayesian optimisation, x_{t+1} = argmax a_t(x),
+   The inner problem of Bayesian optimisation, x_{t+1} = argmax α_t(x),
    drawn on one real Expected-Improvement surface: a GP on twenty
    observations in [0,1]^2, EI against the best of them. The surface is
    what the source deck (pp. 209-212) warns about — flat almost
@@ -15,7 +15,7 @@
      cma      CMA-ES (Hansen & Ostermeier 2001), rank-mu estimation as on
               the source's p. 148: sample, select, re-fit the Gaussian
 
-   Every mode counts its evaluations of a_t, because that is the
+   Every mode counts its evaluations of α_t, because that is the
    resource being spent — cheap, but not free.
    ============================================================ */
 IE437.widget('acq-optimisers', function (host, opts) {
@@ -64,7 +64,7 @@ IE437.widget('acq-optimisers', function (host, opts) {
   for (q = 0; q < n; q++) K[q][q] += SN * SN;
   var LC = chol(K), ALPHA = solveLT(LC, solveL(LC, Y)), FPLUS = Math.max.apply(null, Y);
 
-  var NEVAL = 0;                           /* every call is one evaluation of a_t */
+  var NEVAL = 0;                           /* every call is one evaluation of α_t */
   function acq(x, wantGrad) {
     NEVAL++;
     var kx = new Float64Array(n), i, mu = 0;
@@ -110,16 +110,16 @@ IE437.widget('acq-optimisers', function (host, opts) {
 
   /* ---------- layout ---------- */
   var TITLES = {
-    surface: 'The inner problem — a_t(x) on [0,1]²',
+    surface: 'The inner problem — <span style="text-transform:none">α<sub>t</sub></span>(x) on [0,1]²',
     grad: 'Gradient ascent, from many starts',
     direct: 'DIRECT — divide the rectangles',
     cma: 'CMA-ES — move a Gaussian'
   };
   var SIDE = {
-    surface: 'a_t along the slice',
-    grad: 'a_t at each start, per ascent step',
+    surface: '<span style="text-transform:none">α<sub>t</sub></span> along the slice',
+    grad: '<span style="text-transform:none">α<sub>t</sub></span> at each start, per ascent step',
     direct: 'every box: size vs value at its centre',
-    cma: 'best a_t found vs evaluations'
+    cma: 'best <span style="text-transform:none">α<sub>t</sub></span> found vs evaluations'
   };
   host.innerHTML =
     '<div class="wbar"><span class="wt">' + TITLES[MODE] + '</span><span class="wspacer"></span>' +
@@ -127,18 +127,21 @@ IE437.widget('acq-optimisers', function (host, opts) {
     '</div>' +
     '<div class="wbody" style="flex-direction:row;gap:18px;align-items:center;justify-content:center">' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:3px">' +
-    '<div class="wlabel">EI surface a_t(x) · crosses = experiments so far</div><div data-c1></div></div>' +
+    '<div class="wlabel">EI surface <span style="text-transform:none">α<sub>t</sub></span>(x) · crosses = experiments so far</div><div data-c1></div></div>' +
     '<div style="display:flex;flex-direction:column;align-items:center;gap:3px">' +
     '<div class="wlabel">' + SIDE[MODE] + '</div><div data-c2></div></div>' +
-    '<div style="width:300px;display:flex;flex-direction:column;gap:9px">' +
-    '<div data-num style="font:400 12.5px/1.75 var(--sans);color:var(--ink2)"></div>' +
+    '<div style="width:' + (opts && opts.scale ? 400 : 300) + 'px;display:flex;flex-direction:column;gap:9px">' +
+    '<div data-num style="font:400 12.5px/' + (opts && opts.scale ? 1.45 : 1.75) + ' var(--sans);color:var(--ink2)"></div>' +
     '<div data-note style="font:400 12px/1.55 var(--sans);color:var(--ink3);' +
-    'border-top:1px solid rgba(22,24,29,.12);padding-top:9px;min-height:96px"></div></div></div>';
+    'border-top:1px solid rgba(22,24,29,.12);padding-top:9px;min-height:' + (opts && opts.scale ? 56 : 96) + 'px"></div></div></div>';
 
   var W1 = 232, H1 = 232, W2 = 272, H2 = 200;
   var sv1 = IE437.svg(W1, H1), sv2 = IE437.svg(W2, H2);
   host.querySelector('[data-c1]').appendChild(sv1);
   host.querySelector('[data-c2]').appendChild(sv2);
+  /* opts.scale shrinks the drawings by CSS on a slide that also carries a paper card or long prose */
+  if (opts && opts.scale) [[sv1, W1, H1], [sv2, W2, H2]].forEach(function (a) {
+    a[0].style.width = Math.round(a[1] * opts.scale) + 'px'; a[0].style.height = Math.round(a[2] * opts.scale) + 'px'; });
   var M = 22, SZ = W1 - M - 8;             /* map square */
   var PX = function (u) { return M + u * SZ; };
   var PY = function (v) { return 6 + (1 - v) * SZ; };
@@ -240,15 +243,15 @@ IE437.widget('acq-optimisers', function (host, opts) {
       var xs = [], ys = [], k;
       for (k = 0; k <= 200; k++) { xs.push(k / 200); ys.push(acq([k / 200, y])); }
       NEVAL = 0;
-      var P = panel([0, 1], [0, Math.ceil(AMAX * 100) / 100], 'x₁  (at the slice x₂)', 'a_t', { ticks: [0, 0.5, 1], f: String });
+      var P = panel([0, 1], [0, Math.ceil(AMAX * 100) / 100], 'x₁  (at the slice x₂)', 'α_t', { ticks: [0, 0.5, 1], f: String });
       poly(P, xs, ys, AMBER, 2);
       var flat = ys.filter(function (v) { return v < 0.02 * AMAX; }).length / ys.length;
       host.querySelector('[data-l]').textContent = y.toFixed(2);
       readout([
         '<b>' + n + '</b> experiments so far, best f⁺ = <b>' + FPLUS.toFixed(3) + '</b>',
-        'max a_t on the map <b>' + f3(AMAX) + '</b>',
-        '<span style="color:' + AMBER + '">on this slice</span>, a_t &lt; 2% of the max on <b>' + Math.round(100 * flat) + '%</b>'
-      ], 'Cheap to evaluate — one GP prediction, O(<i>n</i>²) — but <b>flat almost everywhere</b>: wherever the GP is sure a point cannot beat f⁺, both a_t and its gradient are ≈ 0. The peaks are narrow and several. The dashed ring is the true maximiser.');
+        'max α<sub>t</sub> on the map <b>' + f3(AMAX) + '</b>',
+        '<span style="color:' + AMBER + '">on this slice</span>, α<sub>t</sub> &lt; 2% of the max on <b>' + Math.round(100 * flat) + '%</b>'
+      ], 'One evaluation of α<sub>t</sub> is one GP prediction, O(<i>n</i>²).<br>The surface is <b>flat almost everywhere</b>, with a few narrow peaks.<br>α<sub>t</sub> and its gradient are ≈ 0 where the GP is sure that f⁺ cannot be beaten.<br>The dashed ring is the true maximiser.');
     };
     var dialS = IE437.slider(host.querySelector('[data-sl]'), {
       bare: true, min: 0, max: SL.length - 1, step: 1, value: si, on: function (v) { si = v; drawS(); }
@@ -275,7 +278,7 @@ IE437.widget('acq-optimisers', function (host, opts) {
     var drawG = function () {
       map();
       var it = Math.min(gs * PER, LONG), picked = gs === NSG;
-      var P = panel([0, LONG], [0, Math.ceil(AMAX * 100) / 100], 'ascent step', 'a_t',
+      var P = panel([0, LONG], [0, Math.ceil(AMAX * 100) / 100], 'ascent step', 'α_t',
         { ticks: [0, Math.round(LONG / 2), LONG], f: String });
       E('line', { x1: P.x(it), y1: P.T0, x2: P.x(it), y2: P.B0, stroke: INK, 'stroke-opacity': .25,
         'stroke-dasharray': '2 3' }, sv2);
@@ -301,10 +304,10 @@ IE437.widget('acq-optimisers', function (host, opts) {
       });
       if (picked) { star(runs[bestK].path[runs[bestK].path.length - 1], RED); trueMark(); }
       var note;
-      if (gs === 0) note = 'Six starting points (filled dots). From each, repeat <b>x ← x + η∇a<sub>t</sub>(x)</b>: step uphill along the gradient. Press → to take the first steps.';
-      else if (!picked && it < LONG) note = '<b>Ascent step ' + it + '</b>: every start moves uphill at once. A run stops where ∇a<sub>t</sub> ≈ 0 — a <b>local</b> maximum. The grey start is on the flat plain, so it never moves.';
-      else if (!picked) note = 'All runs have stopped, on <b>different local maxima</b> — the right panel shows each levelling off at its own height. Press → to choose.';
-      else note = 'Keep the <b>best end point</b> as x<sub>t+1</sub> (★); the dashed ring is the true maximiser. Only one start of six reached it, which is why we use many starts. (BoTorch picks the starts as the best of many cheap random samples, so fewer land on the plain.)';
+      if (gs === 0) note = 'The filled dots are six starting points.<br>Each start repeats <b>x ← x + η∇α<sub>t</sub>(x)</b> and steps uphill.<br>Press → to take the first steps.';
+      else if (!picked && it < LONG) note = '<b>Ascent step ' + it + '</b> moves every start uphill at once.<br>A run stops at a <b>local</b> maximum, where ∇α<sub>t</sub> ≈ 0.<br>The grey start is on the flat plain, so it never moves.';
+      else if (!picked) note = 'All runs have stopped on <b>different local maxima</b>.<br>The right panel shows each run levelling off at its own height.<br>Press → to choose.';
+      else note = 'The <b>best end point</b> ★ becomes x<sub>t+1</sub>.<br>Only one start of six reached the true maximiser in the dashed ring.<br>Many starts are needed for that reason.';
       readout([rows.join('')], note);
     };
     drawG();
@@ -389,7 +392,7 @@ IE437.widget('acq-optimisers', function (host, opts) {
 
       /* right: size vs value, the hull, and the selected boxes */
       var sizes = bs.map(sizeOf), smax = 0.75;
-      var P = panel([0.004, smax], [0, Math.ceil(AMAX * 100) / 100], 'box size d  (log)', 'a_t at the centre',
+      var P = panel([0.004, smax], [0, Math.ceil(AMAX * 100) / 100], 'box size d  (log)', 'α_t at the centre',
         { ticks: [0.01, 0.1, 0.7], f: String }, true);
       bs.forEach(function (b, k) {
         E('circle', { cx: P.x(sizes[k]), cy: P.y(b.v), r: selSet[k] ? 4 : 2.4,
@@ -401,16 +404,16 @@ IE437.widget('acq-optimisers', function (host, opts) {
 
       readout([
         'iteration <b>' + ds + '</b> · <b>' + bs.length + '</b> boxes',
-        '<b>' + h.ne + '</b> evaluations of a_t (one per centre)',
+        '<b>' + h.ne + '</b> evaluations of α<sub>t</sub> (one per centre)',
         '<span style="background:' + YELLOW + ';padding:0 3px">next to divide</span> <b>' + h.sel.length + '</b>',
         'best centre <b>' + f3(bestB.v) + '</b> = ' + pct(bestB.v) + ' of max'
       ], ds === 0
-        ? 'One box, one evaluation at its centre. Each → divides every <b>potentially optimal</b> box into thirds, along its longest side.'
+        ? 'The search starts with one box and one evaluation at its centre.<br>Each → cuts every <b>potentially optimal</b> box into thirds along its longest side.'
         : ds < 4
-        ? 'A box is potentially optimal if, for <i>some</i> slope K, its optimistic bound a(c)+K·d beats every other box. Those are the boxes on the <b>upper-right hull</b> of the right panel: the best at each size.'
+        ? 'A box is potentially optimal if its bound a(c)+K·d beats every other box for <i>some</i> slope K.<br>These boxes form the <b>upper-right hull</b> of the right panel.<br>Each is the best box of its size.'
         : ds < NSTEP
-        ? 'Small K favours the <b>best centre</b> (local refinement); large K favours the <b>biggest box</b> (global search). DIRECT takes every K at once, so it never commits to one. Watch the boxes shrink over the peaks while the plains stay coarse.'
-        : 'Boxes are finest where a_t is high, and every region was still sampled at least coarsely. No gradient was used — only values — but the count grows fast with dimension.');
+        ? 'A small K favours the <b>best centre</b> and refines locally.<br>A large K favours the <b>biggest box</b> and searches globally.<br>DIRECT uses every K at once, so it never commits to one.'
+        : 'The boxes are finest where α<sub>t</sub> is high.<br>Every region was still sampled at least coarsely.<br>DIRECT used values only, but its count grows fast with dimension.');
     };
     drawD();
     return {
@@ -480,7 +483,7 @@ IE437.widget('acq-optimisers', function (host, opts) {
       E('circle', { cx: PX(G.mnew[0]), cy: PY(G.mnew[1]), r: 3.5, fill: AMBER }, sv1);
       if (cs === NG2) { star(G.best.x, RED); trueMark(); }
 
-      var P = panel([0, GENS[NG2].ne], [0, Math.ceil(AMAX * 100) / 100], 'evaluations of a_t', 'best a_t so far',
+      var P = panel([0, GENS[NG2].ne], [0, Math.ceil(AMAX * 100) / 100], 'evaluations of α_t', 'best α_t so far',
         { ticks: [0, 36, 72, 108], f: String });
       var cu = curve.filter(function (p) { return p[0] <= G.ne; });
       poly(P, cu.map(function (p) { return p[0]; }), cu.map(function (p) { return p[1]; }), AMBER, 2);
@@ -489,15 +492,15 @@ IE437.widget('acq-optimisers', function (host, opts) {
 
       readout([
         'generation <b>' + (cs + 1) + '</b> · λ = ' + LAMB + ' samples, μ = ' + MU + ' kept',
-        '<b>' + G.ne + '</b> evaluations of a_t',
+        '<b>' + G.ne + '</b> evaluations of α<sub>t</sub>',
         'best so far <b>' + f3(G.best.v) + '</b> = ' + pct(G.best.v) + ' of max'
       ], cs === 0
-        ? '<b>Sample</b> λ points from the grey Gaussian N(m, C); <b>select</b> the μ best (blue); <b>re-fit</b> the Gaussian to them (amber): the mean moves toward them and C takes their shape. On the plain the ranking is nearly a coin toss, so the first moves are slow.'
+        ? '<b>Sample</b> λ points from the grey Gaussian N(m, C).<br><b>Select</b> the μ best, shown in blue.<br><b>Refit</b> the Gaussian to them, shown in amber.<br>The first moves are slow, because the ranking on the plain is nearly random.'
         : cs < 4
-        ? 'The ellipse <b>stretches along</b> the direction the good samples lie and <b>shrinks across</b> it — the covariance learns the local shape of a_t without any gradient.'
+        ? 'The ellipse <b>stretches along</b> the line of the good samples and <b>shrinks across</b> it.<br>The covariance learns the local shape of α<sub>t</sub> without any gradient.'
         : cs < NG2
-        ? 'As the good samples cluster, the Gaussian contracts onto one peak. A sample that falls outside the box is simply redrawn.'
-        : 'Converged: a small Gaussian on one peak; the best sample is x<sub>t+1</sub> (★). One Gaussian can also settle on a <i>lesser</i> peak — other seeds do here — so practical use adds <b>restarts</b>. It searched with a <b>distribution over inputs</b>, the idea Lecture 6 turns into a generative model over designs.');
+        ? 'The Gaussian contracts onto one peak as the good samples cluster.<br>A sample outside the box is redrawn.'
+        : 'The search has converged to one small Gaussian.<br>The best sample ★ becomes x<sub>t+1</sub>.<br>One Gaussian can settle on a <i>lesser</i> peak, so practice adds <b>restarts</b>.');
     };
     drawC();
     return {
