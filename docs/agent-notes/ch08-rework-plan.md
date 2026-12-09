@@ -175,3 +175,55 @@ moved, and the gap between them grows because the target is twice the estimate (
 four presses: 1, 1.50, 2.24, 3.34, 5.00). The table, Monte Carlo and on-policy cases are one caption
 line and the note. No toggles, no run button, no second panel. The lesson: a demo shows one
 mechanism; even a comparison beside it was one thing too many here.
+
+## Whole-course pass, second pass: titles, trackers and every sentence (2026-12-08)
+
+Done in Stage 2 of `whole-course-pass.md` Part F (F4 item 2), in one session with Ch 9, under the
+sentence contract S1–S8 and the decisions of F7. Nothing else was re-cut: the backup trees, the
+seven algorithm boxes, the derivations, the ladders and the widgets are as they were. Not committed.
+
+- *Titles (A2, S7).* Every figurative title went: "Bias and variance — the ledger" is "the Monte
+  Carlo target against the TD target"; "The tax, paid" and "The tax, seen" are "ε-soft policies —
+  every action keeps a minimum probability" and "Exploration in the corridor — the greedy agent never
+  finds the +5"; "Check — the price of exploring" is "what a fixed ε converges to"; "The wall — a
+  table cannot hold the world" is "Large state spaces — a table holds no value for an unseen state";
+  "The wall ahead" is "What Lecture 9 takes up — a max over a continuous action space"; "The map,
+  filled" is "Two choices sort the methods — bootstrap or not, and whose value is learnt". The
+  question title "Why not estimate Q* directly?" became "Model-free RL — estimate Q* without the
+  model"; noun-phrase titles ("The arena", "Same data, different target", "The problem the cliff
+  poses") state their claim.
+- *Trackers (F7 decision 2).* The four "Act n on the map" slides are gone (80 → 76 slides). The
+  map (`rl-roadmap`, no cell lit) is shown once, on the Learning route slide, whose caption says
+  where each act sits; the "four words the map uses" (prediction, control, bootstrap, on- and
+  off-policy) moved there, and "Bring from Lecture 7" moved to its note. The act questions were
+  already on the `## Act n` dividers; Q1 and Q2 were rewritten as direct questions. The opener is
+  "Lecture 7 computed every backup from a given model". "The map, filled" stays at the end of Act 3
+  because its picture changes there (three cells lit) and its caption says what the cells mean; the
+  closing lineage slide is "What this lecture changed — the model, the wait and the table".
+- *Sentences (S1–S8).* Every visible sentence read once, slide by slide: captions, keypoints,
+  `small` blocks, formula labels ("**X** — …" labels became sentences: "**The TD(0) update**
+  evaluates a policy from one step"), paper cells (each now a sentence with a subject), quiz stems,
+  options and explanations, algorithm-box margins and footers, the closing and standout lines, the
+  ladder plates' notes, the red annotations inside the derivations, and the front matter's tagline
+  and blurb. Semicolons, intra-sentence dashes and colon-joined second clauses became two
+  sentences; fragments ("Ten arms, two hundred fresh bandits, a thousand pulls") got a subject and
+  a verb; the colloquial and figurative phrases went ("a detour", "the exploration tax", "learn a
+  guess from a guess", "for an honest reason", "a target that runs away" in a title, "the clean
+  extreme", "one loop holds the whole lecture"). Asides that did not fit moved to the presenter
+  note (the random walk's true values i/6, the triad's "take away any one leg" cases, "the greedy
+  limit is optimal when ε decays", the bandit prediction prompt).
+- *Measured* (a corrected counter, `_s89.mjs`, that also skips multi-line display maths, which
+  `_sentences.mjs` reads as prose after an `\end{aligned}$$` line): 349 → 374 visible sentences,
+  mean 13.1 → 11.9 words, over 20 words 16 % → 6 %, over 25 words 23 → 0, intra-sentence dash
+  22 → 0, semicolon 44 → 0, colloquial hits 12 → 0, fronted 8.6 % → 4.5 % (the rest are gerund
+  subjects, quiz options starting "Because" and short conditions). `_wrap.mjs` 0 / 0. Density mean
+  67 visible words (max 227 on the soft-improvement proof, whose maths the counter reads as words;
+  6 slides over 110, all derivations, card slides or the reading guide).
+- *QA.* The first walk after the rewrite flagged twelve slides overflowing by 5 to 75 px: splitting
+  one sentence into two adds a caption or keypoint line, and a formula label that became a sentence
+  plus a line break adds another. Fixed by merging back into one sentence where the two clauses
+  share a subject, moving a cue to the note, and dropping the TD slide's subtitle that repeated its
+  title. Final walk: 76 slides, every press, nothing past the footer, no overlapping blocks, no
+  console error.
+- *Left as it was.* The `::: block The extreme case` on the off-policy slide is a statement, not an
+  algorithm, and stays a block. Presenter notes were not rewritten except where text moved in.
