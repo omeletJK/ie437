@@ -1133,3 +1133,25 @@ guarantees — the policy's value is not overstated", with no reference to the p
 example, the two limits (an unseen action sinks without bound; a table, not features) and "a critic
 that understates can be compared safely" moved to the notes. The `pushpull` mode stays in
 `offline-pictures.js`, unmounted.
+
+## Revision — the sentence contract, every visible sentence (2026-12-08)
+
+The whole-course pass, Part F, Stage 3 (`whole-course-pass.md` F2, F7 decision 4): sentences only,
+nothing structural. Every visible string was read and about 180 lines were rewritten by hand under
+S1–S8: the 28 prose semicolons became two sentences or one clause (two remain, between two
+assignments inside an algorithm line); the six sentences over 25 words were cut; fronted clauses
+went from 10% to 3% of non-cell sentences ("Here it is asked…", "With a sequence, …", "So the
+objective…" now open on their subject); the rhetorical "Can the backup be written…?" became a
+statement; verbless captions ("Left: the value…", "The slice: …", "One logged episode, and…") got
+a subject and a verb; figurative words left the visible text ("climbs", "sinks", "lands",
+"unlearns", "the price is", "the whole story") and the four "… is the dial" titles now state what
+the setting does. Paper cells are sentences without semicolons; footers with two remarks became
+two footer lines. Three asides moved to notes (the shift's near-determinism, "the first term is
+Lecture 8's fit", the improvement step of the SARSA-on-the-log slide), plus Lecture 4's sign turn
+on the pessimism slide. Measured with `_s3flag.mjs` (non-cell sentences; `_sentences.mjs` loses
+track of `$$` blocks that close on a line of their own and undercounts): semicolons 28 → 2,
+over 25 words 6 → 0, dashes 0, colloquial 1 → 0, fronted 10% → 3%, mean 14.8 → 14.7 words.
+Wrap 0 / 0 after seven paper cells, one title and the closing line were shortened. Walk: 93
+slides, 0 console errors, the same three flags as the committed deck (two wide formulas, slides
+32 and 37, and the expectile derivation's frag box, slide 61; all in untouched maths). Density
+by `_density.mjs` 99 mean before and after, slides over 110 visible words 26 → 27.

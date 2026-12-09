@@ -2,15 +2,15 @@
 ch: 12
 title: Offline Reinforcement Learning
 subtitle: Learn a policy from a log that will not grow
-tagline: Lectures 8 to 11 learned by acting; *this lecture learns from what was already done.*
+tagline: Lectures 8 to 11 learned by acting, and *this lecture learns from what was already done.*
 blurb: >-
-  The log was collected by someone else and no new transition will arrive. Run Lecture 8's
-  Q-learning on it and the value climbs without bound: the target reads actions nobody took,
-  the max picks the most optimistic guess, and nothing corrects it. It is Lecture 5's failure
-  with an action in place of a design, and the first two repairs are Lecture 6's and Lecture 5's:
-  keep the policy where the log is, and lower the value where the log has no data. Then what
-  time adds, a backup that never asks about an unseen action, and how to know a policy is good
-  before it runs. The heater of Lectures 9 to 11 runs through every question, with a log left
+  The log was collected by someone else, and no new transition will arrive. Lecture 8's
+  Q-learning on this log drives the value up without bound. Its target reads actions nobody
+  took, the max picks the most optimistic guess, and nothing corrects it. This is Lecture 5's
+  failure with an action in place of a design. The first two repairs come from Lectures 6 and 5:
+  keep the policy where the log is, and lower the value where the log has no data. The lecture
+  then shows what time adds, a backup that never reads an unseen action, and how to judge a
+  policy before it runs. The heater of Lectures 9 to 11 runs through every question, with a log left
   by two shifts.
 course: IE437 · Data-Driven Decision Making and Control
 author: Jinkyoo Park
@@ -111,14 +111,14 @@ Lecture 0's given-ledger has a row called the right to query. It went dark in Le
 ::: lede
 Run what we have on a log and find the term that fails.
 Then keep the policy where the log is, lower the value where the log has no data, and evaluate the result from the log.
-Four questions, and each opens on what the one before it leaves.
+Each of the four questions starts from what the previous one leaves open.
 :::
 
 ::: reveal
 ::: keypoint
 The heater of Lectures 9 to 11 runs through all four questions: $x_{t+1}=x_t+u_t$, cost $x^2+u^2$, discount $0.9$.
-Its best gain is $0.588$ under that discount, and Lecture 9's $0.618$ without it.
-==This time nobody may touch it: there is a log of 240 transitions left by two shifts, and nothing else.==
+Its best gain is $0.588$ under that discount and $0.618$ without it, as in Lecture 9.
+==This time nobody may run it, and the learner has only a log of 240 transitions from two shifts.==
 :::
 :::
 
@@ -138,18 +138,18 @@ Watch it fail, and find the one term that causes it.
 ### The heater's log — two shifts, 240 transitions, and no more
 ::: widget log-pictures {"mode":"plane","intro":true}
 Each dot is one logged step of the heater: its state on the horizontal axis, the action the shift took on the vertical one.
-The night shift corrects gently and the day shift more firmly, and each does nearly the same thing at the same state.
+The night shift corrects gently, and the day shift corrects more firmly.
 :::
 
 ::: reveal
 ::: keypoint
 Every demo of this lecture learns from these 240 transitions and from nothing else.
-==The red line is the best gain, $0.588$: no shift ran it, and the learner never sees it.==
+==The red line marks the best gain $0.588$, which no shift ran and the learner never sees.==
 :::
 :::
 
 ::: note
-The system is the heater of Lectures 9, 10 and 11, the truth in deck/widgets/_heater.js unchanged: x' = x + u inside the band |x| ≤ 1.2, reward −(x² + u²), discount 0.9, optimal gain 0.588. The log, stated once and used everywhere (deck/widgets/_offlinelog.js): a night shift with u = −0.15x and a day shift with u = −0.40x, noise sd 0.04, ten episodes each of twelve steps from starts uniform in the band, 240 transitions (x, u, r, x', and the action the same shift took next). True returns, the mean discounted return over 24 starts in the band: night shift −1.584, day shift −0.929, the optimum −0.860. A log from two operators of different quality is close to D4RL's mixed logs (its medium-expert logs mix an expert with a mediocre policy; here the better shift is good, not optimal). The logged states run from about −0.5 to 1.2 and most of them sit near the set-point, because both shifts regulate: there the two shifts cannot be told apart, and the two rules show as two lines only further out. A real regulator's log looks the same. Two things to say: each shift is nearly deterministic, so at a given state the log holds two clusters of actions and nothing between or beyond them; and the best gain, 0.588, lies beyond the day shift's, so a learner has something to find. The colour code is Lecture 11's: green the data and the operator, blue whatever is learned from it, red the truth.
+The system is the heater of Lectures 9, 10 and 11, the truth in deck/widgets/_heater.js unchanged: x' = x + u inside the band |x| ≤ 1.2, reward −(x² + u²), discount 0.9, optimal gain 0.588. The log, stated once and used everywhere (deck/widgets/_offlinelog.js): a night shift with u = −0.15x and a day shift with u = −0.40x, noise sd 0.04, ten episodes each of twelve steps from starts uniform in the band, 240 transitions (x, u, r, x', and the action the same shift took next). True returns, the mean discounted return over 24 starts in the band: night shift −1.584, day shift −0.929, the optimum −0.860. A log from two operators of different quality is close to D4RL's mixed logs (its medium-expert logs mix an expert with a mediocre policy; here the better shift is good, not optimal). The logged states run from about −0.5 to 1.2 and most of them sit near the set-point, because both shifts regulate: there the two shifts cannot be told apart, and the two rules show as two lines only further out. A real regulator's log looks the same. Two things to say: each shift does nearly the same thing at the same state, so each is nearly deterministic, so at a given state the log holds two clusters of actions and nothing between or beyond them; and the best gain, 0.588, lies beyond the day shift's, so a learner has something to find. The colour code is Lecture 11's: green the data and the operator, blue whatever is learned from it, red the truth.
 :::
 
 ### First answer — copy the operator
@@ -158,13 +158,13 @@ $$\begin{aligned}
 \end{aligned}$$
 
 ::: widget log-pictures {"mode":"plane","clone":true,"scale":0.9}
-The blue line is the clone: the one gain that fits the actions of both shifts best.
+The blue line is the clone, the single gain that best fits the actions of both shifts.
 :::
 
 ::: reveal
 ::: keypoint
-Cloning reads the actions and never the reward.
-==It returns the log's average behaviour: here a gain between the two shifts, worse than the day shift alone.==
+Behaviour cloning reads the actions and ignores the reward.
+==It returns the log's average behaviour, a gain between the two shifts that is worse than the day shift's.==
 :::
 :::
 
@@ -175,13 +175,13 @@ The clone's gain is 0.256 and its true return −1.150, against −0.929 for the
 ### What a log can give that copying cannot — stitching
 ::: widget offline-stitch {"seed":3}
 Two logged routes from S to G cross at M, and each is cheap on one half and expensive on the other.
-Cloning reproduces a logged route, and the backup joins the two cheap halves.
+Behaviour cloning reproduces one logged route, and the backup joins the two cheap halves.
 :::
 
 ::: reveal
 ::: keypoint
-Nobody drove the joined route, and somebody drove every step of it.
-==This is what a reward and a backup add to copying, and the reason to accept the difficulty that follows.==
+Nobody drove the joined route, but somebody drove every step of it.
+==Stitching is what a reward and a backup add to copying, and it justifies the difficulty that follows.==
 :::
 :::
 
@@ -194,8 +194,8 @@ Both logged routes cost 7; cloning costs 7 whether it copies the more common act
 
 ::: paper
 - Why it is here | Most benchmark scores quoted in this lecture were measured on these logs.
-- What it is | Fixed logs for simulated robots, named by who collected them; a score of 0 is a random policy, 100 an expert.
-- Why it matters | The common benchmark from 2020 to 2024; OGBench (2025) is its successor for long tasks.
+- What it is | Fixed robot logs, named by their collector, scored 0 for random and 100 for expert.
+- Why it matters | It was the benchmark from 2020 to 2024, and OGBench now serves long tasks.
 :::
 
 ::: table center
@@ -220,13 +220,13 @@ The normalised score is 100 × (score − random) / (expert − random), so scor
   ! [learn] fit $Q_w(s,a)$ to $y=r+\gamma\,\red{\max_{a'}Q_w(s',a')}$ // Lecture 8's target, unchanged
 [read off] the policy $\pi(s)=\argmax_a Q_w(s,a)$
 ---
-Lecture 8's deep Q-learning box without its act and store lines: nothing here acts in the system
+This is Lecture 8's deep Q-learning box without its act and store lines, so nothing here acts in the system
 :::
 
 ::: reveal
 ::: keypoint
-Nothing in the update needs the environment, so it runs.
-==Watch the red term: it is the only part of the target the log did not measure.==
+The update never needs the environment, so the code runs on the log.
+==The red term is the only part of the target that the log did not measure.==
 :::
 :::
 
@@ -234,16 +234,16 @@ Nothing in the update needs the environment, so it runs.
 Lecture 8's deep Q-learning box has six lines inside its loop: act, store, sample, target, learn, copy the frozen network every C steps. The first two are gone and the replay buffer is the log; the frozen copy is left out of this box for brevity. In theory any off-policy method can be trained this way; in practice it fails, and the next slide runs it. On the heater the critic is a small network whose last layer is fitted (150 fixed random ReLU features of (x, u), least squares with a weak regulariser), the max is over 51 actions from −2.5 to 2.5, and one sweep is one full fit: fitted Q iteration, the batch form of Lecture 8's update.
 :::
 
-### It does not work — the value climbs and the policy fails
+### It does not work — the value grows without bound and the policy fails
 ::: widget log-heater {"mode":"naive"}
-Left: the value the critic promises from the start states, sweep by sweep, on a logarithmic axis.
-Right: what the heater truly earns under the critic's greedy policy.
+The left panel shows the value the critic promises from the start states, sweep by sweep, on a logarithmic axis.
+The right panel shows what the heater truly earns under the critic's greedy policy.
 :::
 
 ::: reveal
 ::: keypoint
 The critic's promise grows without bound as the sweeps go on, and the heater it controls does far worse than either shift.
-==Switch to a log that tried many actions and the same code works: the failure is in what the log left out.==
+==The same code works on a log that tried many actions, so the failure lies in what this log left out.==
 :::
 :::
 
@@ -257,18 +257,18 @@ Checked in node (2026-12-02). Promised value, the mean over the 24 starts of max
 ::: paper
 - Why it is here | The heater's failure, measured on a standard benchmark with a standard algorithm.
 - What it is | Soft actor-critic on logged HalfCheetah data, a thousand to a million transitions.
-- Why it matters | The log held expert data and was large; the cause is not too little data.
+- Why it matters | The log held expert data and was large, so too little data is not the cause.
 :::
 
 ::: widget offline-pictures {"mode":"explosion","scale":0.9}
-Left: the return the learned policy earns.
-Right: the value its critic reports, on a logarithmic axis.
+The left panel shows the return that the learned policy earns.
+The right panel shows the value its critic reports, on a logarithmic axis.
 :::
 
 ::: reveal
 ::: keypoint
 The policy is poor at every size of log, and the critic reports values no policy could earn.
-==A thousand times more logged transitions leave the gap as it was.==
+==A thousand times more logged transitions leave the gap unchanged.==
 :::
 :::
 
@@ -278,14 +278,14 @@ The curves are the shape of the paper's Figure 1, not its data: average return b
 
 ### Why — the target reads actions nobody took
 ::: widget backup-tree {"mode":"offline"}
-One row of the log, drawn as Lecture 8's backup: what was measured, and what the target reads on top of it.
+One row of the log is drawn as Lecture 8's backup: the measured part, and what the target reads on top of it.
 :::
 
 ::: reveal
 ::: keypoint
 The transition was measured, and the action the max picks at $s'$ was not.
 In Lecture 8 the red edges were read now and tried at the next step.
-==On a log nobody ever tries them.==
+==Nobody ever tries them on a log.==
 :::
 :::
 
@@ -293,23 +293,23 @@ In Lecture 8 the red edges were read now and tried at the next step.
 The picture is Lecture 8's Q-learning tree. There the thin red edges were "read for the target, not executed", and the last press executed one of them, ε-greedily: the value that was read got tested at the next step. Here the log holds one of the three actions at s' at most, and the max is free to prefer another. CMU's undergraduate course labels the same picture "given" for (s, a, r, s') and "generated" for a'. BEAR calls the actions out-of-distribution and the result bootstrapping error; BCQ calls it extrapolation error.
 :::
 
-### On one state — the max lands where the fit is wrong
+### At one state — the max picks the action where the fit is wrong
 {sub: Fujimoto, Meger and Precup, “Off-Policy Deep Reinforcement Learning without Exploration” · ICML 2019}
 
 ::: paper
 - Why it is here | It names the cause: a value at an action the log does not hold is an extrapolation.
 - What it is | An early deep method built for a fixed log, with the experiments that show the failure.
-- Why it matters | Extrapolation error became a standard name for the cause; its repair is in Q2.
+- Why it matters | Its term, extrapolation error, became the standard name for the cause, and Q2 repairs it.
 :::
 
 ::: widget log-pictures {"mode":"slice","variant":"naive","scale":0.85}
-The slice: the heater's critic at the state $x=1$ after five sweeps, its value for every action, with the eight logged actions and the truth.
+The slice plots the critic's value against the action at $x=1$ after five sweeps, with the eight logged actions and the truth.
 :::
 
 ::: reveal
 ::: keypoint
-Away from the logged actions nothing constrains the fit, the max picks its highest point, and the backup copies that value one state back.
-==Each of the three is harmless alone, and together they are the failure of the last three slides.==
+Nothing constrains the fit away from the logged actions, the max picks its highest point, and the backup copies that value one state back.
+==Each of the three is harmless alone, but together they cause the failure of the last three slides.==
 :::
 :::
 
@@ -319,7 +319,7 @@ This is the chapter's one figure for the failure and for every repair: the fitte
 
 ### Online the next sample corrects the error, and offline nothing does
 ::: widget log-pictures {"mode":"slice","variant":"online"}
-The same critic and its highest point: online, the policy tries the action the critic rates highest.
+The same critic is drawn with its highest point, and online the policy tries the action that the critic rates highest.
 :::
 
 ::: reveal
@@ -335,13 +335,13 @@ Off-policy learning was hard already in Lecture 8; this is not that difficulty, 
 
 ### This is Lecture 5's failure, with an action for a design
 ::: widget log-pictures {"mode":"onestep"}
-Left, Lecture 5: a surrogate fitted to fifteen designs, and an optimiser.
-Right, today: a critic fitted to a log, and the max.
+The left panel is Lecture 5's surrogate, fitted to fifteen designs, and its optimiser.
+The right panel is today's critic, fitted to a log, and the max.
 :::
 
 ::: reveal
 ::: keypoint
-A model fitted on fixed data, and an optimiser that goes where the model is wrong.
+Both have a model fitted on fixed data and an optimiser that goes where the model is wrong.
 ==Lecture 5 called the optimiser an adversary, and here the adversary is the max in the target.==
 :::
 :::
@@ -352,14 +352,14 @@ Lecture 5's slide "The optimiser is an adversary", and its signed bound: the los
 
 ### What time adds — the selected error is copied into every earlier state
 ::: widget offline-pictures {"mode":"chain","scale":1.1}
-One logged episode, and at its last state the max over actions nobody took.
+The picture shows one logged episode, with the max over untried actions at its last state.
 The error the max selects enters the target of the state before it, and then of every state before that.
 :::
 
 ::: reveal
 ::: keypoint
 In Lecture 5 the surrogate's error was selected once, and the loss was paid once.
-==Here the same error is selected once and then copied, discounted but uncorrected, into every earlier value.==
+==Offline, the backup copies the selected error into every earlier value, and nothing corrects it.==
 :::
 :::
 
@@ -369,14 +369,14 @@ This is the first of three slides on what the horizon adds; the table three slid
 
 ### What time adds — the new policy reaches states the operator never visited
 ::: widget log-pictures {"mode":"states","scale":1.15}
-The states in the log, and the states a policy learned from it drives the heater to.
-At a state with no logged row the critic answers from nothing, and the policy acts on the answer.
+The picture compares the states in the log with the states to which a learned policy drives the heater.
+The critic answers from nothing at a state with no logged row, and the policy acts on that answer.
 :::
 
 ::: reveal
 ::: keypoint
 In Lecture 5 the model was asked at one design, the one we chose.
-==Here it is asked along the new policy's whole path, and the path leaves the log.==
+==Today the critic is asked along the new policy's whole path, and the path leaves the log.==
 :::
 :::
 
@@ -386,14 +386,14 @@ The state side of distributional shift: at deployment the new policy's state dis
 
 ### What time adds — there is more to gain than the best logged run
 ::: widget offline-pictures {"mode":"gain","scale":1.0}
-Left, Lecture 5: the most the data holds is its best design, and an optimiser can move a little past it.
-Right, today: two logged runs that each waste one leg, and the route the backup makes of their good legs.
+The left panel is Lecture 5, where an optimiser moves a little past the best design in the data.
+The right panel shows two logged runs that each waste one leg, and the route the backup builds from their good legs.
 :::
 
 ::: reveal
 ::: keypoint
-With one decision there is nothing to join, so Lecture 5 could only move a little past its best design.
-==With a sequence, the backup that copied the error on the first slide is the same backup that joins two runs into a better one.==
+One decision leaves nothing to join, so Lecture 5 could only move a little past its best design.
+==The backup that copied the error two slides back also joins two runs into a better one.==
 :::
 :::
 
@@ -414,7 +414,7 @@ Row three is the gain, and the reason to accept rows one and two. The diamond is
 ::: keypoint
 Offline design optimisation is this lecture's problem with a horizon of one.
 The first two repairs carry over from Lectures 5 and 6.
-==The three rows are why those two are not the whole story.==
+==The three rows show why those two repairs are not enough.==
 :::
 :::
 
@@ -431,7 +431,7 @@ y\;&=\;r+\gamma\,\underbrace{\max_{a'}}_{\substack{\textbf{Q2}\\[1pt] \text{who 
 ::: reveal
 ::: keypoint
 Limit where the policy looks, lower what the critic says where the log has no data, and check the result before it runs.
-==Lecture 6 closed on the first two: a generator decides where to look, a performance model decides what to trust.==
+==Lecture 6 closed on the first two: a generator decides where to look, and a performance model decides what to trust.==
 :::
 :::
 
@@ -442,14 +442,14 @@ The organising question is the NeurIPS 2020 tutorial's: what does the method mod
 ### Check — which action does Q-learning pick?
 {q: 1}
 
-::: quiz A log holds two rows: at $S_1$ the operator went **left** and received $+1$; at $S_2$ it went **right** and received $-1$.<br>Going left at $S_2$ truly pays $-10$, and nobody tried it.<br>A table of $Q$ starts at $0$ and is updated on the log alone.<br>What does the greedy policy do at $S_2$?
+::: quiz A log holds two rows: the operator went **left** at $S_1$ and received $+1$, and went **right** at $S_2$ and received $-1$.<br>Going left at $S_2$ truly pays $-10$, and nobody tried it.<br>A table of $Q$ starts at $0$ and is updated on the log alone.<br>What does the greedy policy do at $S_2$?
 - Right: $-1$ is the only value at $S_2$ that the log supports
 - Either one at random: both entries are uncertain
 - =Left: that entry was never updated, so it still holds $0$, and $0$ beats $-1$
 - Left: the log shows that going left paid $+1$ at $S_1$
 The unvisited entry keeps its starting value, and the max prefers it to a measured $-1$.
-Online the agent would go left once, receive $-10$ and correct the entry; on a log it never does.
-With a network in place of the table, the unvisited entry is whatever the fit says there: the slice, three slides back.
+Online the agent would go left once, receive $-10$ and correct the entry, but a log never does.
+A network in place of the table holds whatever the fit says there, as the slice showed earlier.
 :::
 
 ::: note
@@ -462,7 +462,7 @@ From Cornell's undergraduate robot-learning course (CS 4756, 2024), used there a
 ::: qstrip 2
 :::
 
-If the trouble is the actions nobody took, learn only from the ones somebody did.\
+The trouble lies in the actions nobody took, so learn only from the ones somebody did.\
 The methods start from copying and add one thing at a time.
 
 ### Copy only the good episodes
@@ -485,19 +485,19 @@ The first rung of the ladder from imitation, as Stanford's CS224R climbs it: clo
 {sub: Chen, Lu, Rajeswaran and six others, “Decision Transformer: Reinforcement Learning via Sequence Modeling” · NeurIPS 2021}
 
 ::: paper
-- Why it is here | Filtering throws episodes away; conditioning keeps them all and asks for the good ones.
+- Why it is here | Filtering throws episodes away, but conditioning keeps them all and asks for the good ones.
 - What it is | A sequence model that predicts each logged action from the return still to come and the state.
-- Why it matters | Offline RL as supervised learning, with no backup anywhere.
+- Why it matters | It turns offline RL into supervised learning, with no backup anywhere.
 :::
 
 ::: widget offline-pictures {"mode":"tokens","scale":0.9}
-One logged episode, written as the return still to come, the state and the action at each step.
+One logged episode is written as the return still to come, the state and the action at each step.
 :::
 
 ::: reveal
 ::: keypoint
 Train on every episode, then at run time ask for a high return and take the action the model predicts.
-==It is Lecture 6's G3 on a trajectory: an inverse map, asked for a score.==
+==It is Lecture 6's G3 on a trajectory, an inverse map that is asked for a score.==
 :::
 :::
 
@@ -505,15 +505,15 @@ Train on every episode, then at run time ask for a high return and take the acti
 Lecture 6's G3: MINs and DDOM train a generator of designs conditioned on the score y and then ask for a high y; here the generator produces actions and the condition is the return-to-go. The transformer is not essential: RvS (Emmons et al., ICLR 2022) gets the same results with a two-layer network, and finds that what matters is capacity and which variable is conditioned on (a goal works better than a return on maze tasks). Decision Diffuser (2023) and Diffuser (2022) do the same with Lecture 6's diffusion models and guidance, G4. The newest robot systems use the idea with a value in the condition: Physical Intelligence's π*0.6 (2025) labels each logged action as above or below a threshold on a learned advantage and conditions its policy on the label.
 :::
 
-### Asking for a return confuses luck with skill
+### A return-conditioned policy confuses luck with skill
 ::: widget offline-pictures {"mode":"luck"}
-One decision and three actions: the numbers at the leaves are returns, and each branch of a gamble has probability one half.
+The tree shows one decision with three actions, with returns at the leaves and probability one half on each branch of a gamble.
 :::
 
 ::: reveal
 ::: keypoint
 The conditioned policy copies every action that once reached the asked return, the lucky gamble included.
-==To judge one action we need its average outcome, and that is a value function.==
+==One action is judged by its average outcome, and that average is a value function.==
 :::
 :::
 
@@ -525,7 +525,7 @@ From Cornell's CS 4756: the best action is the sure +1; a return-conditioned pol
 {math: compact}
 
 ::: lede
-A value function scores one action at a time: its advantage over the operator's average.
+A value function scores one action at a time by its advantage over the operator's average.
 Improve the policy by it, and keep the policy where the operator acted.
 :::
 
@@ -541,7 +541,7 @@ $$\begin{aligned}
 ::: keypoint
 The first line is Lecture 7's policy improvement, and the second keeps it where the critic has data.
 Lecture 10's TRPO bounded a KL distance to the last policy in the same way.
-==Here the distance is to the operator.==
+==This lecture measures the distance to the operator.==
 :::
 :::
 
@@ -568,7 +568,7 @@ $$\begin{aligned}
 ::: reveal
 ::: keypoint
 The first term does not depend on $\pi$, and a KL is never negative.
-==So the objective is largest when the distance is zero, and the best policy is $\pi^\star$, the operator tilted by the advantage.==
+==The objective is therefore largest at zero distance, and the best policy is $\pi^\star$, the operator tilted by the advantage.==
 :::
 :::
 
@@ -583,13 +583,13 @@ $$\begin{aligned}
 \end{aligned}$$
 
 ::: widget log-pictures {"mode":"tilt","scale":0.88}
-The eight actions the log holds near the state $x=1$, and the share each has in the tilted policy.
+The picture shows the eight actions the log holds near $x=1$ and the share of each in the tilted policy.
 :::
 
 ::: reveal
 ::: keypoint
 A large $\lambda$ returns the operator, and a small $\lambda$ keeps only the best of the logged actions.
-==This is the form of the answer, not a program: we hold neither $\pi_\beta$ nor $Z(s)$, only the rows they produced.==
+==This formula is not yet a program, because the log holds neither $\pi_\beta$ nor $Z(s)$.==
 :::
 :::
 
@@ -615,8 +615,8 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-Maximum likelihood, Lecture 2's: the fit needs draws from $\pi^\star$ and never its density.
-==But we cannot draw from $\pi^\star$ either, only from the log; the next slide turns one into the other.==
+This is Lecture 2's maximum likelihood, so the fit needs draws from $\pi^\star$ and never its density.
+==Only the log can be drawn from, and the next slide turns its draws into draws from $\pi^\star$.==
 :::
 :::
 
@@ -642,8 +642,8 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-Behaviour cloning, with each logged action weighted by how much better than average it was.
-==The operator is never modelled: the log's own rows are its samples, and the weight needs no $\pi_\beta$.==
+The result is behaviour cloning with each logged action weighted by how much better than average it was.
+==The operator is never modelled, because the log's rows are its samples and the weight needs no $\pi_\beta$.==
 :::
 :::
 
@@ -655,9 +655,9 @@ AWR Eq. 10. Press 1 is the importance-sampling identity of Lecture 6's CbAS slid
 {sub: Nair, Gupta, Dalal and Levine, “AWAC: Accelerating Online Reinforcement Learning with Offline Datasets” · arXiv 2020; after Peng, Kumar, Zhang and Levine, “Advantage-Weighted Regression” · arXiv 2019}
 
 ::: paper
-- Why it is here | The tilt of the last two slides, as a training loop.
+- Why it is here | It turns the tilt of the last two slides into code.
 - What it is | A critic learned by TD on the log, and a policy cloned from it with advantage weights.
-- Why it matters | No model of the operator is fitted; the same loop keeps working when new data may be added.
+- Why it matters | It fits no model of the operator, so the same loop keeps working when new data arrives.
 :::
 
 ::: algorithm Advantage-weighted cloning | input the log $\mathcal D$, a temperature $\lambda$, step sizes $\alpha_w,\alpha_\psi,\alpha_\theta$; output a policy $\pi_\theta$
@@ -669,14 +669,15 @@ AWR Eq. 10. Press 1 is the importance-sampling identity of Lecture 6's CbAS slid
   [advantage] $A_i\leftarrow Q_w(s_i,a_i)-V_\psi(s_i)$ // better or worse than average
   ! [learn] $\theta\leftarrow\theta+\alpha_\theta\nabla_\theta\frac1N\sum_i\red{e^{A_i/\lambda}}\log\pi_\theta(a_i\mid s_i)$ // weighted cloning
 ---
-$y_i$ and $A_i$ are numbers, with no gradient through them; for a Gaussian $\pi_\theta$ with mean $\mu_\theta(s)$, $\log\pi_\theta(a_i\mid s_i)=-\big(\mu_\theta(s_i)-a_i\big)^2/2\sigma^2+\text{const}$; AWAC draws $a_i'$ from $\pi_\theta$
+$y_i$ and $A_i$ are numbers, with no gradient through them
+a Gaussian $\pi_\theta$ with mean $\mu_\theta(s)$ has $\log\pi_\theta(a_i\mid s_i)=-\big(\mu_\theta(s_i)-a_i\big)^2/2\sigma^2+\text{const}$, and AWAC draws $a_i'$ from $\pi_\theta$
 :::
 
 ::: note
 The box is written so that it can be programmed line by line (the professor's request, 2026-12-02): every line is an assignment, with Lecture 10's step sizes and batch average. Three parameter vectors, three gradient steps per batch. The critic's step is Lecture 8's SARSA target on logged rows, so Q_w is the value of the logged behaviour. The baseline is a regression of V_ψ(s) onto Q_w(s, a) at the logged pairs: in a continuous state space no state appears twice, so "the average of Q over the logged actions at s" can only be computed as a fit, and the least-squares fit is that conditional average. The advantage is then a number per row. The lit line is the last line of the importance-weight slide with the batch in place of the expectation. For a Gaussian policy with fixed variance, log π_θ(a|s) = −(a − μ_θ(s))²/2σ² + const, so the step is weighted least squares on the logged actions; that is the form to program. The three steps can share one loop because the critic's uses neither V_ψ nor θ, and the baseline's does not use θ. The heater's demo runs the same three fits one after another to convergence (the critic, then V = v_0 + v_1 x², then the weighted least squares for the gain in closed form), which is the fixed point of this loop. In code the exponent is capped so that one row cannot carry an unbounded weight (IQL's implementation caps the weight at 100). AWAC's own loop (Algorithm 1 and Eq. 13) samples a' from the current policy, which stays near the log because of how the policy is trained, takes the advantage against that policy's average, and alternates; IQL (Q3) removes even that sampling. AWAC was written for a different goal, offline pre-training followed by online fine-tuning: methods that fit a model of the operator (BCQ, BEAR, BRAC) improved very slowly once online, because the operator model had to be refitted to a growing mixture of data and the constraint became too tight; a method with no operator model does not have that problem. Q4 returns to fine-tuning. Critic-regularised regression (Wang et al., NeurIPS 2020) is the same family with a 0/1 weight: clone the actions whose advantage is positive. AWR and AWAC are arXiv-only on their records; AWAC's numbers are from dexterous manipulation with 25 human demonstrations and 500 cloned trajectories per task.
 :::
 
-### On the heater's log — the temperature is the dial
+### On the heater's log — the temperature sets how far the clone moves
 ::: widget log-heater {"mode":"weighted"}
 Each logged step is drawn as large as its weight, and the blue line is the weighted clone.
 :::
@@ -694,13 +695,13 @@ Checked in node (2026-12-02): the gain of the weighted clone, its true return an
 
 ### Weighted cloning cannot leave the logged actions
 ::: widget log-pictures {"mode":"plane","lines":[{"k":0.432,"label":"weighted cloning, lowest temperature"}]}
-The weighted clone at its lowest temperature: it favours the firmest logged actions, so it sits just past the day shift's rule and no further.
+At its lowest temperature the weighted clone favours the firmest logged actions and stops just past the day shift's rule.
 :::
 
 ::: reveal
 ::: keypoint
 It reweights what was done and never proposes what was not.
-==To pass the day shift the policy has to follow the critic's slope, and then the critic is asked about actions off the log.==
+==A policy that passes the day shift must follow the critic's slope, and then the critic is asked about actions off the log.==
 :::
 :::
 
@@ -716,13 +717,13 @@ y&=r+\gamma\max_{a'\in\{a_1,\dots,a_n\}}Q(s',a'),\qquad a_i\sim G(s') &&\red{\sc
 \end{aligned}$$
 
 ::: widget log-pictures {"mode":"slice","variant":"fence","scale":0.85}
-The slice of Q1 again: a generator fitted to the log proposes actions, and the max is taken among its proposals.
+This is Q1's slice again, where a generator fitted to the log proposes actions and the max is taken among its proposals.
 :::
 
 ::: reveal
 ::: keypoint
-The max can no longer reach the rise off the log, and it can still choose the better of the logged actions.
-==The price is a generator of the log's actions, to train and to sample from at every step.==
+The max can no longer reach the rise off the log, but it can still choose the better of the logged actions.
+==The method must train a generator of the log's actions and sample from it at every step.==
 :::
 :::
 
@@ -734,7 +735,7 @@ BCQ Eqs. 11–13: G is a conditional variational autoencoder of the log's action
 {math: compact}
 
 ::: lede
-Lecture 10's actor climbs the critic; offline the climb ends where the critic is wrong.
+Lecture 10's actor follows the critic's slope, and offline it ends where the critic is wrong.
 Add the pull of behaviour cloning, and price the budget as before, one line per press.
 :::
 
@@ -750,7 +751,7 @@ $$\begin{aligned}
 ::: reveal
 ::: keypoint
 At $\omega\to0$ the actor copies the operator, and at $\omega\to\infty$ it is TD3, Q1's failure.
-==Between them it leaves the logged action by exactly the step the critic's slope pays for.==
+==In between, the actor leaves the logged action until the critic's slope balances the pull.==
 :::
 :::
 
@@ -762,8 +763,8 @@ The slide builds the next slide's objective from two things the students have: L
 {sub: Fujimoto and Gu, “A Minimalist Approach to Offline Reinforcement Learning” · NeurIPS 2021}
 
 ::: paper
-- Why it is here | BCQ needs a generator and a sampler; the same pull to the log can be one term in a loss.
-- What it is | Lecture 10's TD3 plus behaviour cloning (BC): a pull to the logged action in the actor's loss.
+- Why it is here | BCQ needs a generator and a sampler, but one loss term can give the same pull to the log.
+- What it is | Lecture 10's TD3 plus behaviour cloning, BC, as a pull to the logged action in the actor's loss.
 - Why it matters | It matched methods many times its size on the locomotion benchmark, in a fraction of the training time.
 :::
 
@@ -774,7 +775,7 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-The first term is Lecture 10's: move the action up the critic's slope.
+The first term is Lecture 10's and moves the action up the critic's slope.
 ==The red term pulls the action back to what the log did at that state, and the weight $\omega$ sets the balance.==
 :::
 :::
@@ -785,13 +786,13 @@ Lecture 10's TD3 card said: "the deterministic baseline since 2018; with behavio
 
 ### The critic's slope against the pull to the log
 ::: widget log-pictures {"mode":"slice","variant":"pull","scale":0.9}
-The slice at $x=1$ once more, with the critic TD3+BC learns: it is evaluated at the actor's own action, close to the log.
+The slice at $x=1$ now shows the critic that TD3+BC learns, evaluated at the actor's own action close to the log.
 :::
 
 ::: reveal
 ::: keypoint
 The actor moves where the critic rises, and the pull grows with the distance from the logged action.
-==It settles a short step past the log, here next to the true optimum that no shift ran.==
+==The actor settles a short step past the log, next to the true optimum that no shift ran.==
 :::
 :::
 
@@ -802,12 +803,13 @@ At ω = 0.1 the learned gain is 0.571, so the action at x = 1 is −0.57; the tr
 ### Algorithm — TD3+BC, the lines that differ from TD3
 ::: algorithm TD3+BC, the lines that differ from TD3 | input the log $\mathcal D$, the weight $\omega$, TD3's step size $\alpha_\theta$ and delay $d$; output an actor $\pi_\theta$
 [repeat]
-  ! [sample] $N$ rows $(s_i,a_i,r_i,s_i')$ from $\red{\text{the log } \mathcal D}$ // TD3 acted and stored; nothing acts here
+  ! [sample] $N$ rows $(s_i,a_i,r_i,s_i')$ from $\red{\text{the log } \mathcal D}$ // nothing acts here, unlike TD3
   [critics] TD3's two lines, on these rows: the smaller of two critics, noise on the target action // unchanged
   [scale] $\overline{\lvert Q\rvert}\leftarrow\frac1N\sum_i\lvert Q_{w_1}(s_i,a_i)\rvert$ // a number: no gradient through it
-  ! [learn] $\theta\leftarrow\theta+\alpha_\theta\nabla_\theta\frac1N\sum_i\Big[\tfrac{\omega}{\overline{\lvert Q\rvert}}\,Q_{w_1}\big(s_i,\pi_\theta(s_i)\big)-\red{\big(\pi_\theta(s_i)-a_i\big)^2}\Big]$ // the cloning term; once per $d$ critic updates
+  ! [learn] $\theta\leftarrow\theta+\alpha_\theta\nabla_\theta\frac1N\sum_i\Big[\tfrac{\omega}{\overline{\lvert Q\rvert}}\,Q_{w_1}\big(s_i,\pi_\theta(s_i)\big)-\red{\big(\pi_\theta(s_i)-a_i\big)^2}\Big]$ // the cloning term, once per $d$ critic updates
 ---
-the paper uses $\omega=2.5$ on its benchmark and normalises the states; the heater's thin log needs far less
+the paper uses $\omega=2.5$ on its benchmark and normalises the states
+the heater's thin log needs a far smaller $\omega$
 :::
 
 ::: reveal
@@ -820,15 +822,15 @@ Two lines differ from Lecture 10's box, and no network is added.
 Lecture 10's box "TD3, the lines that differ from DDPG" had the twin critics' minimum, the clipped noise on the target action and the delayed actor; all three stay. The demo on the next slide runs this box on the heater with a linear actor u = −kx and one critic: each iteration is one critic fit with the target at the actor's action and one gradient step of the actor's objective in k.
 :::
 
-### On the heater's log — one dial, and both ends are worse
+### On the heater's log — a small weight finds the best gain
 ::: widget log-heater {"mode":"td3bc"}
-The learned policy on the plane, and to the right its true return at every setting of the weight.
+The plane shows the learned policy, and the right panel shows its true return at every setting of the weight.
 :::
 
 ::: reveal
 ::: keypoint
 At zero weight it is the clone, and with a little weight it finds the best gain, which no shift ran.
-==With too much it follows the critic off the log, where the critic is wrong.==
+==Too much weight makes it follow the critic off the log, where the critic is wrong.==
 :::
 :::
 
@@ -844,8 +846,8 @@ At one state the log holds two clusters of actions, one per shift.
 ::: reveal
 ::: keypoint
 A policy with one mode cannot stay close to a log with two.
-On the heater the average of the two shifts is only mediocre.
-==In a log of two ways round an obstacle the average is the obstacle: Lecture 6's one $y$, many $x$.==
+The average of the two shifts is only mediocre on the heater.
+==The average of two ways round an obstacle is the obstacle itself, as in Lecture 6's one $y$, many $x$.==
 :::
 :::
 
@@ -859,7 +861,7 @@ On the heater the average of the two shifts' actions happens to be harmless, bec
 ::: paper
 - Why it is here | A log with several ways to act needs a model of all of them to stay close to.
 - What it is | TD3+BC, with the logged action replaced by a sample of a generative model fitted to the log.
-- Why it matters | With IQL and a tuned TD3+BC, it is what a new method has been compared against since 2025.
+- Why it matters | New methods since 2025 are compared against it, together with IQL and a tuned TD3+BC.
 :::
 
 $$\begin{aligned}
@@ -868,8 +870,8 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-The same two terms: the logged action has become a sample from a model of the log.
-==The generator is of Lecture 6's kind, and the actor is an ordinary network that stays next to it and climbs the critic.==
+The two terms stay, and the logged action becomes a sample from a model of the log.
+==The generator is of Lecture 6's kind, and the actor is an ordinary network that stays next to it and follows the critic's slope.==
 :::
 :::
 
@@ -882,7 +884,7 @@ Flow Q-learning, Eqs. 5, 7 and 9: the generator is a flow model, a relative of L
 | method | what it adds | what it fixes | what it leaves |
 |---|---|---|---|
 | filtered cloning | the episodes' returns | copies the better operator | needs whole good episodes |
-| return-conditioned policy | a sequence model | keeps every episode | luck; no stitching |
+| return-conditioned policy | a sequence model | keeps every episode | luck, no stitching |
 | weighted cloning (AWAC) | a critic, a temperature | judges single actions | cannot pass the best logged action |
 | BCQ | a generator of the log | a max that stays on the log | a generator and a sampler to train |
 | TD3+BC | one term in the actor's loss | passes the log along the critic's slope | a weight to tune |
@@ -891,7 +893,7 @@ Flow Q-learning, Eqs. 5, 7 and 9: the generator is a flow model, a relative of L
 ::: reveal
 ::: keypoint
 Every method that improved on cloning used a critic.
-==That critic's own target still reads $Q(s',\pi(s'))$: Session 2 questions the value itself.==
+==That critic's own target still reads $Q(s',\pi(s'))$, so Session 2 questions the value itself.==
 :::
 :::
 
@@ -902,14 +904,14 @@ The table reads top to bottom as the ladder was climbed: each row is the repair 
 ### Check — why the weighted clone stops at the day shift
 {q: 2}
 
-::: quiz On the heater's log, weighted cloning at a low temperature returns a gain near the day shift's $0.40$; the best gain is $0.588$.<br>TD3+BC on the same log reaches $0.57$.<br>What explains the difference?
+::: quiz Weighted cloning on the heater's log at a low temperature returns a gain near the day shift's $0.40$.<br>The best gain is $0.588$.<br>TD3+BC on the same log reaches $0.57$.<br>What explains the difference?
 - The critic of weighted cloning is less accurate than TD3+BC's
-- =Weighted cloning only reweights actions the log contains; TD3+BC moves the action along the critic's slope, past them
+- =Weighted cloning only reweights logged actions, but TD3+BC moves the action along the critic's slope past them
 - The temperature was not low enough: with $\lambda\to0$ the clone reaches $0.588$
 - TD3+BC uses two critics and takes their minimum
 A weighted average of logged actions stays inside their range, whatever the weights.
 TD3+BC proposes a new action and asks the critic about it, which is how it passes the log and also how it can be misled.
-To step past the data the learner must trust a value the data did not measure.
+A learner that steps past the data must trust a value that the data did not measure.
 :::
 
 ::: note
@@ -923,17 +925,17 @@ The third option is the tempting one: lower temperatures change which logged act
 :::
 
 Do not only limit where the policy looks.\
-Make the value lower where the log has no data, and then ask whether the value must be asked for at all.
+Make the value lower where the log has no data, and then remove the need to read that value at all.
 
 ### Session 2 — where Session 1 left off
 ::: widget log-pictures {"mode":"plane","lines":[{"k":0.426,"label":"weighted cloning"},{"k":0.571,"label":"TD3+BC"}]}
-Session 1 on one picture: the log, the clone, and the two policies that improved on it.
+One picture holds Session 1: the log, the clone, and the two policies that improved on it.
 :::
 
 ::: reveal
 ::: keypoint
 Session 1 kept the policy near the log, and every method that beat the clone trusted a critic.
-==Nothing so far has made the critic itself careful about what the log does not hold.==
+==Every method so far left the critic's value unchanged where the log has no data.==
 :::
 :::
 
@@ -945,34 +947,34 @@ Recap in three sentences. Q-learning on a log fails because its target reads the
 {sub: Rashidinejad, Zhu, Ma, Jiao and Russell, “Bridging Offline Reinforcement Learning and Imitation Learning: A Tale of Pessimism” · NeurIPS 2021}
 
 ::: paper
-- Why it is here | The failure of Q1 in its smallest form: one decision, no backup, no network.
-- What it is | The theory of pessimism: subtract from each estimate a margin that shrinks with its data.
-- Why it matters | The log need not cover every policy, only a good one: the others are penalised.
+- Why it is here | It shows Q1's failure in its smallest form: one decision, no backup, no network.
+- What it is | The theory of pessimism, which subtracts from each estimate a margin that shrinks with its data.
+- Why it matters | The log must cover only one good policy, because the others are penalised.
 :::
 
 ::: widget offline-pictures {"mode":"arms","scale":0.88}
-Eleven arms: one pulled a thousand times, ten pulled once each.
+The picture has eleven arms, one pulled a thousand times and ten pulled once each.
 The bars are the estimates, and the red ticks are the truth.
 :::
 
 ::: reveal
 ::: keypoint
-The max of the estimates lands on an arm that was pulled once and was lucky.
-==Subtract more where less is known, and the well-measured arm wins: Lecture 4's bound with the sign turned.==
+The max of the estimates picks an arm that was pulled once and was lucky.
+==A margin that grows where less is known makes the well-measured arm win.==
 :::
 :::
 
 ::: note
-The first arm pays exactly one half and has a thousand pulls; each of the others pays 1 with probability one quarter and has one pull. With ten such arms the chance that at least one shows 1 is 1 − 0.75¹⁰ = 0.94, so the greedy choice is fooled 94 times in 100, and more data on the first arm never helps. The margin is the Hoeffding one, sqrt(ln(2·11/0.05)/(2N)): 0.055 at a thousand pulls, 1.74 at one. Jin, Yang and Wang (ICML 2021) call the cause spurious correlation and prove that pessimism is the remedy; Rashidinejad et al. show that it needs the log to cover one good policy only (single-policy concentrability), where earlier theory asked for every policy. Lecture 8's max-bias slide was this picture with equal counts; Lecture 4 added the margin to explore (UCB); Lecture 5 subtracted it once the query was gone (μ − κσ).
+The first arm pays exactly one half and has a thousand pulls; each of the others pays 1 with probability one quarter and has one pull. With ten such arms the chance that at least one shows 1 is 1 − 0.75¹⁰ = 0.94, so the greedy choice is fooled 94 times in 100, and more data on the first arm never helps. The margin is the Hoeffding one, sqrt(ln(2·11/0.05)/(2N)): 0.055 at a thousand pulls, 1.74 at one. Jin, Yang and Wang (ICML 2021) call the cause spurious correlation and prove that pessimism is the remedy; Rashidinejad et al. show that it needs the log to cover one good policy only (single-policy concentrability), where earlier theory asked for every policy. Lecture 8's max-bias slide was this picture with equal counts; This is Lecture 4's bound with its sign turned: Lecture 4 added the margin to explore (UCB); Lecture 5 subtracted it once the query was gone (μ − κσ).
 :::
 
-### CQL — push the value down where the policy looks, hold it up on the log
+### CQL — push the value down where the policy looks and hold it up on the log
 {sub: Kumar, Zhou, Tucker and Levine, “Conservative Q-Learning for Offline Reinforcement Learning” · NeurIPS 2020}
 
 ::: paper
-- Why it is here | Pessimism for a critic: no count of pulls exists, so the penalty goes where the policy looks.
-- What it is | One term added to the critic's loss; the policy and the backup stay as they were.
-- Why it matters | The value-side method of the field from 2020, and the same objective as Lecture 5's COMs.
+- Why it is here | A critic has no count of pulls, so CQL puts its pessimism where the policy looks.
+- What it is | One term added to the critic's loss, with the policy and the backup unchanged.
+- Why it matters | It led the value side from 2020, with the objective of Lecture 5's COMs.
 :::
 
 $$\begin{aligned}
@@ -982,24 +984,24 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-The first term is Lecture 8's fit, and the bracket is the penalty: the value of what the learner would pick, minus the value of what the log did.
-==Where the policy's actions are the log's, the bracket is zero and the penalty is zero.==
+The bracket is the penalty: the value of the learner's choice minus the value of the log's action.
+==The bracket is zero when the policy's actions are the log's.==
 :::
 :::
 
 ::: note
-This is the paper's Eq. 2 with μ = π. The form usually printed (Eq. 4, CQL(H), the one on Lecture 5's slide) replaces the first expectation by log Σ_a exp Q(s,a): it is the same penalty with the worst-case μ solved in closed form, a soft maximum over actions. α multiplies the whole bracket; the fit carries the factor one half. The paper's own runs use a Lagrange version in which α is adjusted to keep the bracket at a threshold. No model of the operator is fitted and no constraint is put on the policy. CQL leads on the mixed logs and does well on AntMaze (74 and 84 on the small mazes, 61 and 54 on the medium ones, where cloning scores zero).
+This is the paper's Eq. 2 with μ = π. The first term is Lecture 8's fit. The form usually printed (Eq. 4, CQL(H), the one on Lecture 5's slide) replaces the first expectation by log Σ_a exp Q(s,a): it is the same penalty with the worst-case μ solved in closed form, a soft maximum over actions. α multiplies the whole bracket; the fit carries the factor one half. The paper's own runs use a Lagrange version in which α is adjusted to keep the bracket at a threshold. No model of the operator is fitted and no constraint is put on the policy. CQL leads on the mixed logs and does well on AntMaze (74 and 84 on the small mazes, 61 and 54 on the medium ones, where cloning scores zero).
 :::
 
 ### The penalty lowers the value where the policy looks
 ::: widget log-pictures {"mode":"slice","variant":"cql","scale":1.1}
-The slice at $x=1$ again: the critic of an actor-critic on the log without the penalty, then with it.
+The slice at $x=1$ shows the critic of an actor-critic on the log, first without the penalty and then with it.
 :::
 
 ::: reveal
 ::: keypoint
-Without the penalty the policy climbs out to where the critic is too high.
-==With it the critic sinks there and meets the truth at the logged actions, and the policy comes back to the edge of the log.==
+The policy without the penalty moves out to where the critic is too high.
+==The penalty lowers the critic there, the critic meets the truth at the logged actions, and the policy returns to the edge of the log.==
 :::
 :::
 
@@ -1029,8 +1031,8 @@ $\red{y=r+\gamma\,Q(s',\pi(s'))}$ is itself an estimate.
 
 ::: reveal
 ::: keypoint
-Lecture 5 printed this pair, with a soft maximum over actions where $\E_{a\sim\pi}$ stands here: the same penalty at its worst case.
-==One thing differs: the label is no longer measured, it is the critic's own value one step on.==
+Lecture 5 printed this pair with a soft maximum in place of $\E_{a\sim\pi}$, which is the same penalty at its worst case.
+==One thing differs: the label is now the critic's own value one step on, not a measurement.==
 :::
 :::
 
@@ -1053,7 +1055,7 @@ in practice the push-down uses a soft maximum over several sampled actions, and 
 
 ::: reveal
 ::: keypoint
-One term in the critic's loss, and the policy maximises as it always did.
+CQL adds one term to the critic's loss, and the policy maximises as it always did.
 :::
 :::
 
@@ -1073,9 +1075,9 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-Where the policy acts more often than the operator, the value is pushed below its target.
-Where it acts less often, the value is lifted.
-==On the log's own average nothing moves: that is "hold it up on the log".==
+The value is pushed below its target where the policy acts more often than the operator.
+The value is lifted where the policy acts less often.
+==Holding it up on the log means that the log's own average does not move.==
 :::
 :::
 
@@ -1095,7 +1097,7 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-The bound is on the policy's average, not on every entry: actions the policy takes less often are lifted.
+The bound holds for the policy's average and not for every entry, because actions the policy takes less often are lifted.
 ==The gap is $\alpha$ times the distance between $\pi$ and $\pi_\beta$, summed along the policy's own path.==
 :::
 :::
@@ -1104,15 +1106,15 @@ The bound is on the policy's average, not on every entry: actions the policy tak
 Theorem 3.2 of the paper, for the objective with both terms and μ = π, here with exact backups. Why it matters: a critic that understates can be compared safely, and one that overstates is Q1's failure. The first line is algebra: Σπ(π/π_β − 1) = Σπ²/π_β − 1, and Σπ_β(π/π_β − 1)² = Σπ²/π_β − 2 + 1 is the same number; written as an average of squares it cannot be negative, and it is zero only when the policy acts as the operator does. D(s) is the χ² divergence of π from π_β, the paper's D_CQL. Press 1 uses the backup's target, y = r + γ E_{s'} V̂(s'), so V̂ satisfies Bellman's equation for π with every reward lowered by αD; press 2 is Lecture 7's statement that the solution of that equation is the discounted sum of the rewards along the policy's trajectories. With sampled backups the paper adds a sampling-error term, and the bound holds when α is large enough to cover it. The paper says explicitly that Q̂ is not a pointwise lower bound, because the logged actions the policy takes less often than the operator are pushed up. The pointwise bound (Theorem 3.1) belongs to the objective with the push-down alone, which nobody runs. The theory is for tables and linear critics. In practice: the weight is hard to tune and results in different code bases differ (CORL, 2023); CMU's graduate course says outright that CQL is unstable and too conservative in practice; a pessimistic value starts too low when the system is later allowed to act, which is Q4's fine-tuning slide. In the papers of 2025 and 2026 CQL has left the main comparison tables, and it stays in use in applications and at scale (Kumar et al., ICLR 2023; Q-Transformer, CoRL 2023).
 :::
 
-### On the heater's log — the weight is the dial
+### On the heater's log — a small penalty weight finds the best gain
 ::: widget log-heater {"mode":"cql"}
-The learned policy on the plane, and to the right what the critic promised against what the policy earns, at every weight.
+The plane shows the learned policy, and the right panel compares the critic's promise with the policy's true return at every weight.
 :::
 
 ::: reveal
 ::: keypoint
-With no penalty the critic reports more than the policy earns, and the policy has left the log.
-==With a little it finds the best gain and reports slightly less than it earns, and with too much it returns to the day shift.==
+The critic without a penalty reports more than the policy earns, and the policy leaves the log.
+==A small weight finds the best gain and reports slightly less than it earns, and a large weight returns to the day shift.==
 :::
 :::
 
@@ -1124,13 +1126,13 @@ Checked in node: the gain, what the policy earns, what its critic promised. α =
 {sub: An, Moon, Kim and Song, “Uncertainty-Based Offline Reinforcement Learning with Diversified Q-Ensemble” · NeurIPS 2021}
 
 ::: paper
-- Why it is here | CQL's weight is set by hand; an ensemble's disagreement can set it from the data.
-- What it is | Soft actor-critic with $N$ critics (SAC-N) and their minimum in the target; EDAC needs fewer critics.
-- Why it matters | No model of the operator and no penalty term: pessimism from disagreement alone.
+- Why it is here | CQL's weight is set by hand, but an ensemble's disagreement can set it from the data.
+- What it is | SAC-N, soft actor-critic with $N$ critics and their minimum in the target, and EDAC with fewer critics.
+- Why it matters | It needs no operator model and no penalty term, only the critics' disagreement.
 :::
 
 ::: widget log-pictures {"mode":"slice","variant":"ensemble","scale":0.82}
-Five critics, each started differently, all fitted to the same log.
+Five critics start from different initial values and are fitted to the same log.
 :::
 
 ::: reveal
@@ -1155,13 +1157,13 @@ SAC-N and EDAC, Eq. 3: for Gaussian critics E[min_j Q_j] ≈ m − c(N)·σ, wit
 :::
 
 ::: widget offline-pictures {"mode":"mopo","scale":0.82}
-Lecture 11's picture, with the reward lowered to $\tilde r=r-\kappa\,\sigma_m(s,a)$ where the model is unsure.
+This is Lecture 11's picture, with the reward lowered to $\tilde r=r-\kappa\,\sigma_m(s,a)$ where the model is unsure.
 :::
 
 ::: reveal
 ::: keypoint
 The model is as wrong off the log as the critic was, and a planner finds its errors just as the max did.
-==So the reward is lowered where the model is unsure, and the rollouts stay short.==
+==MOPO therefore lowers the reward where the model is unsure and keeps the rollouts short.==
 :::
 :::
 
@@ -1180,7 +1182,8 @@ MOPO: r̃(s,a) = r̂(s,a) − λ·u(s,a); the slides write κ for its λ, to mat
   [learn] the critic and the policy on logged and imagined transitions together // Lecture 10's SAC
   ! $\red{\cancel{\text{[append] new real transitions to } \mathcal D}}$ // struck: nothing is collected
 ---
-MOReL halts the rollout where the models disagree; COMBO applies CQL's penalty to the imagined pairs
+MOReL halts the rollout where the models disagree
+COMBO applies CQL's penalty to the imagined pairs
 :::
 
 ::: note
@@ -1189,13 +1192,13 @@ The two changed lines against Lecture 11's "Algorithm — the Dyna-style recipe"
 
 ### Every method so far still scores actions the log does not hold
 ::: widget backup-tree {"mode":"offline","policy":true}
-The backup of TD3+BC, CQL and MOPO: the target reads the critic at the new policy's action.
+The target of TD3+BC, CQL and MOPO reads the critic at the new policy's action.
 :::
 
 ::: reveal
 ::: keypoint
-To lower the value of an action, the learner must first evaluate the critic at it.
-==Can the backup be written so that it reads logged actions only?==
+A learner must evaluate the critic at an action before it can lower that action's value.
+==The next slides write a backup that reads logged actions only.==
 :::
 :::
 
@@ -1205,18 +1208,18 @@ TD3+BC keeps π(s') close to the log, CQL lowers Q at π(s'), the ensemble takes
 
 ### Use the logged next action — this evaluates the operator
 ::: widget backup-tree {"mode":"insample","upto":1}
-The log is made of episodes, so it also holds the action taken next, $a'$: let that action stand in the target.
+The log consists of episodes, so it also holds the next action $a'$, and that action can stand in the target.
 :::
 
 ::: reveal
 ::: keypoint
-It is Lecture 8's SARSA on the log: it evaluates the two shifts as they are.
-==That value already allows one improvement step, and an expectile in place of the average turns it into the value of the best logged actions.==
+This target is Lecture 8's SARSA on the log, and it evaluates the two shifts as they are.
+==An expectile in place of the average turns it into the value of the best logged actions.==
 :::
 :::
 
 ::: note
-y = r + γQ(s', a'_logged) evaluates the behaviour that produced the log; in Lecture 8's terms it is SARSA, the on-policy target, applied to somebody else's episodes. The target reads one action, and the log took it. The obvious objection: the operator may be a poor policy, so why learn its value? Two answers, one per line of the keypoint. First, Lecture 7's policy improvement theorem: a policy that favours, at each state, the logged actions this critic rates above average is at least as good as the operator. That is Q2's weighted cloning, and on the heater it reaches a gain of 0.43 and earns −0.91, better than either shift (night −1.58, day −0.93). Used once and followed by one such step it is a respectable method on the benchmarks (Brandfonbrener et al., "Offline RL without off-policy evaluation", NeurIPS 2021). Second, the next two slides replace the average over the logged actions by an expectile: as τ → 1 the target becomes the best logged action's value, so the critic evaluates the best policy that uses only logged actions, not the operator. On the heater V at x = 1 climbs from −2.26 at τ = 0.5 to −1.64 at τ = 0.99, above the day shift's −1.72 and near the optimum's −1.59. What it cannot do: find an action the log never took at a state.
+y = r + γQ(s', a'_logged) evaluates the behaviour that produced the log; in Lecture 8's terms it is SARSA, the on-policy target, applied to somebody else's episodes. The target reads one action, and the log took it. The obvious objection: the operator may be a poor policy, so why learn its value? Two answers; the keypoint carries the second. First, that value already allows one improvement step: Lecture 7's policy improvement theorem: a policy that favours, at each state, the logged actions this critic rates above average is at least as good as the operator. That is Q2's weighted cloning, and on the heater it reaches a gain of 0.43 and earns −0.91, better than either shift (night −1.58, day −0.93). Used once and followed by one such step it is a respectable method on the benchmarks (Brandfonbrener et al., "Offline RL without off-policy evaluation", NeurIPS 2021). Second, the next two slides replace the average over the logged actions by an expectile: as τ → 1 the target becomes the best logged action's value, so the critic evaluates the best policy that uses only logged actions, not the operator. On the heater V at x = 1 climbs from −2.26 at τ = 0.5 to −1.64 at τ = 0.99, above the day shift's −1.72 and near the optimum's −1.59. What it cannot do: find an action the log never took at a state.
 :::
 
 ### The expectile of two logged values — where the two weighted misses balance
@@ -1249,13 +1252,13 @@ m&=(1-\tau)\,q_{\text{low}}+\tau\,q_{\text{high}} &&\red{\scriptstyle\text{the l
 \end{aligned}$$
 
 ::: widget offline-pictures {"mode":"expectile"}
-Two logged actions at one state, and a fit that pays $\tau$ for being too low and $1-\tau$ for being too high.
+One state holds two logged actions, and the fit pays $\tau$ for being too low and $1-\tau$ for being too high.
 :::
 
 ::: reveal
 ::: keypoint
 At $\tau=\tfrac12$ the fit is the mean of what was observed.
-==As $\tau$ rises it climbs toward the best logged value, and it never needs the value of an action that was not logged.==
+==The fit moves toward the best logged value as $\tau$ rises, and it never needs the value of an unlogged action.==
 :::
 :::
 
@@ -1271,13 +1274,13 @@ L_V&=\E_{(s,a)\sim\mathcal D}\Big[L_2^{\tau}\big(Q(s,a)-V(s)\big)\Big] &&\red{\s
 \end{aligned}$$
 
 ::: widget offline-pictures {"mode":"expectile","names":"iql","tau":0.8}
-At a logged state $s$, the critic's value of each action the log holds there, and the level that the expectile loss fits through them.
+The bars are the critic's values of the actions the log holds at state $s$, and the level is the expectile fit through them.
 :::
 
 ::: reveal
 ::: keypoint
 $V(s)$ is the blue level at every logged state: the $\tau$-expectile of the critic over the actions the log holds there.
-==Fitting it reads the critic only at logged pairs, and at $\tau$ near 1 it is nearly the best logged action's value.==
+==The fit reads the critic only at logged pairs, and at $\tau$ near 1 it nearly equals the best logged action's value.==
 :::
 :::
 
@@ -1285,15 +1288,16 @@ $V(s)$ is the blue level at every logged state: the $\tau$-expectile of the crit
 The two slides before this one were the picture with numbers; this is the same picture with the symbols the IQL card will use. The bars are what the critic says of the two logged actions at s, the level is the value V(s) that the expectile loss fits through them, and the right panel's axis is the critic minus the level, L_2^τ's argument. The loss over the whole log, L_V, is the first of IQL's three losses: at every logged state it pulls V(s) up through the critic's values at the logged actions, as far as τ allows. Nothing is evaluated at an action the log does not hold, which is the point of the method. The slider starts at τ = 0.8, where the level sits at 5.2 between the two bars.
 :::
 
-### The target reads the level at the next state — no action there at all
+### The target reads the level at the next state — it reads no action there
 ::: widget backup-tree {"mode":"insample","from":2}
-The same row of the log. At $s'$ the target no longer names an action: it reads the level of the last picture, $V(s')$, the $\tau$-expectile of the critic over the actions the log holds at $s'$.
+The target at $s'$ names no action and reads the level $V(s')$ of the last picture.
+$V(s')$ is the $\tau$-expectile of the critic over the actions the log holds at $s'$.
 :::
 
 ::: reveal
 ::: keypoint
-Q1's max read every action at $s'$, logged or not; SARSA on the log read the one the log took.
-==This target reads the level over the logged ones: at $\tau=0.5$ it is SARSA on the log, as $\tau\to1$ it is Q-learning with the max over logged actions only.==
+Q1's max read every action at $s'$, and SARSA on the log read only the logged one.
+==This target reads the level over the logged actions, from SARSA at $\tau=0.5$ to a max over logged actions as $\tau\to1$.==
 :::
 :::
 
@@ -1305,9 +1309,9 @@ The third form of the target in this question. Q-learning's y = r + γ max_{a'} 
 {sub: Kostrikov, Nair and Levine, “Offline Reinforcement Learning with Implicit Q-Learning” · ICLR 2022, math: compact}
 
 ::: paper
-- Why it is here | The max over actions, replaced by an expectile over the actions the log holds.
+- Why it is here | It replaces the max over actions by an expectile over the actions the log holds.
 - What it is | A state value fitted by expectile regression, a critic that targets it, and a weighted clone.
-- Why it matters | No operator model and no unseen action to penalise: the standard baseline since 2022.
+- Why it matters | It needs no operator model and penalises no unseen action, and it has been the standard baseline since 2022.
 :::
 
 $$\begin{aligned}
@@ -1319,7 +1323,7 @@ L_\pi&=-\,\E_{(s,a)\sim\mathcal D}\Big[e^{(Q(s,a)-V(s))/\lambda}\,\log\pi(a\mid 
 
 ::: reveal
 ::: keypoint
-Three losses, one per piece of the picture: the level, the target that reads it, and the logged actions above it.
+The three losses match the three pieces of the picture: the level, the target that reads it, and the logged actions above it.
 ==Every quantity is evaluated at a state and an action that the log contains.==
 :::
 :::
@@ -1338,12 +1342,13 @@ IQL Eqs. 5–7, with L_2^τ(u) = |τ − 1(u < 0)|u². Theorem 3: as τ → 1, V
   [advantage] $A_i\leftarrow Q_w(s_i,a_i)-V_\psi(s_i)$ // against the expectile, not the average
   [learn] $\theta\leftarrow\theta+\alpha_\theta\nabla_\theta\frac1N\sum_ie^{A_i/\lambda}\log\pi_\theta(a_i\mid s_i)$ // Q2's weighted cloning
 ---
-$L_2^{\tau}(u)=\lvert\tau-\mathbb 1(u<0)\rvert\,u^2$; the value and the critic never use the policy, so its two lines can also run after the loop
+$L_2^{\tau}(u)=\lvert\tau-\mathbb 1(u<0)\rvert\,u^2$
+the value and the critic never use the policy, so its two lines can also run after the loop
 :::
 
 ::: reveal
 ::: keypoint
-The value comes from this question, and the policy from the last one.
+The value comes from this question, and the policy comes from the last one.
 :::
 :::
 
@@ -1351,15 +1356,15 @@ The value comes from this question, and the policy from the last one.
 Stream D's value with stream B's policy: the streams are combinable. The demo on the next slide runs this box on the heater with V(x) = v₀ + v₁x² and the same critic as every other demo.
 :::
 
-### On the heater's log — the expectile is the dial
+### On the heater's log — a higher expectile values the state by the better shift
 ::: widget log-heater {"mode":"iql"}
-The values IQL gives the eight logged actions at $x=1$, and the state value it backs up.
+The picture shows the values IQL gives the eight logged actions at $x=1$ and the state value it backs up.
 :::
 
 ::: reveal
 ::: keypoint
-At a half, the state is worth what the average of the two shifts earns from it.
-==Near one, it is worth what the better shift earns, and no unseen action was read on the way.==
+At $\tau=0.5$ the state is worth what the average of the two shifts earns from it.
+==As $\tau$ nears 1 it is worth what the better shift earns, and IQL reads no unseen action on the way.==
 :::
 :::
 
@@ -1371,19 +1376,19 @@ Checked in node: V at x = 1 is −2.26 at τ = 0.5, −2.01 at 0.7, −1.80 at 0
 {sub: Park, Frans, Levine and Kumar, “Is Value Learning Really the Main Bottleneck in Offline RL?” · NeurIPS 2024}
 
 ::: paper
-- Why it is here | Four years of methods improved the value; this paper asks whether the value was the limit.
+- Why it is here | Four years of methods improved the value, and this paper asks whether the value was the limit.
 - What it is | Experiments that give the value and the policy different amounts of data and watch which one moves the score.
-- Why it matters | Often the limit is how the policy is taken out, and where it is tested.
+- Why it matters | The limit is often how the policy is taken out and where it is tested.
 :::
 
 ::: widget offline-pictures {"mode":"bottlenecks","scale":0.9}
-Three places a method can lose performance, and the experiment that tells them apart.
+The picture shows three places where a method loses performance and the experiment that separates them.
 :::
 
 ::: reveal
 ::: keypoint
-Taking the policy out by the critic's slope with a pull to the log matched or beat weighted cloning in almost every setting.
-==And a policy that is accurate on the log's states can still be wrong on the states it reaches.==
+A policy taken out by the critic's slope with a pull to the log matched or beat weighted cloning in almost every setting.
+==A policy that is accurate on the log's states can still be wrong on the states it reaches.==
 :::
 :::
 
@@ -1395,19 +1400,19 @@ The three bottlenecks: value learning, policy extraction, policy generalisation.
 {sub: Park, Frans, Mann, Eysenbach, Kumar and Levine, “Horizon Reduction Makes RL Scalable” · NeurIPS 2025}
 
 ::: paper
-- Why it is here | Supervised learning improves with more data; does learning from a log?
+- Why it is here | Supervised learning improves with more data, and this paper tests whether learning from a log does too.
 - What it is | Standard offline methods given a thousand times more data, on tasks with long horizons.
-- Why it matters | More data did not help and a shorter chain of backups did: the field's open problem.
+- Why it matters | More data did not help, but a shorter chain of backups did.
 :::
 
 ::: widget offline-pictures {"mode":"horizon","scale":0.9}
-Success on four long tasks against the size of the log, from a million to a billion transitions.
+The curves show success on four long tasks against the size of the log, from a million to a billion transitions.
 :::
 
 ::: reveal
 ::: keypoint
 Each backup copies a little error, and a long task chains thousands of them.
-==Lecture 5 never had this problem: its horizon was one.==
+==Lecture 5 never had this problem, because its horizon was one.==
 :::
 :::
 
@@ -1416,7 +1421,7 @@ The tasks are from OGBench (ICLR 2025), the benchmark that replaced D4RL for lon
 :::
 
 ### One backup, one token changed per method
-::: widget mdp-pictures {"mode":"ladder","start":0,"upto":5,"plates":[{"title":"Q-learning on the log","line":"sample (s, a, r, s′) from the log; fit Q to:","formula":"r+γ\\,\\red{\\max_{a'}Q(s',a')}","note":"the max reads every action","loop":"Q1"},{"title":"BCQ, AWAC, TD3+BC","line":"the policy held to the log:","formula":"r+γ\\,Q(s',\\red{π(s')})","note":"by a generator, a weight or a pull","loop":"Q2"},{"title":"CQL","line":"the same target; the loss gains:","formula":"\\red{α\\,(Q(s,π(s))-Q(s,a))}","note":"down where the policy looks","loop":"Q3"},{"title":"SAC-N, EDAC","line":"N critics:","formula":"r+γ\\,\\red{\\min_{j}}Q_j(s',π(s'))","note":"the spread sets the penalty","loop":"Q3"},{"title":"MOPO","line":"s′ imagined by a model:","formula":"\\red{r-κ\\,σ_m(s,a)}+γ\\,Q(s',π(s'))","note":"lower where the model is unsure","loop":"Q3"},{"title":"IQL","line":"no action at s′:","formula":"r+γ\\,\\red{V(s')}","note":"an expectile over logged actions","loop":"Q3"}]}
+::: widget mdp-pictures {"mode":"ladder","start":0,"upto":5,"plates":[{"title":"Q-learning on the log","line":"sample (s, a, r, s′) from the log; fit Q to:","formula":"r+γ\\,\\red{\\max_{a'}Q(s',a')}","note":"the max reads every action","loop":"Q1"},{"title":"BCQ, AWAC, TD3+BC","line":"the policy held to the log:","formula":"r+γ\\,Q(s',\\red{π(s')})","note":"by a generator, a weight or a pull","loop":"Q2"},{"title":"CQL","line":"the same target, and the loss gains:","formula":"\\red{α\\,(Q(s,π(s))-Q(s,a))}","note":"down where the policy looks","loop":"Q3"},{"title":"SAC-N, EDAC","line":"N critics:","formula":"r+γ\\,\\red{\\min_{j}}Q_j(s',π(s'))","note":"the spread sets the penalty","loop":"Q3"},{"title":"MOPO","line":"s′ imagined by a model:","formula":"\\red{r-κ\\,σ_m(s,a)}+γ\\,Q(s',π(s'))","note":"lower where the model is unsure","loop":"Q3"},{"title":"IQL","line":"no action at s′:","formula":"r+γ\\,\\red{V(s')}","note":"an expectile over logged actions","loop":"Q3"}]}
 :::
 
 ::: note
@@ -1433,7 +1438,7 @@ The summary of Q2 and Q3 in the form of Lectures 7 to 11: one line, the changed 
 - $V$ can exceed $6$ if the critic is high at an action between the two
 The expectile of two equally frequent values is $2+4\tau$, so it tends to $6$.
 It is computed from the logged values alone, which is the point of the method.
-It cannot find an action better than both, which is its limit.
+Its limit is that it cannot find an action better than both.
 :::
 
 ::: note
@@ -1447,17 +1452,17 @@ The third and fourth options are Q1's failure: a max over all actions, or a valu
 :::
 
 The policy is trained.\
-Nothing in the log says how good it is, and it cannot be run to find out.
+The log does not say how good it is, and nobody may run it to find out.
 
 ### The learned value is not evidence of performance
 ::: widget log-heater {"mode":"all","view":"promise"}
-Four learners on the heater's log: what each critic promised for its own policy, and what that policy earns.
+The picture compares what each of four critics promised for its own policy with what that policy earns.
 :::
 
 ::: reveal
 ::: keypoint
-One critic reported far too much, one a little too much, and two a little too little.
-==The value a learner reports for itself is the quantity this lecture has been about, so it cannot be the evidence.==
+One critic reported far too much, one reported a little too much, and two reported a little too little.
+==A learner's own value is the quantity whose errors this lecture studied, so it cannot serve as evidence.==
 :::
 :::
 
@@ -1469,13 +1474,13 @@ Checked in node, promised against earned: Q-learning on the log 2.3 × 10⁷ aga
 {widget: first}
 
 ::: widget offline-pictures {"mode":"reweight","scale":0.92}
-Two set-points: A pays 1 and B pays 3. The operator mostly chose A; the new policy would mostly choose B.
+Set-point A pays 1 and B pays 3, and the operator mostly chose A while the new policy would mostly choose B.
 :::
 
 ::: reveal
 ::: keypoint
 The blue row is the new policy's value, and nobody may run the policy to measure it.
-==The third row gets the same number from the log: each logged reward is counted new probability over old.==
+==The third row gets the same number from the log, with each logged reward weighted by new probability over old.==
 :::
 :::
 
@@ -1483,7 +1488,7 @@ The blue row is the new policy's value, and nobody may run the policy to measure
 Press 1 draws the ten shifts the new policy would have produced: one A and nine B, value 2.8, wanted and not measurable. Press 2 counts the log's own ten shifts again, each with a weight: 0.1/0.8 = 0.125 for an A-shift, 0.9/0.2 = 4.5 for a B-shift; the weighted average is 2.8, the same number. Nothing about the rewards changed: what A and B pay was already in the log. Only how often each is counted changed, to how often the new policy would have produced it. Press 3 is the keypoint.
 :::
 
-### The same recount as a formula — and what it needs
+### The same recount as a formula — what it needs from the log
 {math: compact}
 
 $$\begin{aligned}
@@ -1494,8 +1499,8 @@ V(\pi)&=\E_{s,\ a\sim\pi}\big[r\big] &&\red{\scriptstyle\text{what we want: the 
 
 ::: reveal
 ::: keypoint
-It needs the operator's probabilities $\pi_\beta$, and a logged row for every action the new policy takes.
-==Even on ten shifts, the two B rows carry most of the answer.==
+The estimate needs the operator's probabilities $\pi_\beta$ and a logged row for every action the new policy takes.
+==The two B rows carry most of the answer, even on ten shifts.==
 :::
 :::
 
@@ -1503,11 +1508,12 @@ It needs the operator's probabilities $\pi_\beta$, and a logged row for every ac
 Press 1 is the identity of Q2's importance-weight slide with f the reward: multiply and divide by π_β. In Q2 the tilted policy was π_β times a factor, so π_β cancelled from the ratio and no model of the operator was needed; here π is any new policy and π_β stays in the denominator, so the operator's probabilities must be recorded or estimated. Press 2 replaces the average under π_β by the log's rows: the picture's third row. The operator used set-point A on 80% of shifts (outcome 1) and B on 20% (outcome 3): the log's average is 1.4. The new policy uses B on 90%: its true value is 2.8. Weights: 0.1/0.8 = 0.125 for an A-shift, 0.9/0.2 = 4.5 for a B-shift. With exactly two B-shifts among the ten the estimate is 2.8; with one it is 1.46 and with three 4.14, more than the best possible outcome, so the whole estimate rests on two or three rare rows. Dividing by the sum of the weights (weighted importance sampling) gives 2.60, 2.80, 2.88: biased and much steadier. It is Lecture 6's importance ratio and Lecture 10's PPO ratio. The operator's probabilities must be known or estimated, and the new policy must not put mass where the operator put none.
 :::
 
-### Over many steps the ratios multiply — only fully matching episodes count
+### The ratios multiply over many steps — only fully matching episodes count
 {widget: first}
 
 ::: widget ope-variance {"mode":"episodes"}
-The good action pays 1 at every step, so the new policy's value is $H$. Presses: $H=1$, $4$, $10$.
+The good action pays 1 at every step, so the new policy's value is $H$.
+The presses show $H=1$, $4$ and $10$.
 :::
 
 ::: reveal
@@ -1525,12 +1531,12 @@ The picture: 200 logged episodes, one strip each, one cell per step. The operato
 {widget: first}
 
 ::: widget offline-pictures {"mode":"support","scale":0.9}
-The operator's actions and the new policy's, over one action axis.
+The picture places the operator's actions and the new policy's actions on one action axis.
 :::
 
 ::: reveal
 ::: keypoint
-Where the new policy acts and the operator never did, there is no logged outcome to reweight.
+The log holds no outcome to reweight where the new policy acts and the operator never did.
 ==The estimate comes out the same whatever those actions would have paid.==
 :::
 :::
@@ -1539,11 +1545,11 @@ Where the new policy acts and the operator never did, there is no logged outcome
 The set-point that was never used: the operator always chose A (reward 1); a new policy takes B half the time. Every logged row is an A with weight 0.5, so importance sampling reports 0.5 whether B pays 3 (truth 2) or −10 (truth −4.5). This is the positivity or overlap assumption, and it is Q1 once more: no arithmetic creates evidence about an action nobody took. It is the fourth check. Stanford's CS234 gives about a third of its lecture to evaluation.
 :::
 
-### A policy validated by off-policy evaluation alone, re-examined
+### A policy validated only by off-policy evaluation did not survive re-examination
 {sub: Gottesman et al., “Evaluating Reinforcement Learning Algorithms in Observational Health Settings” · arXiv 2018 — if time allows}
 
 ::: paper
-- Why it is here | A policy learned from hospital records and judged by off-policy evaluation only.
+- Why it is here | It is a policy learned from hospital records and judged by off-policy evaluation only.
 - What it is | The evaluation behind a published sepsis-treatment policy, repeated on similar records.
 - Why it matters | The estimate was carried by a few patients, and a policy that never treats scored best.
 :::
@@ -1570,7 +1576,7 @@ The study is Komorowski et al., "The Artificial Intelligence Clinician learns op
 ::: table center
 | estimate the new policy's value by | what it needs | how it fails |
 |---|---|---|
-| **reweighting the log** (importance sampling) | the operator's probabilities; the new actions present in the log | its error grows with the horizon |
+| **reweighting the log** (importance sampling) | the operator's probabilities and the new actions in the log | its error grows with the horizon |
 | **fitting a value** for the new policy (fitted Q evaluation) | Lecture 8's evaluation, with the new policy's action in the target | reads the critic off the log: Q1 again, without the max |
 | **rolling the policy out in a learned model** | Lecture 11's model | the model's error compounds |
 :::
@@ -1578,8 +1584,8 @@ The study is Komorowski et al., "The Artificial Intelligence Clinician learns op
 ::: reveal
 ::: keypoint
 None of the three comes close to running the policy.
-In the benchmarks the fitted value is the most reliable of them.
-==Choosing a method's settings from the log alone is still unsolved.==
+The fitted value is the most reliable of them in the benchmarks.
+==Nobody yet knows how to choose a method's settings from the log alone.==
 :::
 :::
 
@@ -1596,7 +1602,7 @@ Voloshin et al. (NeurIPS 2021) and Fu et al. (ICLR 2021) compared the estimators
 - =$0.5$, whatever B would have paid: every logged row is an A with weight $0.5$
 - $1$, the log's average, because the weights sum to one
 No logged row is a B, so B's reward enters nowhere.
-If B pays $3$ the truth is $2$, and if B pays $-10$ the truth is $-4.5$: the estimate is $0.5$ in both cases.
+The estimate stays $0.5$, while the truth is $2$ when B pays $3$ and $-4.5$ when B pays $-10$.
 Overlap is an assumption about the log, and no estimator repairs its absence.
 :::
 
@@ -1608,13 +1614,13 @@ The last option is weighted importance sampling's answer, which is equally blind
 {short: CLOSING}
 
 A log cannot prove a policy, so practice tests it on the real system in stages.\
-Then the four streams side by side, one sentence, and the map with its last cell filled.
+The close sets the four streams side by side and fills the map's last cell.
 
 ### What deployed systems did — stay near the operator, then test in stages
 ::: table center
 | system | what was learned from | method family | how it was checked on the real system |
 |---|---|---|---|
-| coal power plants | 1–2 years of plant logs | a learned model with safety constraints | operators applied the recommendations in one-hour trials |
+| coal power plants | 1 to 2 years of logs | a learned model with safety constraints | operators applied the recommendations in one-hour trials |
 | data-centre cooling | 15 to 20 months of controller logs | TD3+BC on a physical model | a testbed, then 4 units, 6 units, all units |
 | commercial chiller plants | months of logs, then its own data | an ensemble's pessimism | alternating days against the old controller |
 | ride-hailing dispatch | historical trips | a value learned from the log, one improvement step | alternating three-hour slices |
@@ -1624,7 +1630,7 @@ Then the four streams side by side, one sentence, and the map with its last cell
 ::: reveal
 ::: keypoint
 Every one of them kept the learned policy close to the logged behaviour, or kept the old controller as a fallback.
-==And in every one the decisive evidence was a staged comparison on the real system.==
+==Every one of them also took its decisive evidence from a staged comparison on the real system.==
 :::
 :::
 
@@ -1636,9 +1642,9 @@ In order: DeepThermal (Zhan et al., AAAI 2022), combustion efficiency up by 0.3 
 {sub: Zhan and twelve others, “Data Center Cooling System Optimization Using Offline Reinforcement Learning” · ICLR 2025}
 
 ::: paper
-- Why it is here | The lecture's running problem on a real plant: a cooling loop, a log from its old controller.
+- Why it is here | It is the lecture's problem on a real plant, with a log from the old controller.
 - What it is | Session 1's TD3+BC, run on a model of the room built with physical structure.
-- Why it matters | Deployed on production server rooms, with the method and the roll-out both published.
+- Why it matters | It ran in production server rooms, and its roll-out is published.
 :::
 
 ::: flow | |
@@ -1649,7 +1655,7 @@ In order: DeepThermal (Zhan et al., AAAI 2022), combustion efficiency up by 0.3 
 
 ::: reveal
 ::: keypoint
-A thin log, a policy held close to it, structure where the data runs out, and a staged test.
+It combined a thin log, a policy held close to it, structure where the data runs out, and a staged test.
 ==Every element is from this course, and none of them is the newest method.==
 :::
 :::
@@ -1662,19 +1668,19 @@ About 180,000 and 140,000 logged samples at five-minute steps from two productio
 {sub: Nakamoto and seven others, “Cal-QL: Calibrated Offline RL Pre-Training for Efficient Online Fine-Tuning” · NeurIPS 2023}
 
 ::: paper
-- Why it is here | Once a staged test is allowed, new transitions arrive: Lecture 11's append line returns.
+- Why it is here | A staged test brings new transitions, so Lecture 11's append line returns.
 - What it is | CQL whose push-down stops at the value of the logged behaviour, so that its values are not too low.
-- Why it matters | The usual route in practice: train on the log, then improve with a little interaction.
+- Why it matters | It is the usual practice: train on the log, then improve with a little interaction.
 :::
 
 ::: widget offline-pictures {"mode":"dip","scale":0.9}
-Success across the boundary between training on the log and acting in the system.
+The curve shows success before and after the switch from the log to the system.
 :::
 
 ::: reveal
 ::: keypoint
-A value trained to be pessimistic starts too low, and the first new data unlearns the policy before it improves it.
-==Keep the value from starting too low, or take half of every batch from the log: both remove the drop.==
+A value trained to be pessimistic starts too low, and the policy gets worse on the first new data before it improves.
+==Two fixes remove the drop: keep the value from starting too low, or take half of every batch from the log.==
 :::
 :::
 
@@ -1690,7 +1696,7 @@ The dip: CQL's values sit far below true returns, so the first online steps resc
 | what is changed | the policy's training data | the actor's loss | the critic's loss | the backup itself |
 | what it assumes | good actions are in the log | a good critic near the log | a well-aimed penalty | several actions per state |
 | what it leaves | cannot pass the log | a weight to tune | a weight to tune | cannot pass the log |
-| in Lectures 5–6 | the tilt; G3 | the generator | COMs; $\mu-\kappa\sigma$ | none |
+| in Lectures 5 and 6 | the tilt, G3 | the generator | COMs, $\mu-\kappa\sigma$ | none |
 :::
 
 ::: keypoint
@@ -1729,15 +1735,15 @@ A synthesis of the advice in the 2023 to 2026 literature, not one paper's: cloni
 | the optimiser exploits the surrogate off the data | the max exploits the critic off the log |
 | the tilt $q^\star\propto p\,e^{\beta\hat f}$ | weighted cloning, $\pi^\star\propto\pi_\beta\,e^{A/\lambda}$ |
 | COMs, a conservative surrogate | CQL, a conservative critic |
-| an ensemble's $\mu-\kappa\sigma$ | the minimum of $N$ critics; MOPO's $r-\kappa u$ |
+| an ensemble's $\mu-\kappa\sigma$ | the minimum of $N$ critics, MOPO's $r-\kappa u$ |
 | G3, ask the inverse map for a score | a return-conditioned policy |
-| system knowledge | a physical model under the policy (the data centre) |
-| ==no counterpart== | ==stitching; the error copied through the horizon; states the operator never visited== |
+| system knowledge | a physical model under the policy, as in the data centre |
+| ==no counterpart== | ==stitching, the error copied through the horizon, states the operator never visited== |
 :::
 
 ::: keypoint
 Offline design optimisation is this lecture with a horizon of one.
-==What the sequence adds is the last row, and the one family built for it is the backup over logged actions only.==
+==The sequence adds the last row, and only the backup over logged actions was built for it.==
 :::
 
 ::: note
@@ -1746,7 +1752,7 @@ The Beamer draft's Part 4, completed. Left column: Ch 5 "The optimiser is an adv
 
 ### What each method learned from the same 240 transitions
 ::: widget log-heater {"mode":"all","view":"plane"}
-One log, the learners of both sessions, and the gain each of them found.
+The learners of both sessions use one log, and the picture shows the gain each of them found.
 :::
 
 ::: note
@@ -1755,7 +1761,7 @@ The gains and what they earn: the clone 0.26, −1.150; weighted cloning 0.43, �
 
 ### The map, complete
 ::: widget course-cube {"step":5}
-Lecture 0's cube, at its last cell.
+Lecture 0's cube reaches its last cell.
 :::
 
 ::: note
@@ -1791,15 +1797,15 @@ The cell is the one Lectures 8, 10 and 11 were in; this lecture deepened inside 
 :::
 
 ::: keypoint
-Read the 2024 paper before the algorithms of 2023 to 2026: it says which differences between them matter.
+Read the 2024 paper before the algorithms of 2023 to 2026, because it says which differences between them matter.
 :::
 
-### Where the log has no data, a value is a guess.<br>Offline RL means not acting on that guess.
+### A value is a guess where the log has no data.<br>Offline RL means not acting on that guess.
 {layout: standout}
 
-Keep the policy where the log is, lower the value where it is not, read no unseen action when you can avoid it, and check the result before it runs.
+Keep the policy where the log is, and lower the value where it is not.<br>Read no unseen action when possible, and check the result before it runs.
 
 ### Questions?
 {layout: standout}
 
-The course walked two axes of its map: one decision or many, a given model or data.<br>The axis it left is the number of agents.<br>That is where ==IE579 Game Theory and Multi-Agent Reinforcement Learning== begins.
+The course walked two axes of its map: one decision or many, a given model or data.<br>The axis it left is the number of agents.<br>==IE579 Game Theory and Multi-Agent Reinforcement Learning== begins there.
