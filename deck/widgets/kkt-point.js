@@ -67,10 +67,9 @@ IE437.widget('kkt-point', function (host, opts) {
     'font:700 13px/1.4 var(--mono);letter-spacing:.05em"></div>' +
     '<div data-num style="font:400 12.5px/1.9 var(--sans);color:var(--ink2)"></div>' +
     '<div style="font:400 12px/1.6 var(--sans);color:var(--ink3);border-top:1px solid rgba(22,24,29,.075);padding-top:11px">' +
-    'The point c is the best choice without constraints, but it is outside the polygon. ' +
-    'Click “snap to optimum”: the best allowed point lies on the boundary. ' +
-    'There, &minus;&nabla;f points outside and every feasible direction has a non-negative initial slope. ' +
-    'The next example explains how a boundary can balance a nonzero gradient.</div></div></div>';
+    'The unconstrained best point c lies outside the polygon.<br>' +
+    '“Snap to optimum” moves to the best allowed point, on the boundary.<br>' +
+    'There every feasible direction has a non-negative initial slope.</div></div></div>';
 
   var sv = IE437.svg(W, H);
   host.querySelector('[data-c]').appendChild(sv);

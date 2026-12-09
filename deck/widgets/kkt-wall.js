@@ -5,7 +5,7 @@ IE437.widget('kkt-wall', function (host, opts) {
   var adjustable = opts.mode === 'price', a = 1, W = 480, H = 224;
   var X = function (x) { return 34 + (x + 0.75) / 3 * (W - 58); };
   host.innerHTML = '<div class="wbar"><span class="wt">' +
-    (adjustable ? 'Move the lower bound' : 'One variable, one wall') +
+    (adjustable ? 'Move the lower bound' : 'One variable, one bound') +
     '</span><span class="wspacer"></span><span data-control></span></div>' +
     '<div class="wbody" style="align-items:center;padding:12px;gap:8px">' +
     '<div data-picture></div><div data-values aria-live="polite" style="font:500 13px/1.7 var(--mono);text-align:center;min-height:44px"></div></div>';

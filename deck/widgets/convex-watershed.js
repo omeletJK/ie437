@@ -107,8 +107,8 @@ IE437.widget('convex-watershed', function (host, opts) {
       basins.push(xx);
     });
     v.innerHTML = convex
-      ? 'every start reached the <b>same</b> point &mdash; local minimum = global minimum'
-      : '<b>' + basins.length + '</b> different minima reached &mdash; where you start decides where you stop';
+      ? 'every start reached the <b>same</b> point: local minimum = global minimum'
+      : '<b>' + basins.length + '</b> different minima reached: the start decides the end point';
     v.style.color = hue;
   }
 

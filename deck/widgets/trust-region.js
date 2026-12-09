@@ -21,7 +21,7 @@ IE437.widget('trust-region', function (host, opts) {
   function residual() { return Math.abs(x - Math.max(X0, Math.min(X1, x - df(x)))); }
 
   host.innerHTML =
-    '<div class="wbar"><span class="wt">Successive convexification &mdash; a staircase of easy problems</span>' +
+    '<div class="wbar"><span class="wt">Successive convexification &mdash; a sequence of convex subproblems</span>' +
     '<span class="wspacer"></span>' +
     '<span class="wlabel">iterate</span><span class="wnum" data-k></span>' +
     '<button class="wb" data-start>new start</button>' +
@@ -36,9 +36,9 @@ IE437.widget('trust-region', function (host, opts) {
     '<div data-num style="font:400 12.5px/1.95 var(--sans);color:var(--ink2)"></div>' +
     '<div style="font:400 12px/1.6 var(--sans);color:var(--ink3);' +
     'border-top:1px solid rgba(22,24,29,.075);padding-top:11px">' +
-    'The ratio tests the local model. Strong agreement at the interval boundary can enlarge it; ' +
-    'rejection shrinks it. The projected-gradient residual recognises stationary points of the ' +
-    'box-constrained problem, including boundary optima. This is not a global certificate.</div></div></div>';
+    'The ratio tests the local model.<br>' +
+    'A rejection shrinks the interval, and strong agreement at its boundary enlarges it.<br>' +
+    'The projected-gradient test recognises boundary optima, but it is not a global certificate.</div></div></div>';
 
   var CW = 520, CH = 276;
   var sv = IE437.svg(CW, CH);
