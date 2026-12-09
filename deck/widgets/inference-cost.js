@@ -117,19 +117,19 @@ IE437.widget('inference-cost', function (host, opts) {
     host.querySelector('[data-stats]').innerHTML =
       '<div style="display:flex;gap:20px">' +
       tile(RED, 'enumerate the joint', fmt(nm) + ' &times;',
-        '<b>' + naiveTerms(n).toLocaleString() + '</b> terms in the sum — one per assignment of the ' +
-        (n - 2) + ' hidden variables — each a product of ' + n + ' factors.<br>' +
-        '<span style="color:' + RED + '">Doubles with every variable added.</span>') +
+        'The sum has <b>' + naiveTerms(n).toLocaleString() + '</b> terms, one per hidden assignment.<br>' +
+        'Each term is a product of ' + n + ' factors.<br>' +
+        '<span style="color:' + RED + '">The count doubles with every added variable.</span>') +
       tile(BLUE, 'variable elimination', fmt(vm) + ' &times;',
-        '<b>' + (n - 2) + '</b> eliminations, each summing one variable out into a 2&times;2 table.<br>' +
-        '<span style="color:' + BLUE + '">Grows by 8 with every variable added.</span>') +
+        '<b>' + (n - 2) + '</b> eliminations each sum one variable out.<br>Each leaves a 2&times;2 table.<br>' +
+        '<span style="color:' + BLUE + '">The count grows by 8 with every added variable.</span>') +
       '</div>' +
       '<div style="margin-top:11px;border-top:1px solid rgba(22,24,29,.14);padding-top:9px;' +
       'font:400 12.5px/1.5 var(--sans);color:var(--ink2)">' +
-      'Both return the identical posterior. Elimination is <b>' +
-      ratio(nm / vm) + '</b> cheaper at n = ' + n +
-      ' <span style="color:' + SLATE + '">— because on a chain every intermediate factor couples ' +
-      'only two variables. Choose a worse order and the factors grow; that is the whole difficulty.</span></div>';
+      'Both methods return the same posterior.<br>Elimination is <b>' +
+      ratio(nm / vm) + '</b> cheaper at n = ' + n + '.<br>' +
+      '<span style="color:' + SLATE + '">Every intermediate factor on a chain couples only two variables.<br>' +
+      'A worse order makes the factors grow.</span></div>';
   }
 
   IE437.slider(host.querySelector('[data-sl]'), {

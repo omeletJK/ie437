@@ -209,13 +209,14 @@ IE437.widget('influence-diagram', function (host, opts) {
       '<span>weighted total</span><span class="wnum">' + money(res.total) + '</span></div>';
 
     host.querySelector('[data-mdp]').innerHTML = startup
-      ? 'The start-up is never founded &mdash; <b>&ldquo;no&rdquo; wins the inner max in both branches</b> &mdash; ' +
-        'and yet the answer flipped. No utility number changed; the income node simply stopped ' +
-        'depending on <i>E</i>, so the doctorate’s only route to income is a 0.001 chance at the prize.'
-      : '<b>Read it as one step of an MDP.</b> <i>E</i> is the action <i>a</i>, ' +
-        '(<i>P</i>, <i>I</i>) is the next state <i>s&prime;</i>, ' +
+      ? 'The start-up is never founded, because <b>&ldquo;no&rdquo; wins the inner max in both branches</b>.<br>' +
+        'The answer still flipped, and no utility number changed.<br>' +
+        'The income node stopped depending on <i>E</i>.<br>' +
+        'The PhD’s only route to income is a 0.001 chance at the prize.'
+      : '<b>The decision is one step of an MDP.</b><br><i>E</i> is the action <i>a</i>, ' +
+        'and the pair <i>P</i>, <i>I</i> is the next state <i>s&prime;</i>.<br>' +
         '<i>U</i><sub>C</sub>+<i>U</i><sub>B</sub> is the reward, and ' +
-        '<b>argmax<sub>E</sub> EU</b> is a Bellman backup with the horizon set to one.';
+        '<b>argmax<sub>E</sub> EU</b> is a Bellman backup with horizon one.';
 
     host.querySelectorAll('[data-a]').forEach(function (btn) {
       btn.classList.toggle('on', btn.getAttribute('data-a') === pick);

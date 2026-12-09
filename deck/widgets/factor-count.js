@@ -19,7 +19,7 @@ IE437.widget('factor-count', function (host, opts) {
   }
   function jointCost(n) { return Math.pow(2, n) - 1; }
   function ratio(r) {
-    return r < 1.2 ? 'no saving yet — the graph is still nearly complete'
+    return r < 1.2 ? 'the nearly complete graph saves nothing'
          : r < 10  ? r.toFixed(1) + '× cheaper'
          : Math.round(r).toLocaleString() + '× cheaper';
   }
@@ -83,7 +83,7 @@ IE437.widget('factor-count', function (host, opts) {
         'font-family': 'IBM Plex Mono, monospace', text: d.np + (d.np === 1 ? ' number' : ' numbers') }, sat);
     });
     E('text', { x: SW / 2, y: 218, 'text-anchor': 'middle', 'font-size': 9.5, fill: INK, 'fill-opacity': .42,
-      text: 'only E has two parents — hence 10, not 15' }, sat);
+      text: 'E alone has two parents, so 10, not 15' }, sat);
     E('line', { x1: 8, y1: 228, x2: SW - 8, y2: 228, stroke: INK, 'stroke-opacity': .18 }, sat);
     E('text', { x: 8, y: 243, 'font-size': 11, fill: INK, 'fill-opacity': .6,
       'font-family': 'IBM Plex Mono, monospace', text: 'joint 2⁵−1 = 31' }, sat);

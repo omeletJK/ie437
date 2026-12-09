@@ -193,29 +193,40 @@ IE437.widget('explaining-away', function (host, opts) {
     var v = host.querySelector('[data-verdict]');
     var peak = ARC[1];   // P(S) right after Tracey's grass alone -- the high point to fall from
     if (isNaN(ps)) {
-      v.innerHTML = '<b style="color:' + RED + '">That evidence has probability zero</b> under this model — ' +
-        'the tables rule it out, so there is nothing to condition on. Clear a node.';
+      v.innerHTML = '<b style="color:' + RED + '">That evidence has probability zero</b> under this model.<br>' +
+        'The tables rule it out, so there is nothing to condition on.<br>A cleared node restores the posterior.';
+    } else if (ev.S !== null) {
+      v.innerHTML = '<b style="color:' + SLATE + '">The sprinkler is observed directly.</b><br>' +
+        'Its probability is the observed value, and no other evidence can change it.<br>' +
+        'Clear <i>S</i> to see the other nodes act on the sprinkler.';
     } else if (!colliderOpen()) {
-      v.innerHTML = '<b style="color:' + SLATE + '">S &perp; R</b> &mdash; the collider at <i>T</i> is unobserved, ' +
-        'so the only path between the sprinkler and the rain is blocked. Observing <i>J</i> ' +
-        'moves the rain but leaves the sprinkler at its prior: <i>J</i> is a descendant of <i>R</i>, ' +
-        'not of the collider.';
+      v.innerHTML = '<b style="color:' + SLATE + '">S and R are independent.</b><br>' +
+        'The unobserved collider <i>T</i> blocks the only path between the sprinkler and the rain.<br>' +
+        'An observed <i>J</i> moves the rain and leaves the sprinkler at its prior.<br>' +
+        '<i>J</i> descends from <i>R</i>, not from the collider.';
+    } else if (ev.T === 0) {
+      v.innerHTML = '<b style="color:' + SLATE + '">Tracey’s grass is dry.</b><br>' +
+        'Dry grass is evidence against both causes.<br>' +
+        'The sprinkler falls from its prior <b>' + PS.toFixed(3) + '</b> to <b>' + ps.toFixed(3) + '</b>.';
     } else if (Math.abs(ps - PS) < 5e-4) {
-      v.innerHTML = '<b style="color:' + AMBER + '">Explained away, completely.</b> ' +
-        'The rain is now known directly, so wet grass is a foregone conclusion and carries no ' +
-        'further information — the sprinkler’s posterior lands back exactly on its prior, ' +
-        '<b>' + PS.toFixed(3) + '</b>. An open collider only <b>permits</b> dependence — this table ' +
-        'happens to erase it once the rival cause is confirmed.';
+      v.innerHTML = 'The sprinkler is <b style="color:' + AMBER + '">explained away completely</b>.<br>' +
+        'The rain is known directly, so the wet grass carries no further information.<br>' +
+        'The sprinkler’s posterior returns exactly to its prior, <b>' + PS.toFixed(3) + '</b>.<br>' +
+        'An open collider only <b>permits</b> dependence, and this table erases it.';
     } else if (ev.J === null && ev.R === null) {
-      v.innerHTML = '<b style="color:' + BLUE + '">S and R are now dependent.</b> Observing the collider ' +
-        '<i>T</i> opened the path, so Tracey’s wet grass alone moves the sprinkler from its prior ' +
-        '<b>' + PS.toFixed(3) + '</b> up to <b>' + ps.toFixed(3) + '</b> — either cause could explain it. ' +
-        'Now observe <i>J</i> or <i>R</i> and watch the rival cause take some of that suspicion back.';
+      v.innerHTML = '<b style="color:' + BLUE + '">S and R are now dependent.</b><br>' +
+        'The observed collider <i>T</i> opens the path between them.<br>' +
+        'Tracey’s wet grass alone moves the sprinkler from <b>' + PS.toFixed(3) + '</b> to <b>' + ps.toFixed(3) + '</b>.<br>' +
+        'An observed <i>J</i> or <i>R</i> gives the rain its own evidence and lowers the sprinkler again.';
+    } else if (ps > peak + 5e-4) {
+      v.innerHTML = 'The rival cause is <b style="color:' + BLUE + '">ruled out</b>.<br>' +
+        'Tracey’s wet grass alone raised the sprinkler to <b>' + peak.toFixed(3) + '</b>.<br>' +
+        'The sprinkler alone must now explain the wet grass, and it rises to <b>' + ps.toFixed(3) + '</b>.';
     } else {
-      v.innerHTML = '<b style="color:' + GREEN + '">Explained away, partway.</b> ' +
-        'Tracey’s wet grass alone pushed the sprinkler up to <b>' + peak.toFixed(3) + '</b>; now that ' +
-        'the rain has its own evidence too, it has fallen back to <b>' + ps.toFixed(3) + '</b> — down ' +
-        Math.abs(ps - peak).toFixed(3) + ' — as the rain <b style="color:' + GREEN + '">takes the blame</b>.';
+      v.innerHTML = 'The sprinkler is <b style="color:' + GREEN + '">explained away partway</b>.<br>' +
+        'Tracey’s wet grass alone raised the sprinkler to <b>' + peak.toFixed(3) + '</b>.<br>' +
+        'The rain now has its own evidence, and the sprinkler falls back to <b>' + ps.toFixed(3) + '</b>.<br>' +
+        'The drop is ' + Math.abs(ps - peak).toFixed(3) + '.';
     }
   }
 
