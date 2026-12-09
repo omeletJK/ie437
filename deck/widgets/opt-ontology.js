@@ -16,27 +16,27 @@ IE437.widget('opt-ontology', function (host, opts) {
   var F = [
     { k: 'obj', x: 96,  y: 14,  c: GREEN, n: 'Objective',
       s: 'what “better” means',
-      d: 'The terms that may appear in the objective, their units and their sign. ' +
-         '<b>“Minimise fuel cost”</b> resolves to <code>Σ distance × ₩/km</code> &mdash; not to travel time, ' +
-         'and not to driver wage, which are different terms the same sentence could have meant.',
+      d: '<b data-n>The objective</b> lists the terms that may appear, with their units and their sign.<br>' +
+         '<b>“Minimise fuel cost”</b> resolves to <code>Σ distance × ₩/km</code>.<br>' +
+         'It does not resolve to travel time or to driver wage, which the same sentence could also mean.',
       ex: 'fuel · travel time · wage · lateness · vehicles used' },
     { k: 'con', x: 588, y: 14,  c: AMBER, n: 'Constraints',
       s: 'what may not be violated',
-      d: 'Each constraint carries its own <b>executable validator</b>, so a candidate decision can be checked ' +
-         'rather than trusted. It also carries whether it is hard or soft &mdash; <b>“under nine hours”</b> is ' +
-         'a legal limit, so it is hard, and a solution that breaks it is not a worse solution but a wrong one.',
+      d: '<b data-n>Each constraint</b> carries an <b>executable validator</b>, so a candidate decision is checked, not trusted.<br>' +
+         'Each constraint is also marked hard or soft.<br>' +
+         '<b>“Under nine hours”</b> is a legal limit, so a solution that breaks it is wrong, not merely worse.',
       ex: 'capacity · time window · shift length · depot return' },
     { k: 'dat', x: 96,  y: 178, c: SLATE, n: 'Data',
       s: 'what the instance is made of',
-      d: 'The contract with the customer&rsquo;s systems: which table, which key, which refresh rate, which ' +
-         'units. This is the layer that decides whether the model can be run tomorrow morning at all, and it ' +
-         'is where most industrial projects actually fail.',
+      d: '<b data-n>The data layer</b> is the contract with the customer&rsquo;s systems: tables, keys, refresh rates and units.<br>' +
+         'It decides whether the model can run tomorrow morning.<br>' +
+         'Most industrial projects fail at this layer.',
       ex: 'orders · road network · fleet · depots · traffic' },
     { k: 'par', x: 588, y: 178, c: BLUE, n: 'Parameters',
       s: 'what is tuned, not decided',
-      d: 'Coefficients the operation owns rather than the solver: the fuel price, the service-time allowance, ' +
-         'the penalty for arriving late. They belong to the ontology because a change of parameter must not ' +
-         'require a change of model &mdash; and because the Decision Wiki learns their values from use.',
+      d: '<b data-n>The parameters</b> are coefficients that the operation owns: the fuel price, the service time, the lateness penalty.<br>' +
+         'A change of parameter must not require a change of model.<br>' +
+         'The Decision Wiki learns their values from use.',
       ex: '₩/km · service time · lateness penalty · speed factor' }
   ];
   var BW = 196, BH = 52;
@@ -94,13 +94,13 @@ IE437.widget('opt-ontology', function (host, opts) {
 
     if (i < 0) {
       host.querySelector('[data-d]').innerHTML =
-        'Supplied once per problem class and reused by every run. The formulator does not <i>invent</i> a model ' +
-        'from a sentence &mdash; it <b>resolves</b> the sentence against this, which is why the same request ' +
-        'twice gives the same formulation twice. Click a facet.';
+        'The formulator does not <i>invent</i> a model from a sentence.<br>' +
+        'It <b>resolves</b> the sentence against this ontology, one per problem class.<br>' +
+        'The same request therefore gives the same formulation every time.';
     } else {
       var f = F[i];
       host.querySelector('[data-d]').innerHTML =
-        '<b style="color:' + f.c + '">' + f.n + '</b> &mdash; ' + f.d +
+        f.d.replace('<b data-n>', '<b style="color:' + f.c + '">') +
         '<br><span style="font:400 11px/1.5 var(--mono);color:var(--ink3);letter-spacing:.04em">' +
         f.ex + '</span>';
     }

@@ -90,9 +90,9 @@ IE437.widget('ai-vs-decision', function (host, opts) {
       E('path', { d: 'M 672 292 L 650 284 L 650 300 Z', fill: RED, 'fill-opacity': .78 }, sv);
     }
     var caps = [
-      '<b>Artificial intelligence</b> turns complex data into a well-structured answer — prediction, classification, clustering. The task is given; the data is hard.',
-      '<b>Decision making</b> turns a formalised problem — objective, variables, constraints — into an optimal action. The data may be easy; the decision is hard.',
-      '<b>Decision-centric AI.</b> Feed what AI learns from data into the decision problem, and high-dimensional decisions become reachable that neither could reach alone.'
+      '<b>Artificial intelligence</b> turns complex data into a structured answer: a prediction, a class or a cluster.<br>The task is given, and the data is hard.',
+      '<b>Decision making</b> turns a formal problem of objective, variables and constraints into an optimal action.<br>The data may be easy, and the decision is hard.',
+      '<b>Decision-centric AI</b> feeds what AI learns from data into the decision problem.<br>Together they reach high-dimensional decisions that neither reaches alone.'
     ];
     host.querySelector('[data-cap]').innerHTML = caps[step];
   }

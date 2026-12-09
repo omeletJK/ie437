@@ -36,13 +36,13 @@ IE437.widget('course-cube', function (host, opts) {
 
   /* the route IE437 takes, numbered as in the source deck */
   var STEPS = [
-    { badges: [], axis: null, cap: 'Any decision problem sits somewhere in this cube. Three axes, eight cells — and the course is a tour of it.' },
-    { badges: [[0, 0, 0]], axis: null, cap: '<b>①  Optimization.</b> One decision, a known objective, no rivals — the origin. <i>Lecture 1.</i>' },
-    { badges: [[0, 0, 0], [0, 1, 0]], axis: 'Y', from: [0, 0, 0], cap: '<b>②  Data-driven optimization.</b> Up the <b>data-driven</b> axis: the objective <i>f</i> becomes unknown. <b>One</b> unknown to learn. <i>Lectures 2–6.</i>' },
-    { badges: [[0, 0, 0], [0, 1, 0], [1, 0, 0]], axis: 'X', from: [0, 0, 0], cap: '<b>③  MDP and optimal control.</b> Along <b>multi stages</b>: decisions unfold in time, and the model is handed back. <i>Lectures 7 and 9.</i>' },
-    { badges: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0]], axis: 'Y', from: [1, 0, 0], cap: '<b>④  Reinforcement learning.</b> The data-driven axis again: learn from transitions. Both reward <i>r</i> and transition <i>P</i> can be unknown; some tasks specify the reward. <i>Lectures 8, 10, 11.</i>' },
-    { badges: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0], [1, 1, 0]], axis: null, cap: '<b>⑤  Then the interaction is removed.</b> The cell is the same, and the learner has only a fixed log of someone else&rsquo;s decisions. <i>Lecture 12, offline RL.</i>' },
-    { badges: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0]], axis: 'Z', from: [1, 1, 0], dash: 1, cap: '<b>The axis this course does not cross is the number of agents:</b> strategic interaction and equilibria, the subject of <b>IE579</b>.' }
+    { badges: [], axis: null, cap: 'Every decision problem sits in one cell of this cube.<br>The cube has three axes and eight cells, and the course moves through four of them.' },
+    { badges: [[0, 0, 0]], axis: null, cap: '<b>①  Optimisation · Lecture 1</b><br>The origin holds one decision with a known objective and no rivals.' },
+    { badges: [[0, 0, 0], [0, 1, 0]], axis: 'Y', from: [0, 0, 0], cap: '<b>②  Data-driven optimisation · Lectures 2–6</b><br>The step goes up the <b>data-driven</b> axis, and the objective <i>f</i> becomes the <b>one</b> unknown.' },
+    { badges: [[0, 0, 0], [0, 1, 0], [1, 0, 0]], axis: 'X', from: [0, 0, 0], cap: '<b>③  MDP and optimal control · Lectures 7 and 9</b><br>The step goes along the <b>stages</b> axis, and the model is given again.' },
+    { badges: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0]], axis: 'Y', from: [1, 0, 0], cap: '<b>④  Reinforcement learning · Lectures 8, 10 and 11</b><br>The step crosses the data-driven axis again, and both the reward <i>r</i> and the transition <i>P</i> can be unknown.' },
+    { badges: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0], [1, 1, 0]], axis: null, cap: '<b>⑤  Offline RL · Lecture 12</b><br>The cell stays the same, and the learner has only a fixed log of someone else&rsquo;s decisions.' },
+    { badges: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0]], axis: 'Z', from: [1, 1, 0], dash: 1, cap: '<b>The number of agents · IE579</b><br>This course does not cross the third axis, which leads to strategic interaction and equilibria.' }
   ];
   var step = 0, timer = null;
 

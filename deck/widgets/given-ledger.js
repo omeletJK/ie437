@@ -31,14 +31,14 @@ IE437.widget('given-ledger', function (host, opts) {
     { n: 12, t: 'Offline RL', s: { f: 'n', q: 's', r: 's', P: 's', a: 'g' } }
   ];
   var LABEL = {
-    g: ['handed to us', INK, .85], u: ['uncertain — carry a belief', AMBER, 1],
-    s: ['unknown — only samples', RED, 1], l: ['learned back', BLUE, 1],
+    g: ['given', INK, .85], u: ['uncertain: carry a belief', AMBER, 1],
+    s: ['unknown: only samples', RED, 1], l: ['learned back', BLUE, 1],
     n: ['not in play', INK, .22]
   };
   var i = 0;
 
   host.innerHTML =
-    '<div class="wbar"><span class="wt">What you were handed &mdash; and when it is taken away</span>' +
+    '<div class="wbar"><span class="wt">What each lecture is given, and when it is taken away</span>' +
     '<span class="wspacer"></span>' +
     '<span class="wnum" data-l style="min-width:210px;display:inline-block;text-align:center"></span>' +
     '</div>' +
