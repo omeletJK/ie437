@@ -252,3 +252,52 @@ rewritten cost with no ẋ left and the keypoint that nothing has been optimised
 hence ∂_uH = 0. The three conditions are read off three places (the integrand of ξ, the boundary
 of ξ, the integrand of p), which the note says in those words. The interior-stationarity keypoint
 stays on part 2; the conserved-H remark stays in its note.
+
+## Whole-course pass, second pass: titles, trackers, blocks and every sentence (2026-12-08)
+
+Done in Stage 2 of `whole-course-pass.md` Part F (F4 item 2), in one session with Ch 8, under the
+sentence contract S1–S8 and the decisions of F7. Nothing else was re-cut: the backup tree, the four
+algorithm boxes, the derivations one line per press, the ladders and the heater widgets stay. Not
+committed.
+
+- *Titles (A2, S7).* "The hazard — a cost that is infinite for every input" is "An uncontrollable
+  system — every input sequence has infinite cost". The other noun-phrase and figurative titles
+  state their claim: "The backup, drawn — three branches become a wedge" is "The backup tree — the
+  max over branches becomes a min over a continuum"; "Feedback — a rule, not a plan" is "a rule
+  recomputes the command from the measured state"; "And what it costs" is "The limits of HJB — a
+  nonlinear PDE over the whole state space"; "LQR, run — a mass you can push" is "LQR on the double
+  integrator — the cost weights set the gain"; "The ladder, complete — one equation, four
+  dialects" is "The full ladder — four control rungs below value iteration"; the quiz titles ("the
+  same problem, other clothes", "the parallel about to be drawn") say what they check. A title that
+  wrapped onto a second line with one word was shortened (`_wrap.mjs` reads titles too).
+- *Trackers (F7 decision 2).* The four "Act n on the map" slides are gone (58 → 54 slides); their
+  `{q: n}` and question strips moved onto each act's first content slide. In this chapter the map
+  (`control-grid`) is the opener itself, now titled "Lecture 7 had a finite list of actions — this
+  lecture has a continuum", so the map is shown once at the opening and the Learning route keeps its
+  flow of four acts; the opener's note says which cell each act occupies. The act questions sit on the
+  `## Act n` dividers (Q3 and Q4 rewritten as direct questions). The closing grid stays, retitled
+  "Both control cells are done — Lecture 10 deletes the dynamics", because its picture changes there
+  (cells lit, the f arrow drawn) and its caption says so. The Act 2 and Act 4 map notes moved into
+  the notes of the slides that now open those acts.
+- *The two old block panels (A6).* `::: block Fact` (the value function is quadratic) and
+  `::: block Theorem` (HJB is sufficient) are statements, not procedures, so they became plain
+  bold-labelled paragraphs in the form Ch 8 uses for its convergence theorem, each sentence on its
+  own line; the theorem's long fronted "If …, then …" became two sentences with the subject first.
+- *Sentences (S1–S8).* Every visible sentence read once: captions, keypoints, `small` blocks,
+  formula labels, paper cells, quiz stems, options and explanations, algorithm margins and footers,
+  the red annotations inside the derivations (eight carried semicolons), the plates' notes, the
+  standout and Questions lines, tagline and blurb. "This is the wall Lecture 8 ended on" became
+  "Lecture 8 ended on this continuous max"; Ch 8 now ends on "Lecture 9 begins with this continuous
+  max", so the seam reads the same from both sides.
+- *Measured* (`_s89.mjs`, see the Ch 8 note): 254 → 259 visible sentences, mean 12.3 → 12.0 words,
+  over 20 words 7 % → 2 %, over 25 words 5 → 0, intra-sentence dash 16 → 0, semicolon 25 → 0,
+  colloquial hits 4 → 0, fronted 9.4 % → 4.6 % (gerund subjects and the "Bring from" labels).
+  `_wrap.mjs` 1 / 0 → 0 / 0 (the old reading-guide cell broke after "Vol.", now "Volume 1").
+  Density mean 72 visible words, max 233 on the verification proof (maths counted as words).
+- *QA.* One slide overflowed after the rewrite (the costate field, three caption lines), fixed by
+  making the first two lines one sentence. Final walk: 54 slides, every press, nothing past the
+  footer, no overlapping blocks, no console error.
+- *Notation (C7 / F5, 2026-12-09).* The existing notation slide before the Reading guide was
+  rewritten in Ch 8's format: every symbol shown on a slide, eight rows of Symbol | Meaning, and a
+  note naming the clashes (Act 1 indexes time by the stage k where Lectures 10–12 use t; u = −Kx
+  with K positive; Q, γ, R and T against Lectures 7 and 8); wrap 0 / 0, walk clean.

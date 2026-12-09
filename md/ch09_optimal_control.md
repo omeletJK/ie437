@@ -2,13 +2,13 @@
 ch: 9
 title: Optimal Control & Planning
 subtitle: The control-theoretic origin of sequential decision making
-tagline: Lecture 7 solved the dynamic optimum with operations research; *this is the other tradition.*
+tagline: Control theory, the *other tradition* that solves Lecture 7's dynamic optimum
 blurb: >-
-  Sequential decision making's other parent. Control theory arrives where dynamic programming did
-  by a different road: the same backup with a continuum of controls, the Riccati recursion as value
-  iteration on a matrix, the HJB equation as the Bellman equation made infinitesimal, and
-  Pontryagin's minimum principle as the view along one trajectory. It hands back a feedback law
-  instead of a table of values.
+  Control theory is the second origin of sequential decision making.
+  It reaches dynamic programming's backup with a continuum of controls.
+  The Riccati recursion is value iteration on a matrix, the HJB equation is the Bellman equation in
+  continuous time, and Pontryagin's minimum principle follows one trajectory.
+  The result is a feedback law instead of a table of values.
 course: IE437 · Data-Driven Decision Making and Control
 author: Jinkyoo Park
 institute: KAIST
@@ -18,7 +18,7 @@ cube:
   stages: dynamic
   model: model-based
   agents: single agent
-inherits: dynamic decision making's second parent — control theory, alongside Lecture 7's OR
+inherits: control theory, the second origin of dynamic decision making beside Lecture 7's OR
 handoff: the feedback law γ(x), u = -Kx (Lecture 10)
 questions:
   - Same problem?
@@ -30,40 +30,41 @@ questions:
 ### Optimal Control & Planning
 {layout: title}
 
-### Where we are — the other column of the map
+### Lecture 7 had a finite list of actions — this lecture has a continuum
 ::: widget control-grid {}
 The course cube puts Lectures 7 and 9 in one cell: single agent, dynamic, model-based.
-One level down two finer coordinates appear: ==how large the action set is, and whether time ticks or flows.==
+The zoomed grid inside that cell has two axes: ==the size of the action set, and discrete or continuous time.==
 :::
 
 ::: reveal
 ::: keypoint
-Lecture 7 read this grid across the columns.
-Today reads it down the right-hand column: the same backup, with a continuum of controls.
+Lecture 7 worked in the left column, where the action set is a finite list.
+This lecture works down the right column, where the same backup has a continuum of controls.
 :::
 :::
 
 ::: note
 Source pp. 4–5, the professor's own overview figure, redrawn. The outer 2×2 is the course cube's cell; the zoom shows action space against time space, and the model axis as the vertical arrow that acts on both columns at once: 7 → 8 on the left, 9 → 10 on the right. The empty continuous-time row of the model-free layer is the source deck's own and stays empty.
+This figure is the lecture's map, shown once here; the act dividers carry the questions, and the grid returns only at the close, with its cells filled. Act 1 and Act 2 stay in the discrete-time row (cell dts); Acts 3 and 4 move down to continuous time (cell cts), approached first as a field and then along one trajectory.
 :::
 
-### Learning route — the same backup, four times
+### Learning route — the same backup in four acts
 ::: flow
 - **Act 1 · same problem** | the backup with a continuum of controls
-- **Act 2 · LQR** | the Riccati recursion: value iteration on a matrix
-- **Act 3 · HJB** | let time flow: the backup becomes a PDE
+- **Act 2 · LQR** | the Riccati recursion, value iteration on a matrix
+- **Act 3 · HJB** | continuous time, where the backup becomes a PDE
 - **Act 4 · the other view** | one trajectory and its costate
 :::
 
 ::: small
 **Bring from Lecture 7:** the Bellman optimality equation, value iteration, the backup tree.
-**Bring from Lecture 8:** the wall it ended on, a max over a continuum of actions.
+**Bring from Lecture 8:** the max over a continuum of actions that it ended on.
 **Bring from Lecture 1:** a gradient set to zero, and a Lagrange multiplier.
 :::
 
 ::: reveal
 ::: keypoint
-One scalar system runs through the whole lecture: a heater, $x_{k+1}=x_k+u_k$, cost $x^2+u^2$.
+One scalar system runs through the whole lecture, a heater with $x_{k+1}=x_k+u_k$ and cost $x^2+u^2$.
 Every derivation is worked on it, and every demo runs it.
 :::
 :::
@@ -76,30 +77,20 @@ First pass: Act 1 shows that control theory writes Lecture 7's recursion with on
 {short: ACT 1, num: Act 1}
 
 **Q1.** Control theory writes different symbols.\
-Is it solving anything different?
+Does it solve a different problem?
 
-### Act 1 on the map
+### Discrete-time optimal control — minimise stage costs under the dynamics
 {q: 1}
 
 ::: qstrip
 :::
 
-::: widget control-grid {"cell":"dts","dim":true,"outer":"dim"}
-Discrete time, a continuum of controls, the model $f$ known.
-==Lecture 7's cell, with the finite action list replaced by a continuum.==
-:::
-
-::: note
-The same figure returns at the start of every act with the current cell lit, as Lecture 8's map did. Act 1 and Act 2 stay in the discrete-time row; Acts 3 and 4 move down to continuous time.
-:::
-
-### Discrete-time optimal control — the problem, stated
-**The discrete-time optimal control problem** — the object every act of this lecture solves:
+**The discrete-time optimal control problem** is the object that every act of this lecture solves:
 
 $$L(u)=\sum_{k=0}^{K-1}g_k(x_k,u_k)+g_K(x_K),\qquad x_{k+1}=f_k(x_k,u_k),\quad u_k\in U_k,\quad k=0,\dots,K-1$$
 
 ::: reveal
-**What is sought** — not a sequence of numbers but a rule from state to control, one per stage:
+**The solution sought** is a rule from state to control at each stage, not a sequence of numbers:
 
 $$u_k=\hl{\gamma_k(x_k)},\qquad \gamma_k \text{ a permissible control strategy at stage } k$$
 :::
@@ -115,24 +106,24 @@ Control theory asks for a rule $\gamma_k$ from its first slide, for Lecture 7's 
 Source p. 8, verbatim in re-typed form. Translation to Lecture 7: x is the state s, u the action a, f the transition with one successor instead of a distribution, g a cost in place of a reward, and gamma_k the policy pi at stage k. The source's red phrase is "a control sequence", its tick is "gamma_k is a permissible control strategy": the two are the plan and the rule, and the whole HJB-against-Pontryagin distinction of Act 4 is already latent in that pair.
 :::
 
-### Dynamic programming, in control's notation
-**The cost-to-go** — the minimum cost from any state $x$ at any stage $k$:
+### Dynamic programming in control's notation — the cost-to-go recursion
+**The cost-to-go** is the minimum cost from any state $x$ at any stage $k$:
 
 $$V(k,x)=\min_{\gamma_k,\dots,\gamma_{K-1}}\Big[\sum_{i=k}^{K-1}g_i(x_i,u_i)+g_K(x_K)\Big],\qquad x_k=x$$
 
 ::: reveal
 ::: small
-**Bellman's principle of optimality:** whatever the initial state and decision are, ==the remaining decisions must be optimal== for the state that results.
+**Bellman's principle of optimality.** ==The remaining decisions must be optimal== for the state that results from any initial state and decision.
 :::
 :::
 
 ::: reveal
-**The recursion** — the principle applied once; Lecture 7's optimality backup, letter for letter:
+**The recursion** applies the principle once, and it is Lecture 7's optimality backup letter for letter:
 
 $$V(k,x)=\min_{u_k\in U_k}\Big\{\,g_k(x,u_k)+V\big(k+1,\;\hl{f_k(x,u_k)}\big)\,\Big\}$$
 
 ::: keypoint
-Each $u_k^*$ is read off as the minimiser of the right-hand side: ==a single-shot optimisation.==
+Each $u_k^*$ is the minimiser of the right-hand side, so ==each stage is a single-shot optimisation.==
 :::
 :::
 
@@ -140,15 +131,16 @@ Each $u_k^*$ is read off as the minimiser of the right-hand side: ==a single-sho
 Source p. 9. The phrase "single-shot optimization" is the source's own, in red: a problem that unfolds over time has been reduced to one static optimisation performed once per instant. It recurs as the pointwise minimisation in HJB (Act 3) and as the minimisation of H in Pontryagin (Act 4). Compare the Lecture 7 backup: a distribution over successors became one successor, a finite set of actions became a continuum, reward and max became cost and min. Two of the three are cosmetic; the continuum is not.
 :::
 
-### The backup, drawn — three branches become a wedge
+### The backup tree — the max over branches becomes a min over a continuum
 ::: widget backup-tree {"mode":"continuum"}
-Lecture 7's optimality backup with the controls read off a continuum and the dynamics deterministic.
+This is Lecture 7's optimality backup with a continuum of controls and deterministic dynamics.
 The max over three branches becomes ==a minimisation over a wedge==, and every chance node has one successor.
 :::
 
 ::: reveal
 ::: keypoint
-This is the wall Lecture 8 ended on: the inner minimisation is no longer a loop over a list.
+Lecture 8 ended on this continuous max.
+The inner minimisation is no longer a loop over a list.
 ==It is Lecture 1's optimisation problem, nested inside every backup.==
 :::
 :::
@@ -165,7 +157,7 @@ The tree is the one the students met in Lecture 7 (the optimality backup) and Le
     ! [learn] ${V(k,x)\leftarrow\red{\min_{u\in U_k}}\{\,g_k(x,u)+V(k+1,f_k(x,u))\,\}}$ // an optimisation, not a loop
     [read off] $\gamma_k(x)\leftarrow$ the minimising $u$ // the rule at $(k,x)$
 ---
-Lecture 7's value iteration with two tokens changed: the sum over successors is one successor $f_k(x,u)$, and the loop over actions is a minimisation over a continuum
+two tokens differ from Lecture 7's value iteration: one successor $f_k(x,u)$ replaces the sum, and a minimisation over a continuum replaces the loop over actions
 :::
 
 ::: note
@@ -174,13 +166,15 @@ The box the demos of Act 2 run. Two continua hide in it: the states x and the co
 
 ### One-step control — spend effort now to reduce the final error
 ::: widget heater-pictures {"mode":"parabola"}
-The heater, one stage to go: $x_1=x_0+u$ from $x_0=2$, cost $J(u)=u^2+x_1^2$.
-Three tried controls, then the whole curve: ==the minimum is in between.==
+The heater has one stage to go, with $x_1=x_0+u$ from $x_0=2$ and cost $J(u)=u^2+x_1^2$.
+The widget tries three controls and then draws the whole curve.
+==The minimum lies between the extremes.==
 :::
 
 ::: reveal
 ::: keypoint
-Reaching zero at once costs too much effort; doing nothing costs too much error.
+Reaching zero at once costs too much effort.
+Doing nothing leaves too much error.
 For any $x_0$, $J(u)=u^2+(x_0+u)^2$ and $dJ/du=2u+2(x_0+u)=0$ give the rule ==$u^*(x)=-x/2$==.
 :::
 :::
@@ -189,16 +183,17 @@ For any $x_0$, $J(u)=u^2+(x_0+u)^2$ and $dJ/du=2u+2(x_0+u)=0$ give the rule ==$u
 The numbers, for the board: u = 0 gives 0 + 4 = 4; u = −1 gives 1 + 1 = 2; u = −2 gives 4 + 0 = 4. J(u) = u² + (2 + u)² = 2(u + 1)² + 2, minimised at u* = −1. For a general x: dJ/du = 2u + 2(x + u) = 0 gives u* = −x/2. This is the temperature thread's one-step problem: x is the measured temperature error, u the signed heating command, and (x + u)² + u² the one-step cost. It is also, as Act 2 will show, sweep one of the Riccati recursion.
 :::
 
-### Feedback — a rule, not a plan
+### Feedback — a rule recomputes the command from the measured state
 ::: widget heater-pictures {"mode":"feedback"}
-The error over stages: the plan predicted $+1$ and fixed its command; the measurement says $+1.5$.
-The plan keeps the command it computed; ==the rule $u^*(x)=-x/2$ recomputes it from the measured error.==
+The chart plots the error over stages.
+The plan predicted $+1$ and fixed its command, but the measurement says $+1.5$.
+The plan keeps its old command, and ==the rule $u^*(x)=-x/2$ recomputes the command from the measured error.==
 :::
 
 ::: reveal
 ::: keypoint
 Feedback revises the decision after each measurement.
-It does not require the previous prediction to have been correct.
+It does not need the previous prediction to be correct.
 :::
 :::
 
@@ -206,70 +201,59 @@ It does not require the previous prediction to have been correct.
 Temperature thread, continuing the previous slide: from x₀ = 2 the plan applies u = −1 and predicts x₁ = +1, so it precomputes u₁ = −0.5 for that error. A disturbance lands the heater at x₁ = +1.5 instead. Reusing −0.5 ignores the new state and lands at +1.0; the rule reads −1.5/2 = −0.75 from the measured error and lands at +0.75. Ask the class to compute −0.75 before revealing the second press. Distinguish an action sequence computed once from a state-to-action rule used after each measurement: that is the plan-against-policy distinction of Lecture 7, and in Act 4 it becomes open-loop against feedback.
 :::
 
-### Check — the same problem, other clothes
+### Check — the reward in control's notation
 {q: 1}
 
 ::: quiz Optimal control minimises a cost $\sum_k g(x_k,u_k)$ subject to dynamics $x_{k+1}=f(x_k,u_k)$.<br>Read as an MDP, what plays the role of the reward?
-- =The negative of the cost, $-g(x,u)$: the two traditions differ by a sign and a vocabulary
+- =The negative of the cost, $-g(x,u)$, because the two traditions differ only by a sign and a vocabulary
 - The dynamics $f$
 - The control $u$
 - The terminal constraint on $x(T)$
-State is state, control is action, dynamics are the transition, and cost is negative reward. Operations research maximised a return; control theory minimises a cost; both solve the same object. Keeping the translation in view is what makes the second half of this course two parallel stories rather than two unrelated ones.
+State is state, control is action, dynamics are the transition, and cost is negative reward. Operations research maximises a return, and control theory minimises a cost. Both solve the same problem. This translation makes the second half of the course two parallel stories, not two unrelated ones.
 :::
 
 ## Act 2 — compute linear-quadratic feedback
 {short: ACT 2, num: Act 2}
 
-**Q2.** Linear dynamics, quadratic cost.\
+**Q2.** The dynamics are linear and the cost is quadratic.\
 Can the backup be carried in closed form?
 
-### Act 2 on the map
-{q: 2}
+### The linear-quadratic problem — linear dynamics and a quadratic cost
+{q: 2, sub: Kalman, Contributions to the theory of optimal control · Boletín de la Sociedad Matemática Mexicana 1960}
 
 ::: qstrip
 :::
 
-::: widget control-grid {"cell":"dts","dim":true,"outer":"dim"}
-Still the discrete-time cell, now one special case of it: ==$f$ linear and $g$ quadratic.==
-:::
-
-::: note
-Act 2 stays in discrete time on purpose: the Riccati recursion needs nothing but Act 1's backup, and it is the sharpest bridge to Lecture 7. The continuous-time LQ case comes after the HJB equation in Act 3, where it can be derived rather than asserted.
-:::
-
-### The infinite-horizon linear-quadratic problem
-{sub: Kalman, Contributions to the theory of optimal control · Boletín de la Sociedad Matemática Mexicana 1960}
-
 ::: paper
-- Why it is here | The one case of Act 1's backup that closes in a formula; the gain every later lecture compares a learned actor with.
-- What it is | Linear dynamics and quadratic cost: the Riccati equation gives the optimal linear feedback.
-- Why it matters | The local model that iLQR iterates on, and the known-model twin of Lecture 10's actor.
+- Why it is here | This is the one case in which Act 1's backup closes in a formula.
+- What it is | The Riccati equation of this problem gives the optimal feedback as a linear law.
+- Why it matters | iLQR iterates on it, and later lectures compare learned actors with its gain.
 :::
 
-**The problem** — choose $u_0,u_1,\dots$ to minimise an infinite sum under linear dynamics:
+**The problem** chooses $u_0,u_1,\dots$ to minimise an infinite sum under linear dynamics:
 
 $$J=\sum_{\tau=0}^{\infty}\big(x_\tau^\top Qx_\tau+u_\tau^\top Ru_\tau\big),\qquad x_{\tau+1}=Ax_\tau+Bu_\tau,\quad x_0=x^{\text{init}},\qquad Q=Q^\top\succeq0,\ R=R^\top\succ0$$
 
 ::: reveal
 ::: keypoint
-Infinitely many decisions, each a vector: ==an infinite-dimensional problem.==
-The answer will be one matrix.
+==The problem has infinitely many decisions, and each decision is a vector.==
+The answer is one matrix.
 :::
 :::
 
 ::: note
-Source p. 10. The heater is the scalar case A = B = Q = R = 1. Sign convention for the whole lecture: the feedback law is written u = −Kx with K positive in the stable case; the source folds the minus into K and writes u = Kx. Q positive semidefinite: some state directions may be free of cost; R positive definite: every control costs something, which is what makes the inner minimisation strictly convex.
+Act 2 stays in discrete time on purpose: the Riccati recursion needs nothing but Act 1's backup, and it is the sharpest bridge to Lecture 7. The continuous-time LQ case comes after the HJB equation in Act 3, where it can be derived rather than asserted. Source p. 10. The heater is the scalar case A = B = Q = R = 1. Sign convention for the whole lecture: the feedback law is written u = −Kx with K positive in the stable case; the source folds the minus into K and writes u = Kx. Q positive semidefinite: some state directions may be free of cost; R positive definite: every control costs something, which is what makes the inner minimisation strictly convex.
 :::
 
-### The hazard — a cost that is infinite for every input
+### An uncontrollable system — every input sequence has infinite cost
 ::: widget heater-pictures {"mode":"unstable"}
-$x_{t+1}=2x_t+0\cdot u_t$ from $x_0=1$: the state doubles and the input touches nothing.
-==Every input sequence costs infinity==, so there is nothing to minimise.
+In $x_{t+1}=2x_t+0\cdot u_t$ from $x_0=1$ the state doubles at every step, and the input has no effect.
+==Every input sequence costs infinity==, so the minimisation has no answer.
 :::
 
 ::: reveal
 ::: keypoint
-Assume $(A,B)$ ==controllable==: some input steers any $x^{\text{init}}$ to zero in $n$ steps and holds it there.
+Assume that $(A,B)$ is ==controllable==, so some input steers any $x^{\text{init}}$ to zero in $n$ steps and holds it there.
 That input has finite cost, so the minimum is finite for every start.
 :::
 :::
@@ -278,21 +262,20 @@ That input has finite cost, so the minimum is finite for every start.
 Source p. 11, the only place in either source that says the LQ problem can fail to have an answer. The sum of squares runs 1, 5, 21, 85, 341 and never settles. Controllability is the control lineage's analogue of "every state–action pair visited infinitely often": the condition under which the sweep has something to converge to. Weaker conditions suffice in practice: stabilisability (every unstable mode can be influenced) and detectability (no unstable mode is invisible to Q); they are named again with the continuous-time result in Act 3.
 :::
 
-### The cost-to-go, and a fact about its shape
-**The value function** — the minimum cost-to-go from state $z$; no time argument, because the time to go is always infinite:
+### The cost-to-go — the value function is quadratic
+**The value function** is the minimum cost-to-go from state $z$, and it has no time argument, because the time to go is always infinite:
 
 $$V(z)=\min_{u_0,u_1,\dots}\sum_{\tau=0}^{\infty}\big(x_\tau^\top Qx_\tau+u_\tau^\top Ru_\tau\big)\qquad\text{s.t. } x_0=z,\ x_{\tau+1}=Ax_\tau+Bu_\tau$$
 
 ::: reveal
-::: block Fact | established by the derivation that follows
-$V$ is quadratic: $\;V(z)=z^\top Pz$ with $P=P^\top\succeq0$, and the algebraic Riccati equation has ==exactly one== positive semidefinite solution.
-:::
+**Fact, established by the derivation that follows.** $V$ is quadratic, $\;V(z)=z^\top Pz$ with $P=P^\top\succeq0$.\
+The algebraic Riccati equation has ==exactly one== positive semidefinite solution.
 :::
 
 ::: reveal
 ::: keypoint
-The infinite-horizon problem is ==shift invariant==: the same rule applies at every stage.
-So the table of Lecture 7 collapses to one $n\times n$ matrix.
+The infinite-horizon problem is ==shift invariant==, so the same rule applies at every stage.
+Lecture 7's table therefore collapses to one $n\times n$ matrix.
 :::
 :::
 
@@ -300,10 +283,10 @@ So the table of Lecture 7 collapses to one $n\times n$ matrix.
 Source pp. 12 and 14. The source states "V is quadratic" as a fact to be established, not as an ansatz, and separately that the ARE plus P ⪰ 0 characterises the value function uniquely. Uniqueness of the PSD solution plays the role of uniqueness of the Bellman fixed point in Lecture 7.
 :::
 
-### The derivation — one line per press
+### From Act 1's recursion to the Riccati equation — one line per press
 {fill: top, math: compact}
 
-**From Act 1's recursion to the algebraic Riccati equation** — the backup with one stage to go, forever:
+**The algebraic Riccati equation** follows from the backup with one stage to go, applied forever:
 
 $$\begin{aligned}
 V(z)&=\min_w\big[\,z^\top Qz+w^\top Rw+V(Az+Bw)\,\big] &&\red{\scriptstyle\text{Act 1's recursion, shift invariant}}\\
@@ -316,7 +299,7 @@ V(z)&=\min_w\big[\,z^\top Qz+w^\top Rw+V(Az+Bw)\,\big] &&\red{\scriptstyle\text{
 ::: reveal
 ::: keypoint
 The minimiser is constant linear state feedback: ==$u_t=-Kx_t$, $\;K=(R+B^\top PB)^{-1}B^\top PA$.==
-The wall of the continuous minimisation falls to one line of linear algebra.
+One line of linear algebra solves the continuous minimisation.
 :::
 :::
 
@@ -326,14 +309,14 @@ Source p. 13, line for line. On the heater (A = B = Q = R = 1) the ARE reads P =
 
 ### Algorithm — the Riccati recursion
 ::: algorithm Riccati recursion | input $A,B,Q,R$; output $P$ and the gain $K$
-[initialise] $P_1\leftarrow Q$ // one stage to go: the cost is the terminal cost
+[initialise] $P_1\leftarrow Q$ // with one stage to go, the cost is the terminal cost
 [repeat] for $k=1,2,\dots$
   ! [learn] ${P_{k+1}\leftarrow Q+A^\top P_kA-A^\top P_kB\,(R+B^\top P_kB)^{-1}B^\top P_kA}$ // one backward sweep, exact for every $x$ at once
 [until] $P_{k+1}=P_k$ to the precision wanted // the gain stops moving
 [read off] $K\leftarrow(R+B^\top PB)^{-1}B^\top PA$
 [act] $u_t=-Kx_t$ at every step, from the measured $x_t$ // feedback, not a plan
 ---
-Lecture 7's value iteration with the table $V(s)$ replaced by the matrix $P$: a sweep that touched every state is one line of algebra
+the matrix $P$ replaces Lecture 7's table $V(s)$, so a sweep that touched every state becomes one line of algebra
 :::
 
 ::: note
@@ -342,14 +325,14 @@ Source p. 14: the recursion converges to the unique PSD solution of the ARE when
 
 ### The recursion, run on the heater — the gain stops moving
 ::: widget lqr-riccati {"mode":"recursion","system":"heater"}
-One plate per sweep, the changed digits in red.
-==Sweep one is the one-step problem of Act 1, gain $1/2$==; the sweeps settle at $0.618$.
+Each plate is one sweep, and the changed digits are red.
+==Sweep one is Act 1's one-step problem with gain $1/2$==, and the sweeps settle at $0.618$.
 :::
 
 ::: reveal
 ::: keypoint
-The one-step gain was never wrong; it was the first backward sweep.
-Value iteration, with the value carried as a number instead of a table.
+The one-step gain was not wrong, because it was the first backward sweep.
+This is value iteration with the value carried as a number instead of a table.
 :::
 :::
 
@@ -359,7 +342,7 @@ A = B = Q = R = 1: P_{k+1} = 1 + P_k/(1 + P_k), K_k = P_k/(1 + P_k). P runs 1, 1
 
 ### The recursion on a matrix — a sweep over a continuum of states
 ::: widget lqr-riccati {"mode":"recursion","system":"double"}
-The double integrator, position and velocity, discretised: $P_k$ is $2\times2$ and $K_k$ a row.
+$P_k$ is $2\times2$ for the discretised double integrator, and the gain $K_k$ is a row.
 ==One sweep backs up every state at once==, because the whole value function is four numbers.
 :::
 
@@ -379,8 +362,8 @@ A = [[1, h], [0, 1]], B = [h²/2, h], h = 0.5, Q = I, R = 1. Blue is the first g
 
 ::: reveal
 ::: keypoint
-Value iteration, with the value function carried in closed form instead of enumerated.
-==Infinite-horizon LQR is steady-state finite-horizon LQR==: one backward sweep, run to convergence.
+The Riccati recursion is value iteration with the value function in closed form.
+==Infinite-horizon LQR is steady-state finite-horizon LQR==, one backward sweep run to convergence.
 :::
 :::
 
@@ -388,15 +371,16 @@ Value iteration, with the value function carried in closed form instead of enume
 Source p. 14's own remark. The uniqueness of the PSD solution plays the role of the uniqueness of the Bellman fixed point; controllability plays the role of the conditions under which value iteration converges. This is the ladder's third rung, drawn at the end of Act 3.
 :::
 
-### Why LQR is the cornerstone
-For the stated unconstrained problem the Riccati solution is globally optimal, and the controller is one matrix.\
-Linearise any smooth problem about a trajectory, take a quadratic model of the cost, solve the resulting LQR, step, repeat: that is iLQR, the backbone of trajectory optimisation in Lecture 11.\
-In Lecture 10 a learned actor $\mu_\theta(s)$ occupies exactly the place of this gain, for a system whose $A$ and $B$ are unknown.
+### Why LQR matters — later methods build on the linear-quadratic solution
+The Riccati solution is globally optimal for the stated unconstrained problem, and the controller is one matrix.\
+iLQR linearises a smooth problem about a trajectory, solves the resulting LQR, steps and repeats.\
+Lecture 11 uses iLQR for trajectory optimisation.\
+Lecture 10 puts a learned actor $\mu_\theta(s)$ in the place of this gain, for a system whose $A$ and $B$ are unknown.
 
 ::: reveal
 ::: keypoint
-Hold $u=-Kx$ in view: a known-model feedback law to compare with a learned one.
-Policy-gradient methods optimise a chosen policy class from experience; ==they do not automatically recover this optimum.==
+$u=-Kx$ is the known-model feedback law that a learned one is compared with.
+Policy-gradient methods optimise a chosen policy class from experience, but ==they do not automatically recover this optimum.==
 :::
 :::
 
@@ -409,69 +393,63 @@ Almost nothing is truly linear-quadratic. What LQR gives is a solvable local app
 
 ::: quiz The Riccati recursion starts at $P_1=Q$ and stops when $P_{k+1}=P_k$.<br>What is $P_k$ along the way?
 - The gain after $k$ steps of the closed loop
-- =The cost-to-go matrix with $k$ stages to go: each sweep solves a longer finite-horizon problem
+- =The cost-to-go matrix with $k$ stages to go, so each sweep solves a longer finite-horizon problem
 - The $k$-th power of $A$
 - The covariance of the state after $k$ steps
-P_k is V with k stages to go, carried as a matrix: V_k(x) = xᵀP_kx. The recursion is Lecture 7's value iteration, and the infinite-horizon answer is the steady state of the finite-horizon one. The first sweep is the one-step problem, which is why its gain was 1/2 and the limit is 0.618.
+$P_k$ carries the cost-to-go with $k$ stages to go as a matrix, $V_k(x) = x^\top P_kx$. The recursion is Lecture 7's value iteration, and the infinite-horizon answer is the steady state of the finite-horizon one. The first sweep is the one-step problem, so its gain is 1/2, and the limit is 0.618.
 :::
 
 ## Act 3 — let time flow
 {short: ACT 3, num: Act 3}
 
-**Q3.** Let the time step shrink to nothing.\
+**Q3.** The time step shrinks to zero.\
 What does the Bellman equation become?
 
-### Act 3 on the map
+### Continuous time — an integral cost under a differential equation
 {q: 3}
 
 ::: qstrip
 :::
 
-::: widget control-grid {"cell":"cts","dim":true,"outer":"dim"}
-Down one row: time no longer ticks, it flows.
-==The same cost-to-go, now a function of $(t,x)$ with $t$ continuous.==
-:::
-
-### Continuous time — the problem, and the cost-to-go
-**The continuous-time optimal control problem** — Act 1's sum as an integral, Act 1's successor as a derivative:
+**The continuous-time problem** replaces Act 1's sum with an integral and Act 1's successor with a derivative:
 
 $$L(u)=\int_0^T g\big(t,x(t),u(t)\big)\,dt+q\big(T,x(T)\big),\qquad \dot x(t)=f\big(t,x(t),u(t)\big),\quad x(0)=x_0$$
 
-with $u(t)=\gamma(t,x(t))\in U$ and $\gamma\in\Gamma$, the class of admissible feedback strategies.
+The control is $u(t)=\gamma(t,x(t))\in U$, and $\gamma$ belongs to the class $\Gamma$ of admissible feedback strategies.
 
 ::: reveal
-**The cost-to-go** — over the remaining interval, seeded at the terminal time:
+**The cost-to-go** covers the remaining interval and starts from the terminal time:
 
 $$V(t,x)=\min_{u(s),\,t\le s\le T}\Big[\int_t^T g\big(s,x(s),u(s)\big)\,ds+q\big(T,x(T)\big)\Big],\qquad \hl{V(T,x)=q(T,x)}$$
 :::
 
 ::: reveal
 ::: keypoint
-Lecture 7 seeded the recursion at the last stage; here it is seeded at $t=T$.
-==Same seed, same backward direction.==
+Lecture 7 seeded the recursion at the last stage, and this lecture seeds it at $t=T$.
+==The seed and the backward direction are the same.==
 :::
 :::
 
 ::: note
-Source pp. 15–16. The heater in continuous time: f = u, g = x² + u², T = 2, no terminal cost, x(0) = 1. Its cost-to-go will turn out to be V(t, x) = P(t)x² with P(t) = tanh(2 − t), the closed form every demo in this act and the next uses.
+Act 3 moves down one row of the opening grid: time no longer ticks, it flows, and the cost-to-go is a function of (t, x) with t continuous. Source pp. 15–16. The heater in continuous time: f = u, g = x² + u², T = 2, no terminal cost, x(0) = 1. Its cost-to-go will turn out to be V(t, x) = P(t)x² with P(t) = tanh(2 − t), the closed form every demo in this act and the next uses.
 :::
 
-### The HJB equation, derived — one line per press
+### The HJB equation — derived one line per press
 {fill: top, math: compact}
 
-**From the principle of optimality to a partial differential equation** — the backup over a short interval $\delta$, then $\delta\to0$:
+**The HJB equation** follows from the backup over a short interval $\delta$ as $\delta\to0$:
 
 $$\begin{aligned}
 V(t,x)&=\min_{u\in U}\Big\{\,g(t,x,u)\,\delta+V\big(t+\delta,\;x+f(t,x,u)\,\delta\big)\Big\}+o(\delta) &&\red{\scriptstyle\text{the principle of optimality over }[t,t+\delta]}\\
 \step{1}{V(t+\delta,x+f\delta)}&\step{1}{=V(t,x)+\frac{\partial V}{\partial t}\,\delta+\frac{\partial V}{\partial x}\,f(t,x,u)\,\delta+o(\delta)} &&\step{1}{\red{\scriptstyle\text{Taylor, assuming } V \text{ continuously differentiable}}}\\
-\step{2}{V(t,x)}&\step{2}{=\min_{u\in U}\Big\{\,g\,\delta+V(t,x)+\frac{\partial V}{\partial t}\,\delta+\frac{\partial V}{\partial x}\,f\,\delta\Big\}+o(\delta)} &&\step{2}{\red{\scriptstyle\text{substitute; } V(t,x) \text{ is free of } u}}\\
+\step{2}{V(t,x)}&\step{2}{=\min_{u\in U}\Big\{\,g\,\delta+V(t,x)+\frac{\partial V}{\partial t}\,\delta+\frac{\partial V}{\partial x}\,f\,\delta\Big\}+o(\delta)} &&\step{2}{\red{\scriptstyle\text{substitute, with } V(t,x) \text{ free of } u}}\\
 \step{3}{-\frac{\partial V(t,x)}{\partial t}}&\step{3}{=\min_{u\in U}\Big\{\,\frac{\partial V(t,x)}{\partial x}\,f(t,x,u)+g(t,x,u)\Big\},\qquad V(T,x)=q(T,x)} &&\step{3}{\red{\scriptstyle\text{cancel } V(t,x)\text{, divide by } \delta\text{, let } \delta\to0}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
 The last line is the ==Hamilton–Jacobi–Bellman equation==.
-It is Lecture 7's optimality equation; it has become a nonlinear PDE for $V$.
+It is Lecture 7's optimality equation written as a nonlinear PDE for $V$.
 :::
 :::
 
@@ -479,22 +457,21 @@ It is Lecture 7's optimality equation; it has become a nonlinear PDE for $V$.
 Source pp. 17–18, line for line. Compare Lecture 7's derivation of the Bellman optimality equation: identical, with delta to zero in place of a one-step sum. The minimising u at each (t, x) is the optimal feedback, a static pointwise minimisation embedded inside a PDE for V. Two caveats on the source slide: computing V is not easy in general, and continuous differentiability is restrictive; the honest fix is a weaker notion of solution (viscosity solutions, Crandall and Lions 1983, reading guide).
 :::
 
-### The claim, checked — shrink the step and watch the backup land on the PDE
+### The HJB claim checked — the discrete backup approaches the PDE
 ::: widget dt-to-hjb {"seed":9}
-The heater, $\dot x=u$, cost $\int_0^2(x^2+u^2)\,dt$, so $V(t,x)=P(t)x^2$ with $P$ from the Riccati ODE.
-Act 1's discrete backup is run at step $\Delta t$; ==halve $\Delta t$ and the error halves.==
+The heater has $\dot x=u$ and cost $\int_0^2(x^2+u^2)\,dt$, so $V(t,x)=P(t)x^2$ with $P$ from the Riccati ODE.
+The widget runs Act 1's discrete backup at step $\Delta t$, and ==halving $\Delta t$ halves the error.==
 :::
 
 ::: note
 The discrete backup on the Euler-discretised heater is exactly the discrete-time Riccati recursion of Act 2 with A = 1, B = Δt, Q = R = Δt; its P_0 converges to the HJB solution P(0) = tanh 2 = 0.964 at first order, as one Euler step should. Press the slider through the ladder and read the ratio each time.
 :::
 
-### What HJB gives — a certificate, and a rule everywhere
+### What HJB gives — a certificate of optimality and a rule at every state
 {sub: the sufficiency theorem, source p. 19}
 
-::: block Theorem | HJB is a sufficient condition
-If a continuously differentiable $V(t,x)$ satisfies the HJB equation and its boundary condition, then it generates the optimal strategy through the ==static, pointwise== minimisation on its right-hand side.
-:::
+**Theorem: HJB is a sufficient condition.** A continuously differentiable $V(t,x)$ that solves the HJB equation and its boundary condition is the optimal cost-to-go.\
+It generates the optimal strategy through the ==static, pointwise== minimisation on the equation's right-hand side.
 
 ::: algorithm Feedback from a value field | input $f$, $g$, $q$; output the rule $\gamma(t,x)$
 [initialise] $V(T,x)\leftarrow q(T,x)$ // the boundary condition
@@ -503,7 +480,7 @@ If a continuously differentiable $V(t,x)$ satisfies the HJB equation and its bou
   ! [read off] ${\gamma(t,x)\leftarrow\red{\argmin_{u\in U}}\{\partial_x V(t,x)\,f(t,x,u)+g(t,x,u)\}}$ // static, pointwise
   [act] $u=\gamma(t,x)$
 ---
-the hard line is the second; the linear-quadratic case closes it with $V=x^\top P_tx$, and everything else needs a grid over the state space
+the linear-quadratic case closes the hard second line with $V=x^\top P_tx$, and every other case needs a grid over the state space
 :::
 
 ::: note
@@ -511,22 +488,22 @@ Source p. 19: the theorem and equation (10), u*(t) = argmin of the bracket. "Sta
 :::
 
 ### Why sufficient — the verification argument, one line per press
-{fill: top, math: compact, sub: the proof — if time allows; the keypoint is what Act 4's comparison needs}
+{fill: top, math: compact, sub: the proof, if time allows · Act 4's comparison needs only the keypoint}
 
-**The only optimality proof of this lecture** — any admissible $\gamma$ (trajectory $x$) against the minimising $\gamma^*$ (trajectory $x^*$):
+**The only optimality proof of this lecture** compares any admissible $\gamma$ with trajectory $x$ against the minimising $\gamma^*$ with trajectory $x^*$:
 
 $$\begin{aligned}
 \min_{u}\big\{\,g(t,x,u)+\partial_xV\,f(t,x,u)+\partial_tV\,\big\}&\;=\;0\quad\text{at every }(t,x) &&\red{\scriptstyle\text{HJB, with } \partial_tV \text{ inside the min}}\\
-\step{1}{g(t,x,u)+\partial_xV\,f(t,x,u)+\partial_tV}&\step{1}{\;\ge\;0,\qquad g(t,x^*,u^*)+\partial_xV\,f(t,x^*,u^*)+\partial_tV\;\equiv\;0} &&\step{1}{\red{\scriptstyle\text{any } u\text{: at least the min; the argmin } u^* \text{ attains it}}}\\
+\step{1}{g(t,x,u)+\partial_xV\,f(t,x,u)+\partial_tV}&\step{1}{\;\ge\;0,\qquad g(t,x^*,u^*)+\partial_xV\,f(t,x^*,u^*)+\partial_tV\;\equiv\;0} &&\step{1}{\red{\scriptstyle\text{any } u \text{ is at least the min, and } u^* \text{ attains it}}}\\
 \step{2}{\int_0^T g\,dt+V(T,x(T))-V(0,x_0)}&\step{2}{\;\ge\;0,\qquad \int_0^T g^*\,dt+V(T,x^*(T))-V(0,x_0)\;=\;0} &&\step{2}{\red{\scriptstyle\text{integrate: the last two terms are } \tfrac{d}{dt}V(t,x(t))}}\\
-\step{3}{\int_0^T g\,dt+q(T,x(T))}&\step{3}{\;\ge\;\int_0^T g^*\,dt+q(T,x^*(T))} &&\step{3}{\red{\scriptstyle\text{eliminate } V(0,x_0)\text{; apply } V(T,x)=q(T,x)}}\\
+\step{3}{\int_0^T g\,dt+q(T,x(T))}&\step{3}{\;\ge\;\int_0^T g^*\,dt+q(T,x^*(T))} &&\step{3}{\red{\scriptstyle\text{eliminate } V(0,x_0) \text{ and apply } V(T,x)=q(T,x)}}\\
 \step{4}{L(u)}&\step{4}{\;\ge\;L(u^*)\qquad\blacksquare} &&\step{4}{\red{\scriptstyle\text{from any initial state}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-A solution of the PDE is a ==certificate==: no admissible strategy beats $\gamma^*$, from any start.
-Pontryagin's conditions in Act 4 will not give this; they are stationarity conditions.
+A solution of the PDE is a ==certificate==, because no admissible strategy beats $\gamma^*$ from any start.
+Pontryagin's conditions in Act 4 are stationarity conditions and give no such certificate.
 :::
 :::
 
@@ -534,16 +511,16 @@ Pontryagin's conditions in Act 4 will not give this; they are stationarity condi
 Source p. 20, the proof the tex compressed to the word "sufficient". Line 0 is the hypothesis: V solves HJB, −∂_tV = min_u {g + ∂_xV f}; since ∂_tV does not depend on u it moves inside the min, and the bracket's minimum over u is exactly 0 at every (t,x). Line 1 reads that twice. Any u gives the bracket a value at least its minimum, so ≥ 0 at every point and hence along any trajectory. The argmin u* = γ*(t,x) gives the minimum itself, 0; the optimal trajectory uses the argmin of its own current state at every instant, so the identity holds at every t along x*(t), which is what ≡ says. Nothing new is proved on line 1: it is the HJB equation read at (t,x,u) and at (t,x*,u*). What 0 means: by the chain rule d/dt V(t,x*(t)) = ∂_tV + ∂_xV f(t,x*,u*), so the identity says g* + d/dt V(t,x*(t)) = 0, the running cost is paid exactly by the drop in V, which is V's meaning as the cost-to-go; a suboptimal u accumulates cost faster than V drops, and integrating that gap is the rest of the proof. The same two readings of Bellman's equation hold in discrete time, g + V_{k+1}(f(x,u)) − V_k(x) ≥ 0 with equality at u*; the continuous version replaces the difference by ∂_tV + ∂_xV f, the Taylor step of the HJB derivation slide. One hypothesis hides in "attains": the minimum must be achieved by some u; with only an infimum the identity weakens to ε-optimality. It is the exact reason HJB is sufficient while the minimum principle is only necessary, which Act 4's comparison table asserts.
 :::
 
-### The field — a rule at every state
+### The value field — HJB gives a rule at every state
 ::: widget field-trajectory {"mode":"field"}
-The heater's value function $V(t,x)=P(t)x^2$ over the whole $(t,x)$ plane, and the rule it generates at every point.
-Trajectories started anywhere follow the same arrows: ==feedback valid from any state the system reaches.==
+The chart draws the heater's value function $V(t,x)=P(t)x^2$ over the $(t,x)$ plane, and its arrows are the rule.
+Trajectories from any start follow the same arrows, so ==the feedback holds at any state the system reaches.==
 :::
 
 ::: reveal
 ::: keypoint
-HJB is the Eulerian view: stand still and watch a field over all states.
-That is what makes its answer a feedback law, and what makes it expensive.
+HJB takes the Eulerian view, which computes one field over all states.
+This view makes its answer a feedback law, and it also makes HJB expensive.
 :::
 :::
 
@@ -551,22 +528,22 @@ That is what makes its answer a feedback law, and what makes it expensive.
 P(t) = tanh(2 − t), u* = −P(t)x; the level curves rise towards t = 2 because P → 0 there (no terminal cost). Press one: the arrows; press two: three trajectories from different starts, all obeying the same rule. This figure returns in Act 4 with one trajectory drawn through it and the costate as the field's slope along it.
 :::
 
-### And what it costs
+### The limits of HJB — a nonlinear PDE over the whole state space
 ::: keypoint
 HJB is a ==nonlinear PDE over the entire state space.==
 :::
 
 ::: reveal
-Three prices, each a limitation the rest of the course works around.\
-It needs the model: $f$ and $g$ sit inside the minimisation, and deleting them leaves no equation, which is Lecture 10.\
+HJB has three limitations, and the rest of the course works around each one.\
+It needs the model, because $f$ and $g$ sit inside the minimisation, and Lecture 10 deletes them.\
 It assumes $V$ is differentiable, and often it is not.\
-It does not survive dimension: a value field over $x\in\R^n$ is Lecture 7's table with the table replaced by a continuum.
+It does not scale with dimension, because a value field over $x\in\R^n$ is Lecture 7's table over a continuum.
 :::
 
 ::: reveal
 ::: small
-So HJB is the characterisation, rarely the computation.
-The linear-quadratic case is the one that closes: a quadratic value function turns the PDE into an ordinary differential equation for a matrix.
+HJB therefore characterises the optimum but rarely computes it.
+The linear-quadratic case closes, because a quadratic value function turns the PDE into an ordinary differential equation for a matrix.
 :::
 :::
 
@@ -574,10 +551,10 @@ The linear-quadratic case is the one that closes: a quadratic value function tur
 The differentiability fix is viscosity solutions (Crandall and Lions 1983, reading guide), which buys existence at the cost of the clean formula. The dimension price is the same curse Lecture 7 named; grids over R^n for n beyond three or four are out of reach, which is why Act 4's trajectory view and Lecture 11's trajectory optimisation exist.
 :::
 
-### Linear-quadratic, in continuous time — from HJB, one line per press
+### Continuous-time LQ — derived from HJB one line per press
 {fill: top, math: compact}
 
-**Continuous-time LQ by HJB** — $\dot x=Ax+Bu$, $g=x^\top Qx+u^\top Ru$, terminal $x(T)^\top Q_fx(T)$, try $V=x^\top P_tx$:
+**Continuous-time LQ by HJB** takes $\dot x=Ax+Bu$, $g=x^\top Qx+u^\top Ru$ and terminal cost $x(T)^\top Q_fx(T)$, and it tries $V=x^\top P_tx$:
 
 $$\begin{aligned}
 -x^\top\dot P_tx&=\min_u\Big\{\,2x^\top P_t(Ax+Bu)+x^\top Qx+u^\top Ru\,\Big\} &&\red{\scriptstyle\partial_xV=2P_tx,\ \partial_tV=x^\top\dot P_tx\text{, into HJB}}\\
@@ -588,7 +565,7 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-Act 2's five lines again, with the integral in place of the sum.
+These are Act 2's five lines again, with the integral in place of the sum.
 The Riccati ODE is integrated ==backwards from $T$==, exactly like the discrete sweep.
 :::
 :::
@@ -597,16 +574,16 @@ The Riccati ODE is integrated ==backwards from $T$==, exactly like the discrete 
 Source p. 21; the infinite-horizon limit is supplied here because the source leaves it implicit. Conditions for the stationary solution: (A, B) stabilisable, (Q^{1/2}, A) detectable, R ≻ 0; then the ARE has a unique PSD stabilising solution and the constant gain K. On the heater, A = 0, B = Q = R = 1: the ODE is −Ṗ = 1 − P², which with P(2) = 0 gives P(t) = tanh(2 − t), and the ARE 1 − P² = 0 gives P = 1, u* = −x: the gain the next slide draws.
 :::
 
-### The heater, in continuous time — one gain, three controls
+### The heater in continuous time — the optimal gain against two other controls
 ::: widget heater-pictures {"mode":"decay"}
-$\dot x=u$, cost $\int_0^\infty(x^2+u^2)\,dt$ from $x(0)=2$: the ARE gives $P=1$ and the rule $u=-x$.
-==Do nothing and the cost is infinite; push twice as hard and it is higher too.==
+For $\dot x=u$ and cost $\int_0^\infty(x^2+u^2)\,dt$ from $x(0)=2$, the ARE gives $P=1$ and the rule $u=-x$.
+==Doing nothing costs infinity, and pushing twice as hard also costs more.==
 :::
 
 ::: reveal
 ::: keypoint
-The gain is $1$: error $2$ asks for command $-2$, error $0.5$ for $-0.5$.
-Feedback weakens as the error shrinks, by itself.
+The gain is $1$, so error $2$ gives command $-2$ and error $0.5$ gives command $-0.5$.
+The feedback weakens by itself as the error shrinks.
 :::
 :::
 
@@ -614,21 +591,21 @@ Feedback weakens as the error shrinks, by itself.
 Predict before pressing: which of the three controls costs least, and is doing nothing free? V(x) = Px² with 0 = min_u {x² + u² + 2Pxu} gives u* = −Px and 1 − P² = 0, P = 1. Under u = −x, x(t) = 2e^{−t} and J = ∫ 8e^{−2t} dt = 4 = V(2). Under u = 0 the integrand is 4 forever. Under u = −2x, x = 2e^{−2t} and J = ∫ (4 + 16)e^{−4t} dt = 5. The continuous gain 1 against the discrete gain 0.618: different problems, same recipe; the finite-horizon P(t) = tanh(2 − t) runs from 0 at T up towards 1 as the horizon recedes.
 :::
 
-### LQR, run — a mass you can push
+### LQR on the double integrator — the cost weights set the gain
 {sub: the double integrator: position and velocity as the state, force as the input}
 
 ::: widget lqr-riccati {"q":1,"r":1}
-Turn the dials and read the gain; the Riccati integration on the right flattens onto the algebraic solution, dashed.
-==Cheap control buys speed with a violent input; expensive control is gentle and slow.==
+The dials set the weights, and the Riccati integration on the right flattens onto the dashed algebraic solution.
+==Cheap control is fast with a violent input, and expensive control is gentle and slow.==
 :::
 
 ::: note
 A = [[0, 1], [0, 0]], B = [0, 1]. Closed form k₁ = √(q/r), k₂ = √((2√(qr) + 1)/r). There is no tuning: the dials are the objective. The right-hand panel integrates the Riccati differential equation backwards and watches the gain stop moving, the continuous-time twin of Act 2's plates.
 :::
 
-### The ladder so far — one equation, three dialects
-::: widget mdp-pictures {"mode":"ladder","start":0,"upto":3,"plates":[{"title":"Value iteration (Lecture 7)","line":"for each state s:","formula":"V(s) ← \\max_a \\sum_{s′} T(s,a,s′)[R + γ V(s′)]","note":"the full backup over a finite list","loop":"one sweep per round"},{"title":"Discrete-time optimal control","line":"for each state x, backwards in k:","formula":"V(k,x) ← \\red{\\min_{u∈U}} \\{ g(x,u) + V(k+1, \\red{f(x,u)}) \\}","note":"one successor; a minimum over a continuum","loop":"one stage per sweep"},{"title":"Riccati recursion","line":"for the whole state space at once:","formula":"\\red{P_{k+1}} ← Q + A^T P_k A − A^T P_k B (R + B^T P_k B)^{-1} B^T P_k A","note":"the table becomes a matrix","loop":"one sweep per press"},{"title":"HJB","line":"for every (t, x), as Δt → 0:","formula":"\\red{−∂V/∂t} = \\min_{u} \\{ ∂V/∂x · f(t,x,u) + g(t,x,u) \\}","note":"the backup becomes a PDE","loop":"backwards from T"}]}
-Lecture 7's ladder continued: ==each rung changes one thing==, marked in red.
+### The ladder so far — three control rungs below value iteration
+::: widget mdp-pictures {"mode":"ladder","start":0,"upto":3,"plates":[{"title":"Value iteration (Lecture 7)","line":"for each state s:","formula":"V(s) ← \\max_a \\sum_{s′} T(s,a,s′)[R + γ V(s′)]","note":"the full backup over a finite list","loop":"one sweep per round"},{"title":"Discrete-time optimal control","line":"for each state x, backwards in k:","formula":"V(k,x) ← \\red{\\min_{u∈U}} \\{ g(x,u) + V(k+1, \\red{f(x,u)}) \\}","note":"one successor and a minimum over a continuum","loop":"one stage per sweep"},{"title":"Riccati recursion","line":"for the whole state space at once:","formula":"\\red{P_{k+1}} ← Q + A^T P_k A − A^T P_k B (R + B^T P_k B)^{-1} B^T P_k A","note":"the table becomes a matrix","loop":"one sweep per press"},{"title":"HJB","line":"for every (t, x), as Δt → 0:","formula":"\\red{−∂V/∂t} = \\min_{u} \\{ ∂V/∂x · f(t,x,u) + g(t,x,u) \\}","note":"the backup becomes a PDE","loop":"backwards from T"}]}
+The ladder continues Lecture 7's ladder, and ==each rung changes one term, which is red.==
 A finite list of actions becomes a continuum, the table becomes a matrix, and the step becomes a derivative.
 :::
 
@@ -639,73 +616,62 @@ Read it with the Ch 7 and Ch 8 summaries in mind: Lecture 7 deleted loops, Lectu
 ### Check — what happens to Bellman in continuous time
 {q: 3}
 
-::: quiz Shrink the time step $\Delta t\to0$ in the discrete Bellman equation.<br>What do you get?
+::: quiz The time step $\Delta t$ of the discrete Bellman equation shrinks to zero.<br>What equation results?
 - The Riccati equation
 - =The Hamilton–Jacobi–Bellman equation, a partial differential equation in the value function
 - Pontryagin's minimum principle
 - The Euler–Lagrange equation
-The recursion becomes a PDE. HJB is the Bellman equation with the discrete step taken to its limit, and it inherits both the strength, a sufficient condition for global optimality, and the weakness, since solving a PDE over a high-dimensional state space is exactly as hard as the curse of dimensionality suggests. The LQ case avoids a grid because its value has a quadratic form. The next act studies conditions along one trajectory instead.
+The recursion becomes a PDE. HJB is the Bellman equation with the discrete step taken to its limit. It inherits a strength, because it is sufficient for global optimality. It also inherits a weakness, because a PDE over a high-dimensional state space suffers the curse of dimensionality. The LQ case avoids a grid because its value has a quadratic form. The next act studies conditions along one trajectory instead.
 :::
 
 ## Act 4 — the other view
 {short: ACT 4, num: Act 4}
 
 **Q4.** HJB carries a value field over every state.\
-Is there a way in that follows only one trajectory?
+Can the optimum be found by following only one trajectory?
 
-### Act 4 on the map
-{q: 4}
+### The Hamiltonian — the dynamics adjoined with a costate
+{q: 4, sub: Pontryagin, Boltyanskii, Gamkrelidze and Mishchenko, The Mathematical Theory of Optimal Processes · 1962}
 
 ::: qstrip
 :::
 
-::: widget control-grid {"cell":"cts","dim":true,"outer":"dim"}
-The same cell as Act 3, the same optimum.
-==Approached along one trajectory instead of over the whole field.==
-:::
-
-::: note
-As Lecture 8's Act 4 opened on the cell it kept: nothing changes in the problem, only the view of it. Acts 3 and 4 are the Eulerian and the Lagrangian view of one continuous-time cell.
-:::
-
-### Adjoin the dynamics — the Hamiltonian and the costate
-{sub: Pontryagin, Boltyanskii, Gamkrelidze and Mishchenko, The Mathematical Theory of Optimal Processes · 1962}
-
 ::: paper
-- Why it is here | The second way into the same optimum: conditions along one trajectory instead of a field over every state.
-- What it is | The minimum principle: a costate ODE and a pointwise minimisation of the Hamiltonian, necessary for optimality.
-- Why it matters | It scales where HJB cannot, and its trajectory view returns as REINFORCE in Lecture 10 and iLQR in Lecture 11.
+- Why it is here | It reaches the same optimum through conditions along one trajectory, not a field over every state.
+- What it is | Its conditions, a costate ODE and a pointwise minimisation of $H$, are necessary for optimality.
+- Why it matters | It scales where HJB cannot, and its trajectory view returns in REINFORCE and iLQR.
 :::
 
-**The Hamiltonian** — Lecture 1's Lagrangian move, applied once per instant: adjoin $\dot x=f$ with a multiplier $\lambda(t)$, the ==costate==:
+**The Hamiltonian** applies Lecture 1's Lagrangian move at each instant and adjoins $\dot x=f$ with a multiplier $\lambda(t)$, the ==costate==:
 
 $$H(t,x,u,\lambda)=g(t,x,u)+\lambda^\top f(t,x,u)$$
 
 ::: reveal
 ::: keypoint
-One multiplier per instant, so a whole function $\lambda(\cdot)$ instead of a vector.
-The constraint set of Lecture 1 has become the dynamics themselves.
+Each instant has one multiplier, so the costate is a whole function $\lambda(\cdot)$ instead of a vector.
+The dynamics now play the role of Lecture 1's constraints.
 :::
 :::
 
 ::: note
-No source pages: the source's outline (p. 3) promises the minimum principle and no slide delivers it, so this act is written from the standard references. HJB is the Eulerian view, a field V(t, x) over all states; this is the Lagrangian view, ride the optimal trajectory and enforce the dynamics as a constraint along it.
+Nothing changes in the problem, only the view of it: Acts 3 and 4 are the Eulerian and the Lagrangian view of one continuous-time cell. REINFORCE is Lecture 10, iLQR Lecture 11. No source pages: the source's outline (p. 3) promises the minimum principle and no slide delivers it, so this act is written from the standard references. HJB is the Eulerian view, a field V(t, x) over all states; this is the Lagrangian view, ride the optimal trajectory and enforce the dynamics as a constraint along it.
 :::
 
-### The necessary conditions
-**The minimum principle** — smooth problem, fixed horizon, free terminal state, no state constraints; along an optimal trajectory:
+### The minimum principle — necessary conditions along an optimal trajectory
+**The minimum principle** holds along an optimal trajectory.\
+The problem is smooth, with a fixed horizon, a free terminal state and no state constraints:
 
 $$\dot x^*=\frac{\partial H}{\partial\lambda}=f,\qquad \hl{\dot\lambda^*=-\frac{\partial H}{\partial x}},\qquad \lambda(T)=\frac{\partial q}{\partial x}\Big|_{x^*(T)},\qquad u^*=\argmin_{u\in U}H(t,x^*,u,\lambda^*)$$
 
 ::: reveal
-The state runs forward from $x(0)=x_0$; the costate runs backward from the ==transversality condition== $\lambda(T)=\partial_xq$.\
-They are coupled: a ==two-point boundary-value problem==, not an initial-value problem, so one cannot simply integrate.
+The state runs forward from $x(0)=x_0$, and the costate runs backward from the ==transversality condition== $\lambda(T)=\partial_xq$.\
+The two form a ==two-point boundary-value problem==, so a forward integration alone does not solve them.
 :::
 
 ::: reveal
 ::: keypoint
 The last condition is the familiar move again.
-==Dynamic optimisation reduced to a static minimisation of $H$, freshly at each instant.==
+==It reduces the dynamic optimisation to a static minimisation of $H$ at each instant.==
 :::
 :::
 
@@ -714,22 +680,22 @@ The last condition is the familiar move again.
 :::
 
 ### From Euler–Lagrange to the minimum principle — adjoin the dynamics
-{fill: top, math: compact, sub: the derivation, part 1 — if time allows; the keypoint two slides on is what the shooting demo needs}
+{fill: top, math: compact, sub: the derivation, part 1, if time allows · the shooting demo needs only the keypoint of part 2}
 
-**Where the conditions come from** — the dynamics adjoined at every instant, then the derivative moved off $x$:
+**The derivation** adjoins the dynamics at every instant and then moves the derivative off $x$:
 
 $$\begin{aligned}
-L(u)&=\int_0^T g(t,x,u)\,dt+q\big(x(T)\big),\qquad \dot x=f(t,x,u),\quad x(0)=x_0 &&\red{\scriptstyle\text{the cost to minimise; the dynamics constrain it at every instant}}\\
+L(u)&=\int_0^T g(t,x,u)\,dt+q\big(x(T)\big),\qquad \dot x=f(t,x,u),\quad x(0)=x_0 &&\red{\scriptstyle\text{the cost to minimise, constrained by the dynamics at every instant}}\\
 \step{1}{\bar J}&\step{1}{=\int_0^T\Big[\,g(t,x,u)+\lambda^\top\big(f(t,x,u)-\dot x\big)\Big]\,dt+q\big(x(T)\big)} &&\step{1}{\red{\scriptstyle\text{adjoin: } f-\dot x=0 \text{ when feasible, so } \bar J=L \text{ for any } \lambda(\cdot)}}\\
 \step{2}{\bar J}&\step{2}{=\int_0^T\big[\,H(t,x,u,\lambda)-\lambda^\top\dot x\,\big]\,dt+q\big(x(T)\big)} &&\step{2}{\red{\scriptstyle H=g+\lambda^\top f \text{ collects everything without } \dot x}}\\
 \step{3}{-\int_0^T\lambda^\top\dot x\,dt}&\step{3}{=-\lambda(T)^\top x(T)+\lambda(0)^\top x_0+\int_0^T\dot\lambda^\top x\,dt} &&\step{3}{\red{\scriptstyle\text{integrate by parts: the derivative moves from } x \text{ onto } \lambda}}\\
-\step{4}{\bar J}&\step{4}{=\int_0^T\big[\,H+\dot\lambda^\top x\,\big]\,dt+q\big(x(T)\big)-\lambda(T)^\top x(T)+\lambda(0)^\top x_0} &&\step{4}{\red{\scriptstyle\text{no } \dot x \text{ left; } x_0 \text{ is fixed, so the last term cannot move}}}
+\step{4}{\bar J}&\step{4}{=\int_0^T\big[\,H+\dot\lambda^\top x\,\big]\,dt+q\big(x(T)\big)-\lambda(T)^\top x(T)+\lambda(0)^\top x_0} &&\step{4}{\red{\scriptstyle\text{no } \dot x \text{ is left, and the last term is constant because } x_0 \text{ is fixed}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
 Nothing has been optimised yet.
-The cost is only rewritten, so that a change of the control will show up term by term.
+The cost is only rewritten, so that a change of the control shows up term by term.
 :::
 :::
 
@@ -738,22 +704,22 @@ No source pages; the standard calculus-of-variations route, written out so that 
 :::
 
 ### From Euler–Lagrange to the minimum principle — perturb the control
-{fill: top, math: compact, sub: the derivation, part 2 — if time allows; the keypoint is what the shooting demo needs}
+{fill: top, math: compact, sub: the derivation, part 2, if time allows · the shooting demo needs only the keypoint}
 
-**A first-order variation** — nudge the control, let the trajectory follow, and ask that the cost cannot fall:
+**A first-order variation** nudges the control, lets the trajectory follow and requires that the cost cannot fall:
 
 $$\begin{aligned}
-u&\to u+\epsilon p,\qquad x\to x+\epsilon\xi,\qquad \xi(0)=0 &&\red{\scriptstyle p(\cdot) \text{ nudges the control; the trajectory follows by } \xi(\cdot)\text{; the start is fixed}}\\
-\step{1}{\frac{d\bar J}{d\epsilon}\Big|_0}&\step{1}{=\int_0^T\Big[\,\partial_xH^\top\xi+\partial_uH^\top p+\dot\lambda^\top\xi\,\Big]dt+\partial_xq^\top\xi(T)-\lambda(T)^\top\xi(T)} &&\step{1}{\red{\scriptstyle\text{chain rule, term by term; } \lambda(0)^\top\xi(0)=0}}\\
+u&\to u+\epsilon p,\qquad x\to x+\epsilon\xi,\qquad \xi(0)=0 &&\red{\scriptstyle p(\cdot) \text{ nudges the control, } \xi(\cdot) \text{ moves the trajectory, and the start is fixed}}\\
+\step{1}{\frac{d\bar J}{d\epsilon}\Big|_0}&\step{1}{=\int_0^T\Big[\,\partial_xH^\top\xi+\partial_uH^\top p+\dot\lambda^\top\xi\,\Big]dt+\partial_xq^\top\xi(T)-\lambda(T)^\top\xi(T)} &&\step{1}{\red{\scriptstyle\text{the chain rule term by term, with } \lambda(0)^\top\xi(0)=0}}\\
 \step{2}{}&\step{2}{=\int_0^T\Big[\big(\partial_xH+\dot\lambda\big)^\top\xi+\partial_uH^\top p\Big]dt+\big(\partial_xq-\lambda(T)\big)^\top\xi(T)} &&\step{2}{\red{\scriptstyle\text{collect the } \xi \text{ terms and the } \xi(T) \text{ terms}}}\\
 \step{3}{\dot\lambda}&\step{3}{=-\partial_xH,\qquad \lambda(T)=\partial_xq} &&\step{3}{\red{\scriptstyle\lambda \text{ was free: choose it so that both } \xi \text{ brackets vanish}}}\\
-\step{4}{\frac{d\bar J}{d\epsilon}\Big|_0}&\step{4}{=\int_0^T\partial_uH^\top p\,dt=0\ \text{ for every } p\qquad\Longrightarrow\qquad \partial_uH=0} &&\step{4}{\red{\scriptstyle\text{no } p \text{ may lower the cost; zero against every } p \text{ forces a zero integrand}}}
+\step{4}{\frac{d\bar J}{d\epsilon}\Big|_0}&\step{4}{=\int_0^T\partial_uH^\top p\,dt=0\ \text{ for every } p\qquad\Longrightarrow\qquad \partial_uH=0} &&\step{4}{\red{\scriptstyle\text{no } p \text{ may lower the cost, so the integrand must be zero}}}
 \end{aligned}$$
 
 ::: reveal
 ::: keypoint
-Stationarity $\partial_uH=0$ presumes $u$ interior to $U$.
-Pontryagin replaces it by ==$u^*=\argmin_{u\in U}H$==, which holds on the boundary too: saturated actuators and bang-bang control.
+Stationarity $\partial_uH=0$ assumes that $u$ lies inside $U$.
+Pontryagin replaces it by ==$u^*=\argmin_{u\in U}H$==, which also holds for saturated actuators and bang-bang control.
 :::
 :::
 
@@ -763,16 +729,16 @@ Line 0: the control is the free variable; the state is not, it is whatever the d
 A conserved quantity: along a trajectory dH/dt = ∂_u H · u̇ + ∂_t H; for a time-invariant problem the second term vanishes and along a smooth interior extremal the first vanishes because ∂_u H = 0, so H is constant there. Constancy alone proves neither optimality nor the minimum principle; it is the invariant the shooting demo plots. The minimum principle is also the standard way to state equilibrium conditions for dynamic games, which is how IE579 uses it.
 :::
 
-### What the costate is — the field's slope along the trajectory
+### The costate — the slope of the value field along the trajectory
 ::: widget field-trajectory {"mode":"trajectory"}
-The same field as Act 3, with one optimal trajectory drawn through it.
-Along it ==$\lambda(t)=\partial V/\partial x$==, the slope of the value field in the state direction, and $\lambda(T)=0$ because there is no terminal cost.
+The costate ==$\lambda(t)=\partial V/\partial x$== is the slope of Act 3's field along the optimal trajectory drawn through it.
+$\lambda(T)=0$, because there is no terminal cost.
 :::
 
 ::: reveal
 ::: keypoint
 Pontryagin carries the sensitivity along one trajectory instead of solving for the whole field.
-Any other trajectory costs more; the conditions only hold along the optimum.
+The conditions hold only along the optimum, and any other trajectory costs more.
 :::
 :::
 
@@ -782,14 +748,14 @@ Under the smooth optimal-control assumptions, lambda(t) = ∂V/∂x (t, x*(t)). 
 
 ### The costate measures marginal future cost
 ::: widget heater-pictures {"mode":"tangent"}
-The infinite-horizon heater, $V(x)=x^2$: at $x=2$ the costate is the tangent's slope, ==$\lambda=4$.==
+The infinite-horizon heater has $V(x)=x^2$, and at $x=2$ the costate is the tangent's slope, ==$\lambda=4$.==
 A small increase of the state raises the optimal future cost by about $\lambda$ times that increase.
 :::
 
 ::: reveal
 ::: keypoint
-Minimising $H=x^2+u^2+\lambda u$ pointwise gives $u=-\lambda/2=-x$: the same feedback law as Act 3.
-Two views, one answer.
+Minimising $H=x^2+u^2+\lambda u$ pointwise gives $u=-\lambda/2=-x$, which is Act 3's feedback law.
+The two views give one answer.
 :::
 :::
 
@@ -807,17 +773,17 @@ Increase x from 2 by 0.01: lambda times 0.01 = 0.04, and the exact change is 2.0
   [learn] adjust $\lambda(0)$ by the residual $\lambda(T)-\partial_xq$ // bisection or Newton
 [until] $\lambda(T)=\partial_xq\big(T,x(T)\big)$ // the transversality condition
 ---
-a two-point boundary-value problem turned into an initial-value problem by guessing the missing initial condition; the demo runs exactly this box
+a guess of the missing initial condition turns the two-point boundary-value problem into an initial-value problem, and the demo runs this box
 :::
 
 ::: note
 On the heater: H = x² + u² + lambda u, u = −lambda/2, so the canonical equations are ẋ = −lambda/2 and lambda-dot = −2x with x(0) = 1 and lambda(2) = 0. The residual is monotone in the guess, so bisection on lambda(0) finds the one value that lands.
 :::
 
-### Shooting, run — guess the costate, integrate, see whether it lands
+### Shooting on the heater — one guess of the costate meets the end condition
 ::: widget pontryagin {"seed":11}
-The heater once more: guess $\lambda(0)$, integrate state and costate forward, check $\lambda(2)=0$.
-==Exactly one guess lands, and it is $2P(0)x_0$==, the value gradient from the other method.
+The widget guesses $\lambda(0)$, integrates state and costate forward and checks $\lambda(2)=0$.
+==Exactly one guess lands, and it equals $2P(0)x_0$==, which is the value gradient from HJB.
 :::
 
 ::: note
@@ -832,13 +798,14 @@ lambda*(0) = 2 tanh 2 = 1.928, agreeing with the independently integrated HJB so
 | logic | ==sufficient==, over all $(t,x)$ | ==necessary==, along the optimum |
 | output | a feedback law $\gamma(t,x)$ | an open-loop $u^*(t)$ from a costate ODE |
 | mathematics | a nonlinear PDE | a two-point boundary-value ODE |
-| cost | the curse of dimensionality | one trajectory; necessity alone does not certify a minimum |
+| cost | the curse of dimensionality | one trajectory, but necessity alone does not certify a minimum |
 :::
 
 ::: reveal
 ::: small
-Feedback beats an open-loop plan for Lecture 7's reason: $\gamma(t,x)$ is valid from any state reached, $u^*(t)$ only along the trajectory predicted.
-Pontryagin scales where HJB cannot, which is why trajectory methods exist.
+Feedback beats an open-loop plan for Lecture 7's reason.
+$\gamma(t,x)$ holds at any state reached, but $u^*(t)$ holds only along the predicted trajectory.
+Pontryagin scales where HJB cannot, and trajectory methods build on it.
 :::
 :::
 
@@ -846,21 +813,22 @@ Pontryagin scales where HJB cannot, which is why trajectory methods exist.
 Stochastic versions: second-order HJB with the diffusion term; stochastic maximum principles exist and are beyond this lecture. Lecture 10's REINFORCE is a trajectory view with the model deleted; Lecture 11's iLQR is a trajectory method with the model kept.
 :::
 
-### Check — the parallel about to be drawn
+### Check — what Lecture 10 deletes
 {q: 4}
 
 ::: quiz Lecture 8 deleted $T$ and $R$ from the MDP and got value-based RL.<br>Lecture 10 deletes what from optimal control?
 - The cost function $g$
 - The state $x$
 - The horizon $T$
-- =The dynamics $f$, leaving a controller that must be improved from experience alone
-The two lineages lose their model in exactly the same way, one lecture apart. Delete T from dynamic programming and you must sample the expectation; delete f from optimal control and you can no longer differentiate through the rollout, so you must estimate the gradient from trajectories instead. Same deletion, two different repairs, and Lecture 11 gets the model back.
+- =The dynamics $f$, so the controller must improve from experience alone
+The two lineages lose their model in exactly the same way, one lecture apart. Dynamic programming without T must sample the expectation. Optimal control without f cannot differentiate through the rollout and must estimate the gradient from trajectories. The deletion is the same, the two repairs differ, and Lecture 11 brings the model back.
 :::
 
 ## Closing
 {short: CLOSING}
 
-Both model-based origins are now on the table. Each one leaned entirely on knowing $f$.
+The course has now covered both model-based origins.\
+Each one depends entirely on a known model.
 
 ### One scalar system, three views of the same answer
 {sub: the heater, $\dot x=u$, cost $\int_0^\infty(x^2+u^2)\,dt$}
@@ -876,7 +844,7 @@ Both model-based origins are now on the table. Each one leaned entirely on knowi
 ::: reveal
 ::: keypoint
 All three agree on ==$u=-x$==, $x(t)=x_0e^{-t}$ and $V(x_0)=x_0^2$.
-Agreement here comes from the LQ structure; compare the guarantees, not only the answer.
+The agreement comes from the LQ structure, and the guarantees still differ.
 :::
 :::
 
@@ -884,17 +852,17 @@ Agreement here comes from the LQ structure; compare the guarantees, not only the
 At x_0 = 2 the total cost is 4. The other root, P = −1, gives u = +x and an error that grows: a cost-to-go must be non-negative, which is what 'stabilising' means here. Pontryagin's conditions alone do not certify an arbitrary nonlinear candidate as globally optimal; HJB does, when its PDE can be solved; the Riccati equation solves the one case that closes.
 :::
 
-### The ladder, complete — one equation, four dialects
-::: widget mdp-pictures {"mode":"ladder","start":0,"upto":4,"plates":[{"title":"Value iteration (Lecture 7)","line":"for each state s:","formula":"V(s) ← \\max_a \\sum_{s′} T(s,a,s′)[R + γ V(s′)]","note":"the full backup over a finite list","loop":"one sweep per round"},{"title":"Discrete-time optimal control","line":"for each state x, backwards in k:","formula":"V(k,x) ← \\red{\\min_{u∈U}} \\{ g(x,u) + V(k+1, \\red{f(x,u)}) \\}","note":"one successor; a minimum over a continuum","loop":"one stage per sweep"},{"title":"Riccati recursion","line":"for the whole state space at once:","formula":"\\red{P_{k+1}} ← Q + A^T P_k A − A^T P_k B (R + B^T P_k B)^{-1} B^T P_k A","note":"the table becomes a matrix","loop":"one sweep per press"},{"title":"HJB","line":"for every (t, x), as Δt → 0:","formula":"\\red{−∂V/∂t} = \\min_{u} \\{ ∂V/∂x · f(t,x,u) + g(t,x,u) \\}","note":"the backup becomes a PDE","loop":"backwards from T"},{"title":"Riccati differential equation","line":"\\text{with } V(t,x) = x^T P(t)\\,x\\text{, the PDE closes:}","formula":"\\red{−dP/dt} = A^T P + P A − P B R^{-1} B^T P + Q","note":"a matrix ODE, integrated backwards","loop":"until dP/dt = 0"}]}
-Each rung is the rung above with ==one thing changed==, in red.
-Lecture 7 deleted loops, Lecture 8 deleted the model, Lecture 9 changed what the backup ranges over.
+### The full ladder — four control rungs below value iteration
+::: widget mdp-pictures {"mode":"ladder","start":0,"upto":4,"plates":[{"title":"Value iteration (Lecture 7)","line":"for each state s:","formula":"V(s) ← \\max_a \\sum_{s′} T(s,a,s′)[R + γ V(s′)]","note":"the full backup over a finite list","loop":"one sweep per round"},{"title":"Discrete-time optimal control","line":"for each state x, backwards in k:","formula":"V(k,x) ← \\red{\\min_{u∈U}} \\{ g(x,u) + V(k+1, \\red{f(x,u)}) \\}","note":"one successor and a minimum over a continuum","loop":"one stage per sweep"},{"title":"Riccati recursion","line":"for the whole state space at once:","formula":"\\red{P_{k+1}} ← Q + A^T P_k A − A^T P_k B (R + B^T P_k B)^{-1} B^T P_k A","note":"the table becomes a matrix","loop":"one sweep per press"},{"title":"HJB","line":"for every (t, x), as Δt → 0:","formula":"\\red{−∂V/∂t} = \\min_{u} \\{ ∂V/∂x · f(t,x,u) + g(t,x,u) \\}","note":"the backup becomes a PDE","loop":"backwards from T"},{"title":"Riccati differential equation","line":"\\text{with } V(t,x) = x^T P(t)\\,x\\text{, the PDE closes:}","formula":"\\red{−dP/dt} = A^T P + P A − P B R^{-1} B^T P + Q","note":"a matrix ODE, integrated backwards","loop":"until dP/dt = 0"}]}
+Each rung is the rung above with ==one term changed==, and red marks that term.
+Lecture 7 deleted loops, Lecture 8 deleted the model, and Lecture 9 changed what the backup ranges over.
 :::
 
 ::: note
 Against the old translation table: transition T became dynamics f, reward and max became cost and min, the value table became a cost-to-go over state and time, the policy became a feedback law, the Bellman optimality equation became HJB, value iteration became the Riccati recursion. Keep the last rung in view: that is the seam where, in Lecture 10, samples replace the solver.
 :::
 
-### Where we are — the cell, filled
+### Both control cells are done — Lecture 10 deletes the dynamics
 ::: widget control-grid {"cells":["dts","cts","prl"],"arrow":"f","dim":true}
 Both cells of the right-hand column are done.
 ==Lecture 10 deletes $f$== and learns a parameterised feedback controller from experience.
@@ -902,8 +870,8 @@ Both cells of the right-hand column are done.
 
 ::: reveal
 ::: keypoint
-Lecture 9 leaves the feedback law $\gamma(x)$, and $u=-Kx$.
-A learned actor $\mu_\theta(s)$ is a more general policy class in the same place; it is not guaranteed to recover this optimum.
+Lecture 9 hands on the feedback law $\gamma(x)$ and its linear case $u=-Kx$.
+A learned actor $\mu_\theta(s)$ takes the same place with a more general policy class and may miss this optimum.
 :::
 :::
 
@@ -912,22 +880,23 @@ Lecture 10 follows the same teaching move as Lecture 8: keep the decision object
 :::
 
 ### Notation — the symbols of this lecture
-{sub: and where they differ from Lecture 7}
+{sub: and where they differ from Lectures 7 and 8}
 
 ::: table center
 | Symbol | Meaning | Symbol | Meaning |
 |---|---|---|---|
-| $x$, $u$ | state and control; Lecture 7's $s$ and $a$ | $K$, $K_t$, $K(t)$ | the feedback gain, $u=-Kx$ |
-| $f$, $f_k$ | the dynamics, one successor; Lecture 7's $T(s,a,s')$ | $P$, $P_k$, $P(t)$ | the cost-to-go matrix, $V=x^\top Px$ |
-| $g$, $q$ | running cost and terminal cost; Lecture 7's $-R$ | $A$, $B$, $Q$, $R$ | linear dynamics and quadratic cost weights |
-| $\gamma_k$, $\gamma(t,x)$ | the control strategy; Lecture 7's $\pi$ | $H$ | the Hamiltonian $g+\lambda^\top f$ |
-| $V(k,x)$, $V(t,x)$ | cost-to-go from a state at a stage or time | $\lambda(t)$ | the costate, $\partial V/\partial x$ along the optimum |
-| $K$ | also the horizon in Act 1 | $\delta$, $\Delta t$ | a short interval; the discretisation step |
-| $k$ | a stage in Act 1; a sweep, or stages to go, in Act 2 | $t$, $\tau$ | the time index in Acts 2 to 4 |
+| $x$, $u$, $x_0$ | state, control, start; Lecture 7's $s$ and $a$ | $A$, $B$; $h$ | linear dynamics; the double integrator's step |
+| $f$, $f_k$ | the dynamics, one successor; Lecture 7's $T$ | $Q$, $R$, $Q_f$ | quadratic and terminal cost weights |
+| $g$, $g_K$, $q$ | stage and terminal costs; Lecture 7's $-R$ | $P$, $P_k$, $P_t$ | the cost-to-go matrix, $V=x^\top Px$ |
+| $L(u)$, $J$, $\bar J$ | total cost; LQ cost; cost with $\dot x=f$ adjoined | $K$, $K_k$, $K_t$ | the gain in $u=-Kx$, with $K$ positive |
+| $\gamma_k$, $\gamma(t,x)\in\Gamma$; $U_k$, $U$ | strategy, Lecture 7's $\pi$; admissible controls | $H$, $\lambda(t)$ | Hamiltonian $g+\lambda^\top f$; costate $\partial V/\partial x$ |
+| $V(k,x)$, $V(t,x)$, $V(z)$ | cost-to-go at a stage, a time, no horizon | $x^*$, $u^*$, $\gamma^*$; $\mu_\theta$ | the optimum; Lecture 10's actor |
+| $k$, $K$ | Act 1's stage and horizon; Act 2's sweep | $t$, $\tau$, $T$ | time in Acts 2 to 4; sum index; final time |
+| $z$, $w$; $p$, $\xi$, $\epsilon$ | ARE proof's state, control; nudge, path, size | $\delta$, $\Delta t$, $o(\delta)$ | short interval; time step; smaller than $\delta$ |
 :::
 
 ::: note
-Three clashes to say aloud: k is a stage in Act 1 and a sweep of the Riccati recursion in Act 2, where the time index is t or tau; K is the horizon in Act 1 and the gain from Act 2 on, and the source folds the minus sign into the gain while this lecture writes u = −Kx throughout. Q is a cost weight here, not the action-value function of Lectures 7 and 8.
+A page to keep open while reading the deck alone. Clashes to say aloud. Act 1 indexes discrete time by the stage k, while Lectures 10 to 12 index the step by t; in Act 2 the time index becomes t or tau and k counts sweeps of the Riccati recursion. K is the horizon in Act 1 and the gain from Act 2 on. The feedback law is u = −Kx with K positive throughout; the source folds the minus sign into the gain, so its K is this deck's −K. Q is a cost weight here, not the action-value function of Lectures 7 and 8. γ is the control strategy here and the discount factor of Lectures 7 and 8, which appears once, in the value-iteration row of the Riccati table. R is a control weight here and Lecture 7's reward; T is the final time here and Lecture 7's transition function, and Lecture 8's last step of an episode. A cost is a negative reward, so every max of Lectures 7 and 8 is a min here.
 :::
 
 ### Reading guide — the same system solved by different mathematical tools
@@ -935,25 +904,25 @@ Three clashes to say aloud: k is a stage in Act 1 and a sweep of the Riccati rec
 
 | Role | Read or revisit | Question to answer |
 |---|---|---|
-| **Core** | [Tedrake, *Underactuated Robotics*, the LQR chapter](https://underactuated.mit.edu/lqr.html)<br>Bertsekas, *Dynamic Programming and Optimal Control*, Vol. 1 | Why does the linear-quadratic case close in a formula? |
+| **Core** | [Tedrake, *Underactuated Robotics*, the LQR chapter](https://underactuated.mit.edu/lqr.html)<br>Bertsekas, *Dynamic Programming and Optimal Control*, Volume 1 | Why does the linear-quadratic case close in a formula? |
 | **Compare** | Liberzon, *Calculus of Variations and Optimal Control Theory*, Ch. 4 and 5; Kalman (1960); Pontryagin et al. (1962) | Which method gives a value function, a gain, or conditions along a trajectory? |
 | **Apply** | The heater three ways, then the double integrator with the dials | Do the methods agree under the stated LQ assumptions, and where do their guarantees differ? |
 
 ::: keypoint
-Extensions: iLQR and DDP (Jacobson and Mayne, 1970), viscosity solutions (Crandall and Lions, 1983).
+The extensions are iLQR and DDP by Jacobson and Mayne 1970, and viscosity solutions by Crandall and Lions 1983.
 Each removes an assumption named today and keeps the backup.
 :::
 
-### Bellman wrote the same equation twice: as a sum over a table, and as a PDE.
+### Bellman's equation appeared twice, as a sum over a table and as a PDE.
 {layout: standout}
 
-LQR is the case where the value field is a matrix;\
-Pontryagin is the view along one trajectory.\
-Everything after this is what happens when you are no longer told $f$.
+In LQR the value field is a matrix.\
+Pontryagin views the problem along one trajectory.\
+The rest of the course works without a known $f$.
 
 ### Questions?
 {layout: standout}
 
-Two traditions, one destination.\
-Control theory met the continuous minimisation in 1956; its three answers are today's acts.\
+Two traditions reach one answer.\
+Control theory met the continuous minimisation in 1956, and its three answers are today's acts.\
 Lecture 10's answer is a network that outputs the minimiser, and it is a descendant of the third.
