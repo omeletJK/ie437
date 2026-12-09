@@ -1019,3 +1019,25 @@ ladder widget's row labels "Acts 2 and 4" and "Act 3" became "Q1 to Q3" and "Q4"
 
 Rule: when the source carries two framings of one idea (the professor's map and a borrowed
 table), the professor's is the spine and the other is quoted in the note.
+
+## The sentence contract, every visible sentence (2026-12-08)
+
+Whole-course pass, Part F, Stage 3 (`whole-course-pass.md` F2, F7 decision 4): sentences only,
+nothing structural. The 2026-11-30 sweep had read only captions and keypoints; this one read every
+visible string, about 250 sentences rewritten by hand. The 90 prose semicolons became two sentences
+(formula annotations keep theirs); the 44 sentences over 25 words were split or cut; the two
+question titles now state claims ("An open-loop plan cannot correct a mistake in its middle"; "The
+argmin is differentiable through its KKT conditions — the theorem"); "Over images — …" is
+"Version 4 — …" as its body already said; "And design optimisation returns — bilevel" is "Design
+optimisation returns — a bilevel problem with the controller inside". Keypoints write 1/2 for
+\tfrac12. Content corrections made on the way: "Lecture 10's Routes" → ways; "MOPO and MOReL
+subtract the disagreement" names MOPO only, since Ch 12 shows MOReL halting the rollout; the
+slide-5 keypoint "Q4 asks how the model should be fitted", stale since the Q4 re-spine, reads "Q4
+builds the dynamics in as structure"; "today's acts" → "today's questions"; "the bill is paid once"
+→ "trained once, then adapted in minutes"; "the foil's axis" → "Version 4's question". Moved to
+notes: "Lecture 9's K", why 0.618 is the true gain, the source model's five-value look-back, that
+σ_m² as written needs the truth, DAgger's "student drives, teacher labels", DreamerV3 in Nature
+and R2-Dreamer. Measured with `_s3flag.mjs` on non-cell sentences: semicolons 90 → 0, over 25
+words 44 → 0, dashes 4 → 0, colloquial 5 → 0, fronted 6% → 2%, mean 16.1 → 13.3 words. Wrap 0 / 0;
+density 110.5 → 106.0 mean, 29 → 28 slides over 110. Walk 85 slides, 148 presses, 0 flagged, 0
+console errors; nine overflows met during the sweep were fixed by shortening, not re-cutting.
