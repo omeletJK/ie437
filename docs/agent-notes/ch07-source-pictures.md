@@ -122,3 +122,18 @@ Backlog item 4 of `whole-course-pass.md`, done after Ch 10 in the same session.
 - *Checks.* `_wrap.mjs` 0/0; the walk found eight slides 3–18 px over after the split captions
   (a plain sentence per line is one line more than a list), fixed by folding a caption back to one
   sentence or a keypoint to one line; the final walk is recorded in `whole-course-pass.md`.
+
+## The sentence contract (2026-12-08)
+
+Whole-course pass, Part F, Stage 3 (`whole-course-pass.md` F2, F7 decision 4): every visible
+sentence read once under S1–S8, nothing structural. About 140 sentences rewritten by hand: the
+"**X** — …:" run-in labels became "**X.** Sentence:", the two-sentence paragraphs split into one
+sentence per line, the fronted and verbless captions given a subject and a verb, and the titles
+that leaned on a figure made plain ("Where we are — …" is now "Lecture 1 chose once — this
+lecture chooses at every state"; the closing tracker "The Bellman equation is solved — every step
+of it used the model"; "The discount is a decision — the same MDP can give the opposite answer").
+Two asides of the sweep slide moved to its note. Measured with `_s3flag.mjs` on non-cell
+sentences: over 25 words 16 → 0, dashes inside a sentence 29 → 0, semicolons 5 → 0, fronted 8% →
+1%, mean 13.5 → 11.7 words. Wrap 0 / 0; density 72.5 → 69.2 mean, 9 slides over 110. Walk 64
+slides, 101 presses, 0 flagged, 0 console errors; five slides that a split caption had pushed
+4–18 px past the footer were fixed by folding the caption back into one sentence.

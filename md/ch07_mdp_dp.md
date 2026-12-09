@@ -31,7 +31,7 @@ questions:
 ### Markov Decision Processes & Dynamic Programming
 {layout: title}
 
-### Where we are — from one choice to a choice at every state
+### Lecture 1 chose once — this lecture chooses at every state
 ::: tracker
 :::
 
@@ -41,7 +41,7 @@ questions:
 ::: reveal
 ::: keypoint
 Lecture 1 chose once, and Lecture 3 added beliefs and utilities.
-From here each action changes the next state and the choices after it: ==choose at every state your choices create.==
+Now each action changes the next state, so ==the agent chooses again at every state it reaches.==
 :::
 :::
 
@@ -49,7 +49,7 @@ From here each action changes the next state and the choices after it: ==choose 
 The tracker shows the crossing: static to dynamic, still model-based, still one agent. The lineage grid places this lecture in the OR row, model-based column. One picture carries the whole lecture: a state, the action taken there, and the states it may lead to; every equation is that picture with one thing changed.
 :::
 
-### Where the two lineages split
+### The two lineages split by the clock and by the action set
 {sub: the source deck's own taxonomy, pp. 4–5}
 
 ::: widget lineage-tables {}
@@ -62,7 +62,8 @@ One press swaps the model-based table for the model-free one.
 :::
 
 ::: reveal
-These columns describe the examples chosen for this course: finite-action MDPs in Lecture 7 and continuous-control systems in Lecture 9. Lecture 9 is the mirror of this lecture, not its sequel.
+These columns describe the examples chosen for this course: finite-action MDPs in Lecture 7 and continuous-control systems in Lecture 9.\
+Lecture 9 solves the same problem for continuous systems, alongside this lecture rather than after it.
 :::
 
 ### Learning route — four questions, four acts
@@ -75,13 +76,13 @@ These columns describe the examples chosen for this course: finite-action MDPs i
 - **Act 1 · the setting** | state, action, return, value
 - **Act 2 · the Bellman equation** | one backup, read four ways
 - **Act 3 · solve it** | evaluate, improve, policy and value iteration
-- **Act 4 · why it works** | the two processes meet; the contraction
+- **Act 4 · why it works** | the meeting point and the contraction
 :::
 
 ::: reveal
 ::: keypoint
 Read each backup diagram aloud before its equation appears.
-The derivations and the worked numbers sit beside their ideas, so ==take or skip them on the day.==
+The derivations and worked numbers follow the ideas they support, and ==each can be skipped on the day.==
 :::
 :::
 
@@ -102,13 +103,13 @@ Build the object that scores a *situation* instead.
 {sub: the source deck's opening example}
 
 ::: widget mdp-pictures {"mode":"career"}
-A greedy rule takes the job and never looks up, and graduate school buys a ==state== from which many futures open.
+A greedy rule takes the job, and graduate school pays less but leads to a ==state== with many more futures.
 :::
 
 ::: reveal
 ::: keypoint
 Actions are coupled ==through the state==.
-An action cannot be scored by its own reward, only by ==the whole future it unlocks.==
+An action's score is ==the whole future it leads to==, not its own reward.
 :::
 :::
 
@@ -124,8 +125,8 @@ The goal is the ==sum of the rewards==, not the next one.
 
 ::: reveal
 ::: small
-The source deck warns: ==the reward says *what* you want achieved, never *how*.==
-Reward a chess engine for taking pieces and it will take pieces, and it will not win.
+The reward states ==*what* the agent should achieve, never *how*.==
+A chess engine rewarded for taking pieces takes pieces and does not win.
 :::
 :::
 
@@ -133,10 +134,10 @@ Reward a chess engine for taking pieces and it will take pieces, and it will not
 {math: compact}
 
 ::: widget mdp-pictures {"mode":"graph"}
-The MDP is drawn as a graphical model: the action and the state at $t$ decide the reward at $t$ and the state at $t+1$.
+The state and the action at $t$ decide the reward at $t$ and the state at $t+1$.
 :::
 
-**Definition** — the tuple every slide after this one uses:
+**Definition.** Every later slide uses this tuple:
 
 $$\langle \mathcal S, \mathcal A, T, R, \gamma\rangle,\qquad T(s,a,s') = P(S_{t+1}=s'\mid S_t=s, A_t=a),\qquad R(s,a,s')$$
 
@@ -147,16 +148,16 @@ States and actions finite. T is also called the model or the dynamics; Lecture 8
 ### Stationary and Markov — one slice stands for all
 {math: compact}
 ::: widget mdp-pictures {"mode":"graph","stationary":true}
-Because $T$ and $R$ are the same at every step, the chain of time slices collapses to one picture: $S$, the action $A$ taken there, the reward $R$ and the next state $S'$.
+$T$ and $R$ do not change with time, so one slice of $S$, $A$, $R$ and $S'$ stands for every step.
 :::
 
-**Markov property** — what lets the value of a state be a single number:
+**Markov property.** It lets the value of a state be a single number:
 
 $$P(S_{t+1}=s' \mid S_t, A_t, S_{t-1}, A_{t-1}, \dots) \;=\; P(S_{t+1}=s'\mid S_t, A_t)$$
 
 ::: reveal
 ::: keypoint
-Given the present state the past is irrelevant, so an optimal policy uses only the present state: ==$\pi^*(s_t, s_{t-1},\dots) = \pi^*(s_t)$.==
+The past adds nothing once the present state is known, so an optimal policy uses only the present state: ==$\pi^*(s_t, s_{t-1},\dots) = \pi^*(s_t)$.==
 :::
 :::
 
@@ -174,8 +175,8 @@ A maze or a game of chess ends, so the sum is finite.
 ::: col.accent Continuing — there is not
 $$U_t = \sum_{k=0}^{\infty}\gamma^k r_{t+k+1}$$
 
-With bounded rewards, $\gamma<1$ makes the sum finite.\
-Take $a_t$ at $s_t$, then receive **$r_{t+1}$ and $s_{t+1}$**.
+$\gamma<1$ makes the sum finite when the rewards are bounded.\
+The agent takes $a_t$ at $s_t$ and then receives **$r_{t+1}$ and $s_{t+1}$**.
 :::
 :::
 
@@ -187,14 +188,14 @@ $\gamma\to1$ counts a distant reward almost as much as a near one.
 :::
 
 ### A policy is a rule, not a point
-**What we are looking for** — compare Lecture 1's $x^* = \argmax_x f(x)$:
+**What we look for.** Lecture 1 sought a point $x^* = \argmax_x f(x)$, and this lecture seeks a rule:
 
 $$\pi:\mathcal S\to\mathcal A, \qquad \pi^* = \argmax_\pi\ \E\big[U^\pi(s)\big] \quad \hl{\text{for all } s}$$
 
 ::: reveal
 ::: keypoint
 The best policy is best ==from every state at once==, not on average over some start distribution.
-That such a policy exists is the first result the Bellman equation gives.
+The Bellman equation first shows that such a policy exists.
 :::
 :::
 
@@ -204,7 +205,8 @@ A policy may be deterministic or stochastic. For a finite, discounted, stationar
 
 ### The value of a state — the discounted rewards the policy collects from $s$
 ::: figure route-values | 600
-The source deck's route through the city pays one reward per leg, and $V^\pi(s)$ is the discounted sum of those rewards from $s$, ==averaged over where the traffic sends you.==
+The source deck's route through the city pays one reward per leg.
+$V^\pi(s)$ averages the discounted rewards from $s$ ==over all traffic outcomes.==
 :::
 
 ### The value of a state, and the value of an action
@@ -217,14 +219,14 @@ It is the expected return from following $\pi$ starting at $s$.
 ::: col.accent $Q^\pi$ — how good is it to *do* this here
 $$Q^\pi(s,a) = \E_\pi\big[U_t\mid S_t=s, A_t=a\big]$$
 
-Take $a$ now, then follow $\pi$ for the rest.
+It is the expected return from taking $a$ now and following $\pi$ after.
 :::
 :::
 
 ::: reveal
 ::: keypoint
 A value scores a state by ==the entire future a policy can extract from it==, not by one step's reward.
-That is exactly what the greedy rule lacked.
+The greedy rule lacked exactly this score.
 :::
 :::
 
@@ -232,12 +234,12 @@ That is exactly what the greedy rule lacked.
 E_pi is not an expectation over the policy; with pi deterministic it is an expectation over every stochastic transition the policy leads you through. Both are defined with respect to a policy: there is no value of a state, only the value of a state under a way of behaving.
 :::
 
-### The discount is a decision, not bookkeeping
+### The discount is a decision — the same MDP can give the opposite answer
 {fill: top}
 
 ::: widget discount-dial {"gamma":0.5}
 The corridor has a small prize one step left of START and a large prize six steps right.
-Turn $\gamma$ and the arrows flip ==one cell at a time, from the far end inwards==, so the same MDP gives the opposite answer.
+The dial on $\gamma$ flips the arrows ==one cell at a time, from the far end inwards.==
 :::
 
 ::: note
@@ -247,11 +249,11 @@ Each cell has its own exact threshold: START switches at gamma = 10^(-1/5) ≈ 0
 ### Check — why the state has to be Markov
 
 ::: quiz The Markov property says the future depends on the past only through the current state.<br>Why does the whole apparatus need it?
-- =Because it lets the value of a state be written without reference to how you got there — which is what makes a recursion over states possible at all
+- =It makes a state's value independent of the path to it, so a recursion over states becomes possible
 - To make the transition probabilities easier to estimate from data
 - To guarantee the reward is bounded
 - To ensure the optimal policy is deterministic
-Without a sufficient state, the value of "here" can depend on earlier observations; one may need to include history or a belief state. The Markov property is what collapses an exponential tree of histories into a graph of states, and everything after it — the Bellman equation, dynamic programming, every algorithm in Lectures 8 to 12 — is built on that collapse. Choosing the state representation *is* choosing whether the assumption holds.
+If the state is not sufficient, the value of "here" depends on earlier observations. The state must then include the history or a belief. The Markov property collapses an exponential tree of histories into a graph of states. The Bellman equation, dynamic programming and every algorithm of Lectures 8 to 12 rest on that collapse. The choice of state decides whether the assumption holds.
 :::
 
 ## Act 2 — the Bellman equation
@@ -265,22 +267,23 @@ Turn that sum into a relation between neighbours.
 
 ### Every possible future
 ::: widget backup-tree {"mode":"tree"}
-$V^\pi(s)$ averages over every action from $s$, every outcome of each action, and every action again: ==a tree that never stops branching.==
+$V^\pi(s)$ averages over every action, every outcome and every action after that, so ==the tree never stops branching.==
 :::
 
 ::: reveal
 ::: keypoint
-Fix $\pi$ and the decision branches close, leaving ==the bold path==: one layer of chance in green, then a subtree that is itself a value function.
+A fixed $\pi$ closes the decision branches and leaves ==the bold path.==
+Its first layer is chance, in green, and the subtree below it is itself a value function.
 :::
 :::
 
 ### The Bellman expectation equation
 ::: widget backup-tree {"mode":"eval"}
-The policy's path is cut after one step.
-A **state node** $s$ leads to a **chance node** $(s,a_2)$, whose branches carry the weights $T$ and end at successors holding $V^\pi(s')$, so the backup is ==one term per successor.==
+The policy's path is cut after one step: a **state node** $s$, then a **chance node** $(s,a_2)$.
+Each branch carries a weight $T$ and ends at a successor that holds $V^\pi(s')$, so the backup has ==one term per successor.==
 :::
 
-**Bellman expectation equation** — the update rule of policy evaluation in Act 3:
+**Bellman expectation equation.** Policy evaluation in Act 3 uses it as its update rule:
 
 $$V^\pi(s) = \sum_{s'} T(s,\pi(s),s')\Big[R(s,\pi(s),s') + \gamma\, V^\pi(s')\Big]$$
 
@@ -291,7 +294,7 @@ Peel one step off the return; the Markov property says the rest from s' is V^pi(
 ### The Bellman equation, derived
 {fill: top}
 
-**Derivation of the Bellman expectation equation** — start from the definition and peel off one step, with linearity of expectation and then the Markov property:
+**Derivation of the Bellman expectation equation.** We take the first step out of the sum, then apply the Markov property:
 
 $$\begin{aligned}
 V^\pi(s) &= \E_\pi\Big[\textstyle\sum_{k\ge0}\gamma^k r_{t+k+1}\,\Big|\,S_t=s\Big]
@@ -300,7 +303,8 @@ V^\pi(s) &= \E_\pi\Big[\textstyle\sum_{k\ge0}\gamma^k r_{t+k+1}\,\Big|\,S_t=s\Bi
 &= \sum_{s'} T(s,\pi(s),s')\Big[R(s,\pi(s),s') + \gamma\, V^\pi(s')\Big] \qquad\blacksquare
 \end{aligned}$$
 
-The third line spends the Markov property: the inner expectation depends on the whole history only through $s'$, so it *is* $V^\pi(s')$.
+The third line uses the Markov property.\
+The inner expectation depends on the history only through $s'$, so it *is* $V^\pi(s')$.
 
 ::: note
 Optimality form: maximise over the first action and use the principle of optimality for the remainder, so pi(s) becomes max_a and V^pi becomes V*. Q form: condition on (s,a) before the transition instead of after it; the max then lands at the successor, max_a' Q*(s',a'), which is why V* maxes before the expectation and Q* after. Both forms are derived on their own slides later in this act.
@@ -308,11 +312,11 @@ Optimality form: maximise over the first action and use the principle of optimal
 
 ### $Q$ and $V$ — one lookahead apart
 ::: widget backup-tree {"mode":"eval","q":true}
-$Q^\pi$ lives on the chance node and $V^\pi$ on the state node.
-Force $a=\pi(s)$ and the chance node's number is the state's.
+$Q^\pi$ sits on the chance node, and $V^\pi$ sits on the state node.
+The chance node's number equals the state's when $a=\pi(s)$.
 :::
 
-**Action value, and its link to the state value** — Lecture 8 stores the first and drops the second:
+**Action value and its link to the state value.** Lecture 8 stores the first and drops the second:
 
 $$Q^\pi(s,a) = \sum_{s'} T(s,a,s')\big[R(s,a,s') + \gamma V^\pi(s')\big], \qquad \hl{V^\pi(s) = Q^\pi(s,\pi(s))}$$
 
@@ -322,10 +326,10 @@ The source deck's sentence, kept whole: "The Q function effectively caches the r
 
 ### Bellman optimality — choose the best action now
 ::: widget backup-tree {"mode":"opt"}
-The same picture replaces the policy's single edge by all the actions, with a ==max== where the choice is made.
+The same picture replaces the policy's single edge by all the actions and puts a ==max== at the choice.
 :::
 
-**Bellman optimality equation for $V^*$** — the update rule of value iteration in Act 3:
+**Bellman optimality equation for $V^*$.** Value iteration in Act 3 uses it as its update rule:
 
 $$V^*(s)=\max_a\sum_{s'}T(s,a,s')\big[R(s,a,s')+\gamma V^*(s')\big]$$
 
@@ -336,7 +340,7 @@ Take the best action first, then follow the optimal policy. The max is over the 
 ### The Bellman optimality equation, derived
 {fill: top, math: compact}
 
-**Derivation of the Bellman optimality equation** — one maximum over policies, taken in two stages:
+**Derivation of the Bellman optimality equation.** One maximum over policies is taken in two stages:
 
 $$\begin{aligned}
 V^*(s) &= \max_{\pi} V^\pi(s) &&\textcolor{#D64545}{\scriptstyle \text{the best any policy can do from } s} \\
@@ -349,8 +353,8 @@ V^*(s) &= \max_{\pi} V^\pi(s) &&\textcolor{#D64545}{\scriptstyle \text{the best 
 
 ::: reveal
 ::: keypoint
-The fourth equality is the principle of optimality: ==the remainder must be optimal from wherever you land.==
-Because the state is Markov, that remainder can be chosen at each $s'$ on its own.
+The fourth equality is ==the principle of optimality==, applied to the remainder.
+The Markov property lets the remainder be chosen at each $s'$ on its own.
 :::
 :::
 
@@ -360,10 +364,10 @@ One line per press. Line 1 writes the value of each candidate policy with its ow
 
 ### Bellman optimality for $Q^*$ — the max moves to the next state
 ::: widget backup-tree {"mode":"qopt"}
-Start on the chance node, where the action is fixed, so the only choice left is at the successor: ==we observe $s'$ before choosing $a'$.==
+The action is fixed at the chance node, so the only choice left is at the successor, ==after $s'$ is observed.==
 :::
 
-**Bellman optimality equation for $Q^*$** — the form Lecture 8 opens with:
+**Bellman optimality equation for $Q^*$.** Lecture 8 opens with this form:
 
 $$Q^*(s,a)=\sum_{s'}T(s,a,s')\big[R(s,a,s')+\gamma\max_{a'}Q^*(s',a')\big]$$
 
@@ -374,14 +378,14 @@ The two maxima of V* and Q* choose actions at different times: V* chooses at s b
 ### $V^*$ and $Q^*$ — one backup, read from its two nodes
 {fill: top, math: compact}
 
-**The two links between $V^*$ and $Q^*$** — the state node and the chance node of one backup, each written in terms of the other:
+**The two links between $V^*$ and $Q^*$.** Each node of one backup is written in terms of the other:
 
 $$\begin{aligned}
 \textcolor{#2563EB}{V^*(s)} &= \max_a\, \textcolor{#16A34A}{Q^*(s,a)} &&\textcolor{#D64545}{\scriptstyle \text{state node: the best of its chance nodes}} \\
 \textcolor{#16A34A}{Q^*(s,a)} &= \sum_{s'} T(s,a,s')\Big[R(s,a,s') + \gamma\, \textcolor{#2563EB}{V^*(s')}\Big] &&\textcolor{#D64545}{\scriptstyle \text{chance node: one step, then the state node at } s'}
 \end{aligned}$$
 
-**Eliminate one, and the other's optimality equation appears** — the only difference is where the $\max$ lands:
+**The two optimality equations.** Each optimality equation follows from eliminating one link, and only the place of the $\max$ differs:
 
 $$\begin{aligned}
 \step{1}{\textcolor{#2563EB}{V^*(s)} = \max_a \sum_{s'} T(s,a,s')\Big[R(s,a,s') + \gamma\, \textcolor{#2563EB}{V^*(s')}\Big]} &&\step{1}{\textcolor{#D64545}{\scriptstyle \text{the } \max \text{ sits at } s\text{, before the dice}}} \\
@@ -390,7 +394,7 @@ $$\begin{aligned}
 
 ::: reveal
 ::: keypoint
-With $Q^*$ eliminated the choice is made at the state you are in, and with $V^*$ eliminated it ==waits for the next state==.
+The $V^*$ equation makes the choice at the current state, and the $Q^*$ equation ==makes it at the next state.==
 Lecture 8 keeps the second, because a sample shows $s'$ but never the expectation.
 :::
 :::
@@ -400,7 +404,8 @@ The two links are not new facts. The first is line 3 of the previous derivation:
 :::
 
 ### Check the timing — guessing a coin before or after the toss
-A fair coin will be tossed. Choose **heads** or **tails**; a correct guess pays 1.
+A fair coin will be tossed.\
+The player guesses **heads** or **tails**, and a correct guess pays 1.
 
 ::: cols
 ::: col Decide before observing
@@ -409,7 +414,7 @@ Either guess has expected reward $0.5$.
 $$\max_a\E[R(a,C)]=0.5$$
 :::
 ::: col.accent Decide after observing
-You can match every outcome and collect 1.
+The player matches every outcome and collects 1.
 
 $$\E[\max_a R(a,C)]=1$$
 :::
@@ -422,11 +427,11 @@ In Bellman's equation only the **next** action is chosen after the next state is
 
 ### The principle of optimality, and the policy read off
 ::: block Bellman's principle of optimality
-An optimal policy has the property that, whatever the first action and the state it leads to, the ==remaining decisions must themselves be optimal from that state.==
+An optimal policy's ==remaining decisions are optimal from the state that the first action leads to==, whatever that action was.
 :::
 
 ::: reveal
-**The optimal policy** — read off the optimal value with one lookahead:
+**The optimal policy.** One lookahead reads it off the optimal value:
 
 $$\pi^*(s) = \argmax_a\, Q^*(s,a) = \argmax_a \sum_{s'} T(s,a,s')\big[R(s,a,s') + \gamma V^*(s')\big]$$
 :::
@@ -441,11 +446,11 @@ Greed applied to ==the right quantity== is exactly optimal.
 ### Check — expectation and maximum, in that order
 
 ::: quiz The Bellman optimality equation contains both a $\max$ over actions and an expectation over next states.<br>Why can the two not be swapped?
-- They can be — the order is a matter of convention
-- =Because you must commit to an action *before* seeing which next state occurs; maximising inside the expectation would let the agent choose after the fact
-- Swapping them is valid only for deterministic environments, which is the usual case
+- They can, because the order is a matter of convention
+- =The agent commits to an action *before* it sees the next state, and a max inside would let it choose after the fact
+- Swapping them is valid in deterministic environments, and most environments are deterministic
 - Because the expectation is over an infinite set and the maximum over a finite one
-Moving the $\max$ inside the expectation gives $\mathbb{E}[\max\ldots]$, which values the ability to pick an action **after** the dice are thrown. That quantity is an upper bound and it describes a clairvoyant, not an agent. The gap between the two is the value of information, and keeping them in the right order is what makes the equation describe a decision made under genuine uncertainty.
+A $\max$ inside the expectation gives $\mathbb{E}[\max\ldots]$. That quantity values an action picked **after** the outcome is known. It is an upper bound, and it describes a clairvoyant, not an agent. The gap between the two is the value of information. The right order makes the equation describe a decision under uncertainty.
 :::
 
 ## Act 3 — solving it with the model
@@ -459,19 +464,19 @@ Turn them into iteration.
 
 ### Dynamic programming has two moves — evaluate, then improve
 ::: widget mdp-pictures {"mode":"ladder","start":0,"upto":1}
-**Dynamic programming** computes optimal policies ==given a perfect model of the environment==, in two moves.
-*Evaluation* makes $V$ agree with $\pi$, *improvement* makes $\pi$ greedy on $V$, and chained they are **policy iteration**.
+**Dynamic programming** computes optimal policies in two moves ==from a perfect model of the environment.==
+**Policy iteration** chains *evaluation*, which makes $V$ agree with $\pi$, and *improvement*, which makes $\pi$ greedy on $V$.
 :::
 
 ::: reveal
 ::: keypoint
 The second plate *is* Lecture 1's $\argmax$, once per state over $|\mathcal A|$ candidates.
-What is new is ==the quantity being optimised.==
+The new element is ==the quantity being optimised.==
 :::
 :::
 
 ### Policy evaluation — from a condition to an update
-**Iterative policy evaluation** — the Bellman expectation equation of Act 2, read as an update, with the table you *have* on the right and the table you are *making* on the left:
+**Iterative policy evaluation.** It reads Act 2's Bellman expectation equation as an update, from the table on the right to the new table on the left:
 
 $$\begin{aligned}
 V^\pi(s) &= \sum_{s'} T(s,\pi(s),s')\Big[R(s,\pi(s),s') + \gamma\, V^\pi(s')\Big] &&\scriptstyle\text{a condition: } |\mathcal S| \text{ equations, } V^\pi \text{ on both sides}\\[8pt]
@@ -481,7 +486,7 @@ V^\pi(s) &= \sum_{s'} T(s,\pi(s),s')\Big[R(s,\pi(s),s') + \gamma\, V^\pi(s')\Big
 ::: reveal
 ::: keypoint
 $V^\pi$ is the one table the update ==leaves unchanged==, so if the iteration settles it has settled on $V^\pi$.
-Whether it settles, and how fast, is Act 4's question.
+Act 4 asks whether it settles and how fast.
 :::
 :::
 
@@ -490,7 +495,7 @@ Line 1 is the slide students met in Act 2: a system of |S| linear equations, sol
 :::
 
 ### Policy evaluation — the algorithm
-**Iterative policy evaluation** — one update per state, repeated until the table stops moving.
+**Iterative policy evaluation.** It updates every state once per sweep and repeats until the table stops changing.
 
 ::: algorithm Iterative policy evaluation | input a policy $\pi$, the model $T$, $R$, a tolerance $\varepsilon>0$; output $V\approx V^\pi$
 [initialise] $V(s)\leftarrow 0$ for every $s\in\mathcal S$
@@ -502,13 +507,13 @@ Line 1 is the slide students met in Act 2: a system of |S| linear equations, sol
     [track] $\Delta\leftarrow\max(\Delta,\lvert v-V(s)\rvert)$ // the largest change in this sweep
 [until] $\Delta<\varepsilon$ // stop short of the exact answer, on purpose
 ---
-one array, as Sutton and Barto write it: a successor already updated in this sweep is read at its new value
+Sutton and Barto use one array, so a successor already updated in this sweep is read at its new value
 :::
 
 ::: reveal
 ::: keypoint
 One pass over the states is a **sweep**.
-The loop ==stops short of the exact answer== on purpose, because $\varepsilon$ buys time with accuracy.
+The tolerance $\varepsilon$ ==stops the loop short of the exact answer== to save time.
 :::
 :::
 
@@ -520,35 +525,36 @@ Written as in Sutton and Barto, with a single array: the backup line reads V(s')
 {fill: top}
 
 ::: widget sweep-backup {"sweeps":3}
-One sweep backs up ==every state, from every successor==, once, and the formula under each column is that backup with the numbers it reads.
-Two arrays keep the sweep order irrelevant, and one array lets fresh values in red travel within the sweep, so it reaches the answer sooner.
+One sweep backs up ==every state once, from every successor==, and each column's formula shows the numbers it reads.
+Two arrays make the sweep order irrelevant, and one array lets fresh values in red travel within the sweep.
 :::
 
 ::: reveal
 ::: keypoint
-This is a **full backup**, nothing sampled and nothing skipped, and Lecture 8 replaces it with a *sample* backup from one successor.
+Lecture 8 replaces this **full backup** with a *sample* backup from one successor.
 :::
 :::
 
 ::: note
-The two-array column is the update of two slides ago with its indices k and k+1 made literal; the in-place column is the algorithm box as written, one array. In place is usually faster and takes half the memory, and it is the first crack in the idea that DP must proceed in lockstep. Act 4 widens it.
+A full backup samples nothing and skips nothing. The two-array column is the update of two slides ago with its indices k and k+1 made literal; the in-place column is the algorithm box as written, one array. In place, fresh values travel within the sweep, so it usually reaches the answer sooner and takes half the memory. It is the first crack in the idea that DP must proceed in lockstep. Act 4 widens it.
 :::
 
 ### The gridworld — the source deck's worked example
 ::: widget mdp-pictures {"mode":"grid"}
-Under the equiprobable random policy, what is $V^\pi$? Reward $-1$ on every move means $-V^\pi(s)$ is ==the expected number of steps a random walker takes to fall into a corner.==
+The policy picks each move with equal probability, and every move pays $-1$.
+$-V^\pi(s)$ is then ==the expected number of steps a random walker needs to reach a corner.==
 :::
 
 ::: note
 γ = 1 is admissible only because the policy being evaluated reaches a corner in finite expected time. Both corners are terminal, so value propagates inward from two sources. After one sweep every non-terminal state reads exactly −1: a step costs 1 and everything it can reach is still worth 0. After that the information moves one ring per sweep.
 :::
 
-### Watching the value propagate
+### The value spreads from the corners, one sweep at a time
 {fill: top}
 
 ::: widget value-propagation {"mode":"eval"}
-The source deck's figure is stepped sweep by sweep, and the **expectation backup** reproduces its printed table.
-Switch to the **max backup** and the same sweep becomes value iteration, and the arrows are the greedy policy, ==recomputed every sweep.==
+The widget steps the source deck's figure sweep by sweep, and the **expectation backup** reproduces its printed table.
+The **max backup** turns the same sweep into value iteration, and its arrows show ==the greedy policy of every sweep.==
 :::
 
 ::: note
@@ -567,7 +573,7 @@ The greedy policy beside them is ==already optimal== and never changes again.
 
 ::: reveal
 ::: keypoint
-Evaluating to convergence was ==wasted work==.
+The sweeps after $k=3$ were ==wasted work==.
 The $\argmax$ needs the values *ordered*, not converged.
 :::
 :::
@@ -580,13 +586,13 @@ The source deck draws the blue cross through the last two rows of its own figure
 
 ### Policy improvement — change one action, once
 ::: widget backup-tree {"mode":"improve"}
-The blue branch is how good it is to follow $\pi$ from $s$, $V^\pi(s)=Q^\pi(s,\pi(s))$.
-Each dashed branch asks whether a **different** action at $s$, taken ==once== before following $\pi$ again, does better or worse.
+The blue branch is the value of following $\pi$ from $s$, $V^\pi(s)=Q^\pi(s,\pi(s))$.
+Each dashed branch takes a **different** action at $s$ ==once== and then follows $\pi$ again.
 :::
 
 ::: reveal
 ::: keypoint
-The test is a one-step comparison, $Q^\pi(s,a)$ against $V^\pi(s)$, and policy evaluation has already paid for both sides.
+The test compares $Q^\pi(s,a)$ with $V^\pi(s)$, and policy evaluation has already computed both.
 :::
 :::
 
@@ -595,13 +601,13 @@ Source pp. 38–40. Step 0: the policy's own action a_2 with the value cones at 
 :::
 
 ### Policy improvement — the greedy choice and its criterion
-**Improvement criterion** — the expected return from changing one action and then following the original policy:
+**Improvement criterion.** It scores one changed action followed by the original policy:
 
 $$\pi'(s)=\argmax_{a\in\mathcal A(s)} Q^\pi(s,a)\quad\Longrightarrow\quad Q^\pi\big(s,\pi'(s)\big)\;\ge\;Q^\pi\big(s,\pi(s)\big)=V^\pi(s)$$
 
 ::: small
-This is Lecture 1's $\argmax$: $x^*=\argmax_x f(x)$ gives $f(x^*)\ge f(x)$ for every $x$.
-Here $f$ is $Q^\pi(s,\cdot)$ and the candidates are the actions available at $s$.
+This is Lecture 1's $\argmax$, where $x^*=\argmax_x f(x)$ gives $f(x^*)\ge f(x)$ for every $x$.
+$Q^\pi(s,\cdot)$ takes the place of $f$, and the candidates are the actions available at $s$.
 :::
 
 ::: reveal
@@ -618,7 +624,7 @@ Source p. 41. The criterion compares a one-step deviation; the claim we want is 
 ### Policy improvement theorem — one step at a time
 {fill: top, math: compact}
 
-**Policy improvement theorem** — a one-step gain at every state is a gain for the whole policy, strictly unless $\pi$ is already optimal:
+**Policy improvement theorem.** One-step gains at every state improve the whole policy, strictly unless $\pi$ is optimal:
 
 $$Q^\pi\big(s,\pi'(s)\big)\ge V^\pi(s)\ \text{ for all } s\quad\Longrightarrow\quad V^{\pi'}(s)\ge V^\pi(s)\ \text{ for all } s\in\mathcal S$$
 
@@ -639,7 +645,7 @@ Source pp. 42–43, one line per press. Line 1 is the criterion from the previou
 :::
 
 ### Policy improvement — the algorithm
-**Policy improvement** — making a new policy $\pi'$ that improves $\pi$ by making it ==greedy with respect to the value function of $\pi$==.
+**Policy improvement.** It makes a new policy $\pi'$ ==greedy with respect to the value function of $\pi$==, and $\pi'$ improves on $\pi$.
 
 ::: algorithm Policy improvement | input $V^\pi$ and the model $T$, $R$; output $\pi'$
 [for each] state $s\in\mathcal S$
@@ -647,13 +653,13 @@ Source pp. 42–43, one line per press. Line 1 is the criterion from the previou
     [lookahead] $Q^\pi(s,a)\leftarrow\sum_{s'}T(s,a,s')\big[R(s,a,s')+\gamma V^\pi(s')\big]$ // one Q backup per action, Act 2's
   ! [choose] $\pi'(s)\leftarrow\argmax_{a\in\mathcal A(s)} Q^\pi(s,a)$ // greedy on the value of $\pi$: Lecture 1's argmax
 ---
-if $\pi'=\pi$ at every state, $\pi$ is greedy on its own value, which is the Bellman optimality condition, and policy iteration stops
+Policy iteration stops when $\pi'=\pi$ at every state, because then $\pi$ is greedy on its own value and meets the Bellman optimality condition
 :::
 
 ::: reveal
 ::: keypoint
 A finite MDP has finitely many deterministic policies, and each round strictly improves at least one state.
-The rounds stop only when $\pi$ is greedy on its own value, ==which is the Bellman optimality condition.==
+The rounds stop only when $\pi$ ==meets the Bellman optimality condition== by being greedy on its own value.
 :::
 :::
 
@@ -663,21 +669,22 @@ Source p. 44. The lookahead line is one expectation backup per action, the Q bac
 
 ### Policy iteration — read the greedy policy off the value
 ::: widget mdp-pictures {"mode":"readoff"}
-One round evaluates $\pi$ and then points each cell to the neighbour with the best value, ==repeated until the arrows stop moving.==
+Each round evaluates $\pi$ and points each cell to its best neighbour, and ==the rounds repeat until the arrows stop moving.==
 :::
 
 $$\pi_0 \xrightarrow{\;\text{evaluate}\;} V^{\pi_0} \xrightarrow{\;\text{improve}\;} \pi_1 \xrightarrow{\;\text{evaluate}\;} V^{\pi_1} \xrightarrow{\;\text{improve}\;} \pi_2 \longrightarrow \cdots \longrightarrow \pi^*$$
 
 ::: reveal
 ::: keypoint
-Every *evaluate* arrow hides a whole iterative solve, and ==policy evaluation is slow to converge== for work that is thrown away.
+Every *evaluate* arrow is a whole iterative solve.
+==Policy evaluation converges slowly==, and the next improvement throws its result away.
 :::
 :::
 
 ### Value iteration — one optimality backup per sweep
 ::: widget mdp-pictures {"mode":"ladder","start":1,"upto":2}
-Stop policy evaluation after ==one sweep== and fold the improvement into it, so the two plates become one and the only new symbol is the $\max$.
-This is the Bellman optimality equation used as an update rule.
+Value iteration stops policy evaluation after ==one sweep== and folds the improvement into it, so the $\max$ is the only new symbol.
+It uses the Bellman optimality equation as an update rule.
 :::
 
 ::: reveal
@@ -692,7 +699,7 @@ Use V_k to score every action with a one-step lookahead; store the largest score
 :::
 
 ### Value iteration — the algorithm
-**Value iteration** — evaluation and improvement folded into one max backup, and the policy read off at the end.
+**Value iteration.** It folds evaluation and improvement into one max backup and reads the policy off at the end.
 
 ::: algorithm Value iteration | input $T$, $R$, $\gamma$, a tolerance $\varepsilon$; output $V^*$ and $\pi^*$
 [initialise] $V_0(s)\leftarrow 0$ for all $s\in\mathcal S$
@@ -702,12 +709,12 @@ Use V_k to score every action with a one-step lookahead; store the largest score
 [until] $\max_{s}\,\lvert V_{k+1}(s)-V_k(s)\rvert\le\varepsilon$ // the largest change in the sweep
 [read off] $\pi^*(s)\leftarrow\argmax_{a\in\mathcal A(s)}\sum_{s'}T(s,a,s')\big[R(s,a,s')+\gamma V^*(s')\big]$ // one more sweep, and the policy appears
 ---
-no policy is kept during the loop; two arrays, $V_k$ read and $V_{k+1}$ written
+No policy is kept during the loop, and two arrays hold $V_k$ for reading and $V_{k+1}$ for writing
 :::
 
 ::: reveal
 ::: keypoint
-No policy is kept during the loop, because ==the max backup is evaluation and improvement in one line.==
+The loop keeps no policy, because ==the max backup does evaluation and improvement in one line.==
 The $\argmax$ at the end costs one more sweep and nothing else.
 :::
 :::
@@ -716,11 +723,12 @@ The $\argmax$ at the end costs one more sweep and nothing else.
 Source p. 51. Say it in three lines: initialise, sweep with the max backup until the largest change is below epsilon, read the greedy policy off V*. Compare with the policy improvement algorithm two slides back: there the argmax needed V^pi for a fixed pi; here the same one-step lookahead is taken every sweep and the policy appears only at the end. Why the loop stops is Act 4: the max backup is a gamma-contraction, so the change per sweep shrinks geometrically and the stopping test is sound; with the tolerance epsilon the final error is at most gamma*epsilon/(1-gamma).
 :::
 
-### One optimality backup, worked — the temperature thread
+### One optimality backup, worked — heat or off at $x=-2$
 {sub: shared teaching example · predict before revealing the calculation}
 
-At $x=-2$, choose off ($u=0$) or heat ($u=1$), and for now $x'=x+u$ is known.\
-The reward is $r=-[(x')^2+u^2]$, the discount $0.9$, and the current continuation estimates $V(-2)=-3$, $V(-1)=-1$.
+The heater at $x=-2$ chooses off, $u=0$, or heat, $u=1$, and the dynamics $x'=x+u$ are known for now.\
+The reward is $r=-[(x')^2+u^2]$ and the discount is $0.9$.\
+The current estimates are $V(-2)=-3$ and $V(-1)=-1$.
 
 ::: reveal
 | Action | Reward | One Bellman target |
@@ -733,18 +741,19 @@ The supplied values are inputs to this sweep, not a claim that convergence has o
 :::
 
 ::: reveal
-**Try it.** Heat now reaches $x'=-1$ with probability $0.2$ and stays at $-2$ with probability $0.8$, still paying $u^2=1$.\
+**Try it.** Heat now reaches $x'=-1$ with probability $0.2$ and stays at $-2$ with probability $0.8$, and it still pays $u^2=1$.\
 A failed step has reward $-5$ and target $-5+0.9(-3)=-7.7$, so the heat target is $0.2(-2.9)+0.8(-7.7)=\mathbf{-6.74}$.\
 Off gives $-6.7$, so this backup chooses **off**.
 :::
 
 ::: keypoint
-Changing a transition changes both the next-state cost and the continuation value.
+A changed transition changes both the next-state cost and the continuation value.
 Take the expectation over complete outcomes.
 :::
 
 ### Two sweeps — how a delayed reward reaches the action
-Let $\gamma=0.9$. At **A**, stop for 2 or continue for 0 to B. At **B**, the only action pays 4 and terminates.
+State **A** offers stop for 2 or continue to B for 0, with $\gamma=0.9$.\
+State **B** has one action, which pays 4 and terminates.
 
 | synchronous sweep | value at A | value at B | greedy action at A |
 |---|---|---|---|
@@ -754,14 +763,14 @@ Let $\gamma=0.9$. At **A**, stop for 2 or continue for 0 to B. At **B**, the onl
 
 ::: keypoint
 The first sweep discovers B's reward, and the next sweep carries it back to A.
-At $\gamma=0.4$ continuing is worth only $1.6$, so stopping is optimal.
+The continue action is worth only $1.6$ at $\gamma=0.4$, so stopping is optimal.
 :::
 
 ### Two schedules, counted
 {fill: top}
 
 ::: widget dp-schedules {"m":3}
-The gridworld is solved three ways to the same $V^*$ and $\pi^*$, and every backup is counted, grey for evaluation and red for improvement.
+Three schedules reach the same $V^*$ and $\pi^*$, and the bars count evaluation backups in grey and improvement backups in red.
 ==Policy iteration spends almost all its work evaluating a policy it is about to replace.==
 :::
 
@@ -780,7 +789,7 @@ Why do they agree on one answer?
 
 ### Generalised policy iteration — two processes that meet at one point
 ::: widget mdp-pictures {"mode":"gpi"}
-Making $\pi$ greedy makes $V$ wrong for the new $\pi$, and re-evaluating makes $\pi$ no longer greedy.
+Greedy improvement makes $V$ wrong for the new $\pi$, and re-evaluation makes $\pi$ no longer greedy.
 The two processes meet only where ==both are satisfied at once.==
 :::
 
@@ -793,11 +802,12 @@ Policy iteration and value iteration are two schedules of the same two moves.
 
 ### The Bellman operator — one sweep, written as a map from table to table
 ::: widget contraction-machine {"mode":"machine"}
-$V$ is a **table** with one value per state, and $\mathcal T$ takes the whole table, does one max backup at every state, and hands back a new table.
+$V$ is a **table** with one value per state.
+$\mathcal T$ does one max backup at every state of $V$ and returns a new table.
 $(\mathcal T V)(s)$ is ==the $s$-th entry of the output==, and one sweep of value iteration is one turn of the machine.
 :::
 
-**Value iteration, written with the operator** — the update rule of Act 3, one symbol shorter:
+**Value iteration with the operator.** Act 3's update rule becomes one symbol shorter:
 
 $$V_{k+1} = \mathcal T V_k,\qquad (\mathcal T V)(s) = \max_a \sum_{s'} T(s,a,s')\big[R + \gamma V(s')\big]$$
 
@@ -810,17 +820,17 @@ Read TV as "V after one sweep". The tables shown are the five-state chain from t
 
 ::: widget contraction-machine {"mode":"two"}
 Two tables are as far apart as their ==largest gap==, $\lVert V - V'\rVert_\infty$.
-Whatever two tables go in, the two that come out are closer, because the largest gap has shrunk by at least the factor $\gamma$.
+The output tables are always closer than the input tables, because the largest gap shrinks by at least the factor $\gamma$.
 :::
 
-**Contraction** — the one property the whole guarantee rests on (proved two slides on):
+**Contraction.** The whole guarantee rests on this one property, and two slides on prove it:
 
 $$\lVert \mathcal T V - \mathcal T V'\rVert_\infty \;\le\; \gamma\,\lVert V - V'\rVert_\infty$$
 
 ::: reveal
 ::: keypoint
-Turn the machine again and again and the gap goes $d,\ \gamma d,\ \gamma^2 d,\dots$
-So $\gamma<1$ gives a ==unique== fixed point $V^*$, convergence from ==any== $V_0$, and the rate $\gamma^k$.
+Repeated turns shrink the gap to $d,\ \gamma d,\ \gamma^2 d,\dots$
+$\gamma<1$ therefore gives a ==unique== fixed point $V^*$, convergence from ==any== $V_0$, and the rate $\gamma^k$.
 :::
 :::
 
@@ -836,14 +846,14 @@ Two students sit the same four questions and differ by at most 3 marks on ==ever
 Their best marks then differ by at most 3, even when the best marks fall on different questions.
 :::
 
-**The max inequality** — the licence the proof needs to move a $\max$ inside an absolute value:
+**The max inequality.** The proof needs it to move a $\max$ inside an absolute value:
 
 $$\big|\max_a f(a) - \max_a g(a)\big| \;\le\; \max_a \big|f(a) - g(a)\big|$$
 
 ::: reveal
 ::: keypoint
-Comparing the two bests can never show a bigger difference than ==comparing question by question==.
-Here $f$ and $g$ are the two tables' backups at one state, indexed by the action.
+The gap between the two bests is never larger than ==the largest gap on a single question.==
+$f$ and $g$ stand for the two tables' backups at one state, indexed by the action.
 :::
 :::
 
@@ -858,22 +868,22 @@ Fix one state $s$ and compare the two outputs there.\
 The reward terms are identical and cancel, so only $\gamma\,[V(s') - V'(s')]$ survives inside the brackets.
 
 ::: reveal
-**Step 1 — the max inequality** (previous slide): the $\max$ over actions moves inside the absolute value.
+**Step 1, the max inequality.** The $\max$ over actions moves inside the absolute value.
 
 $$\big|(\mathcal T V)(s) - (\mathcal T V')(s)\big| \;\le\; \max_a \Big|\sum_{s'} T(s,a,s')\,\gamma\,\big[V(s') - V'(s')\big]\Big|$$
 :::
 
 ::: reveal
-**Step 2 — a weighted average never beats its largest term**: $T(s,a,\cdot)$ sums to one, so the weighted gap is at most $d$.
+**Step 2, a weighted average.** $T(s,a,\cdot)$ sums to one, so the weighted gap is at most its largest term, $d$.
 
 $$\le\; \gamma \max_a \sum_{s'} T(s,a,s')\,\big|V(s') - V'(s')\big| \;\le\; \gamma\, d$$
 :::
 
 ::: reveal
-**Step 3 — $s$ was arbitrary**: every entry of the output differs by at most $\gamma d$, so the largest one does too. $\blacksquare$
+**Step 3, every state.** The bound holds at every $s$, so the largest entry of the output gap is also at most $\gamma d$. $\blacksquare$
 
 ::: keypoint
-$\gamma$ is not bookkeeping that keeps a sum finite.
+$\gamma$ does more than keep a sum finite.
 It is ==the number that makes the operator well-posed==, and it is also its convergence rate.
 :::
 :::
@@ -889,25 +899,25 @@ Consequence (Banach): for γ < 1, T has a unique fixed point V*, and V_{k+1} = T
 - The state space is finite
 - =The Bellman operator is a $\gamma$-contraction in the sup-norm, so each sweep shrinks the distance to the unique fixed point by a factor $\gamma$
 - The rewards are bounded, so $V$ cannot diverge
-The Banach fixed-point theorem does the whole job. Each application of the operator brings any two value functions closer by a factor no greater than $\gamma$, which forces both a **unique** fixed point and convergence to it from anywhere. The error after $k$ sweeps decays like $\gamma^k$ — which is also why a $\gamma$ near 1 is not free, and why Lecture 8 has to worry when the operator is no longer a contraction.
+The Banach fixed-point theorem gives the whole result. Each application of the operator brings any two value functions closer by a factor of at most $\gamma$. That forces a **unique** fixed point and convergence to it from anywhere. The error after $k$ sweeps decays like $\gamma^k$, so a $\gamma$ near 1 costs many sweeps. Lecture 8 must take care when the operator is no longer a contraction.
 :::
 
 ### The rate is the discount
 {fill: top}
 
 ::: widget contraction-rate {"gamma":0.8,"seed":11}
-The error $\lVert V_k - V^*\rVert_\infty$ is plotted against the sweep number on a log axis, and it runs close to a line of slope $\log_{10}\gamma$, below the dashed bound.
-Move the dial and the line tilts: ==a $\gamma$ nearer 1 costs more sweeps.==
+The error $\lVert V_k - V^*\rVert_\infty$ falls along a line of slope $\log_{10}\gamma$ on a log axis, below the dashed bound.
+The dial tilts the line, and ==a $\gamma$ nearer 1 costs more sweeps.==
 :::
 
 ::: note
 Reaching an error of 10^-3 takes 10 sweeps at γ = 0.5 and more than 60 at γ = 0.9.
 :::
 
-### Order does not matter either — asynchronous DP
+### Asynchronous DP — the order of the backups does not matter
 ::: widget mdp-pictures {"mode":"async"}
 Every sweep so far updated all states in lockstep, and nothing required that.
-Back states up in ==any order== with the latest values, as long as every state is updated infinitely often.
+Asynchronous DP backs states up in ==any order== and converges if every state is updated infinitely often.
 :::
 
 ::: reveal
@@ -920,12 +930,13 @@ Back states up in ==any order== with the latest values, as long as every state i
 Backgammon has about 10^20 states and Go 3^361; one full sweep will not finish. Sampled RL is asynchronous DP driven by whichever states the trajectory visits. The "every state infinitely often" condition here is the ancestor of Lecture 8's exploration requirement.
 :::
 
-### In place and asynchronous — what a sweep may give up
-**In-place value iteration.** Keep one array and overwrite $V(s)$ at once, so later states in the same sweep read the new number.\
-It converges, usually faster, and the sweep order matters for *speed*, never for the answer.
+### In place and asynchronous — a sweep need not be synchronous or complete
+**In-place value iteration.** It keeps one array and overwrites $V(s)$ at once, so later states in the sweep read the new number.\
+It usually converges faster, and the sweep order changes the *speed*, never the answer.
 
-**Asynchronous DP.** Back states up in any order, repeating some and skipping others.\
-As long as every state is updated infinitely often, $V\to V^*$, and the backups can be *prioritised* by their last Bellman residual.
+**Asynchronous DP.** It backs states up in any order and may repeat some and skip others.\
+$V\to V^*$ as long as every state is updated infinitely often.\
+The backups can be *prioritised* by their last Bellman residual.
 
 ::: keypoint
 Sampled RL is asynchronous DP whose update order the environment chooses.
@@ -938,8 +949,9 @@ In place: fresh information propagates within a sweep instead of waiting for the
 
 ### One backup, four loop scopes
 ::: widget mdp-pictures {"mode":"ladder","start":0,"upto":3}
-The same backup sits on every plate, and each step down ==deletes one loop==: first the convergence loop inside evaluation, then the sweep over states.
-What remains is one state and one max backup, repeated.
+The same backup sits on every plate, and each step down ==deletes one loop.==
+The first step deletes the convergence loop inside evaluation, and the second deletes the sweep over states.
+The last plate repeats one max backup at one state.
 :::
 
 ::: reveal
@@ -975,22 +987,22 @@ The first two are the same thing, ==the model==, used once in evaluation and onc
 - A finite horizon
 - A deterministic policy
 - A discount factor strictly less than 1
-- =The model — the transition probabilities $P$ and the reward function $R$, needed to compute the expectation
-Every backup in this lecture evaluates $\sum_{s'} P(s' \mid s,a)[\ldots]$, which you can only write down if you own $P$ and $R$. Lecture 8 assumes the full model is unavailable and uses observed transitions, so the question becomes: how do you take an expectation you cannot compute? Sampling the backup is the starting point for the value-based methods in Lecture 8.
+- =The model, which is the transition probabilities $P$ and the reward function $R$
+Every backup in this lecture evaluates $\sum_{s'} P(s' \mid s,a)[\ldots]$, and only the owner of $P$ and $R$ can write it down. Lecture 8 has no model and uses observed transitions. Its question is how to take an expectation that cannot be computed. A sampled backup is the starting point for the value-based methods of Lecture 8.
 :::
 
 ## Closing
 {short: CLOSING}
 
-The equation is proved, the solvers are exact, and everything rested on owning the world.
+The equation is proved and the solvers are exact, but everything rested on a known model.
 
-### Where we are — the Bellman equation, with the model still in hand
+### The Bellman equation is solved — every step of it used the model
 ::: lineage mb-A
 :::
 
 ::: reveal
-We hold the Bellman equation, two exact solvers and a convergence guarantee, and every line of it leaned on ==knowing $T$ and $R$==.\
-Two roads lead out, and the course takes both.
+We have the Bellman equation, two exact solvers and a convergence guarantee, and each of them needs ==$T$ and $R$==.\
+The course continues in two directions, and it takes both.
 
 ::: cols
 ::: col.accent Down — Lecture 8
@@ -1008,7 +1020,7 @@ Lecture 10 deletes $f$ as Lecture 8 deletes $(T,R)$.
 ### What Lecture 8 receives
 {fill: tight, math: compact}
 
-This lecture hands on ==the Bellman equation, which still needs the model:==
+This lecture hands on ==the Bellman equation, and the equation still needs the model:==
 
 $$Q^*(s,a) \;=\; \sum_{s'} \hl{P(s'\mid s,a)}\Big[\,\hl{R(s,a,s')} + \gamma \max_{a'} Q^*(s',a')\,\Big]$$
 
@@ -1017,13 +1029,34 @@ $$Q^*(s,a) \;=\; \sum_{s'} \hl{P(s'\mid s,a)}\Big[\,\hl{R(s,a,s')} + \gamma \max
 |---|---|---|
 | the expectation $\sum_{s'} P(s'\mid s,a)[\cdots]$ | Act 2 | one sampled transition $(s,a,r,s')$ |
 | policy evaluation, solved with $T,R$ | Act 3 | MC returns, or a TD bootstrap |
-| greedy on $V$: $\argmax_a\sum_{s'}P[\cdots]$ | Acts 2–3 | greedy on $Q$ — the cache, now essential |
+| greedy on $V$: $\argmax_a\sum_{s'}P[\cdots]$ | Acts 2–3 | greedy on $Q$, which caches the lookahead |
 | value iteration, the **full backup** | Act 3 | Q-learning: the same $\max$, on a sample backup from one successor |
 | a table, exact, one entry per state | Acts 3–4 | a function $\hat Q(s,a;w)$ |
 
 ::: small
-Column three is the whole of Lecture 8: not one row changes the *principle*, only ==what we may look up.==
+Column three is the whole of Lecture 8.
+Each row keeps the *principle* and changes only ==what we may look up.==
 :::
+:::
+
+### Notation — the symbols of this lecture
+{sub: these fix the MDP symbols that Lectures 8 to 12 inherit}
+::: table center
+| Symbol | Meaning | Symbol | Meaning |
+|---|---|---|---|
+| $\mathcal S$, $\mathcal A$, $\mathcal A(s)$ | states; actions; actions allowed at $s$ | $\pi$, $\pi^*$, $\pi'$ | a policy; an optimal policy; the greedy policy on $V^\pi$ |
+| $T(s,a,s')$, $P(s'\mid s,a)$ | transition probability, the model | $\pi_0,\pi_1,\dots$; $\pi_{\text{rest}}$ | policy iteration's sequence; $\pi$ away from $s$ |
+| $R(s,a,s')$, $r_{t+1}$ | reward function; reward after step $t$ | $V^\pi(s)$, $Q^\pi(s,a)$ | value of a state, of a state and action, under $\pi$ |
+| $\gamma$ | discount, in $[0,1)$ | $V^*$, $Q^*$ | optimal values |
+| $S_t,A_t$; $s_t,a_t$ | state and action at $t$: random; observed | $V_0$, $V_k$ | value iteration's start table; table after $k$ sweeps |
+| $U_t$; $T$ as an index | return from $t$; last step of an episode | $\mathcal T$, $(\mathcal T V)(s)$ | Bellman optimality operator; entry $s$ after one sweep |
+| $\E_\pi$, $\E_{\pi'}$ | expectation over the trajectories of $\pi$, of $\pi'$ | $\lVert V-V'\rVert_\infty$, $d$ | largest gap between two tables |
+| $\varepsilon$, $\Delta$, $v$ | tolerance; largest sweep change; old value | $f$, $g$ | two tables' backups at one state, by action |
+| $R(a,C)$ | the coin check's reward, action $a$, toss $C$ | $x$, $u$, $f$ | Lecture 1's point, objective; Lecture 9's state, control, model |
+:::
+
+::: note
+Clashes to say aloud. T is the transition function, and T as an index is the last step of an episode; the calligraphic 𝒯 is the Bellman optimality operator. The source deck writes the model as T(s,a,s'), and Lecture 8 writes it P(s'|s,a) when it deletes it; both appear here. U_t is the return; Lecture 8 and later lectures write G_t. Capital S_t and A_t are random variables in the definitions, lowercase s_t and a_t their values in the derivations. R(s,a,s') is the reward function and r_{t+1} the number received; the coin check's R(a,C) is a reward that depends on an outcome C. The letter f is Lecture 1's objective, Lecture 9's dynamics on the lineage slide, and one table's backups in the contraction lemma. Lecture 8 keeps S, A, γ, π, V and Q and replaces the sum over s' by a sampled transition; Lecture 10 writes π_θ; Lecture 12 writes π_β for the policy that collected a log.
 :::
 
 ### Reading guide — understand the backup before the algorithm
@@ -1042,11 +1075,11 @@ Calculate one backup and two sweeps before reading the convergence proof.
 ### A sequence of decisions seemed to need a plan for every possible future.
 {layout: standout}
 
-Bellman showed it needs only a **value for every state**, because an optimal plan, by its nature, stays optimal from wherever you happen to land.
+Bellman showed that it needs only a **value for every state**, because an optimal plan stays optimal from every state it reaches.
 
 ### Questions?
 {layout: standout}
 
-Value, defined recursively, turns an intractable search over plans into local backups over states.\
+A recursive definition of value turns an intractable search over plans into local backups over states.\
 It is the founding move of operations-research decision making.\
-Lecture 8 keeps the equation without the model, and Lecture 9 solves it again in another language.
+Lecture 8 keeps the equation without the model, and Lecture 9 solves it again for continuous dynamics.
