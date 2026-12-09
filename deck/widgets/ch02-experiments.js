@@ -157,7 +157,7 @@ IE437.widget('ch02-experiments', function (host, opts) {
       text(45,18,'Fit (blue) and true mean (dashed)',INK,left,11);text(48,18,'Training MSE',BLUE,right,11);text(178,18,'Validation MSE',AMBER,right,11);
       size.textContent='n = '+sizes[si];
       show({mode:mode,n:sizes[si],lambda:model.lambda,w:model.w,training:training,validation:validation,models:models.map(function(m){return {lambda:m.lambda,w:m.w,train:m.train,validation:m.validation};})},
-        '<b>'+sizes[si]+' training cases · same data for every λ</b><br>Six polynomial features, degree 0–5.<br><br>Training MSE: <b>'+model.train.toFixed(3)+'</b><br>Validation MSE: <b>'+model.validation.toFixed(3)+'</b><br><br>Validation: 200 fixed, independent cases.<br><br>Increasing λ trades fit for shrinkage. Too much can underfit. The intercept is unpenalised.');
+        '<b>'+sizes[si]+' training cases · same data for every λ</b><br>Six polynomial features, degree 0–5.<br><br>Training MSE: <b>'+model.train.toFixed(3)+'</b><br>Validation MSE: <b>'+model.validation.toFixed(3)+'</b><br><br>Validation: 200 fixed, independent cases.<br><br>A larger λ trades fit for shrinkage.<br>Too much shrinkage underfits.<br>The intercept is unpenalised.');
     }
     reset=function(){si=0;li=2;seed=9;strength.set(li,false);makeRegression();drawRegularisation();};
   } else { throw new Error('Unknown Lecture 2 experiment: '+mode); }

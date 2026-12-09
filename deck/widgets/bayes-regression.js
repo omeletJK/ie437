@@ -27,8 +27,8 @@ IE437.widget('bayes-regression', function (host, opts) {
     '<div data-num style="font:400 12.5px/1.85 var(--sans);color:var(--ink2)"></div>' +
     '<div style="font:400 12px/1.6 var(--sans);color:var(--ink3);' +
     'border-top:1px solid rgba(22,24,29,.075);padding-top:10px">' +
-    'Noise SD σ = 2.4; prior SD τ = 6 on both weights. For this Gaussian posterior, mean and MAP coincide. ' +
-    'Σ<sub>w</sub> describes their uncertainty. The ridge connection comes next.</div></div></div>';
+    'The noise SD is σ = 2.4.<br>Each weight has prior SD τ = 6.<br>The posterior mean equals the MAP.<br>' +
+    'Σ<sub>w</sub> holds the uncertainty.</div></div></div>';
 
   var CW = 320, CH = 250;
   var sv1 = IE437.svg(CW, CH), sv2 = IE437.svg(CW, CH);

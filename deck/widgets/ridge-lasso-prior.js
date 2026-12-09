@@ -142,10 +142,10 @@ IE437.widget('ridge-lasso-prior', function (host, opts) {
       (zeroed ? '<br><b style="color:' + AMBER + '">' + zeroed + ' coefficient' + (zeroed > 1 ? 's' : '') +
         ' exactly 0</b>' : '');
     host.querySelector('[data-note]').innerHTML = lasso
-      ? 'The diamond has <b>corners on the axes</b>. The contours touch a corner for a wide range of λ, and a corner ' +
-        'means a coefficient is exactly zero &mdash; selection, not just shrinkage.'
-      : 'The ball is <b>smooth everywhere</b>, so the contact point almost never sits on an axis. Ridge shrinks ' +
-        'coefficients toward zero; unlike Lasso, it does not generally select exact zeros.';
+      ? 'The diamond has <b>corners on the axes</b>.<br>The contours touch a corner for a wide range of λ.<br>' +
+        'A corner sets a coefficient exactly to zero.'
+      : 'The ball is <b>smooth everywhere</b>.<br>The contact point almost never sits on an axis.<br>' +
+        'Ridge shrinks the coefficients but does not select exact zeros.';
     host.dataset.solution = JSON.stringify({ kind: lasso ? 'lasso' : 'ridge', lambda: lam, w: w, budget: t, priorScale: scale });
   }
 
