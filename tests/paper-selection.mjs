@@ -1,35 +1,16 @@
-// Run from repository root. Guard course prerequisites and recompute the new teaching examples.
+// Run from repository root. Guard the four quizzes per deck and recompute the teaching examples.
+// The heading-placement checks (main lessons before "Appendix —", Backup slides after it) were removed
+// on 2026-12-09: rule A5 of docs/agent-notes/whole-course-pass.md dissolved every appendix and
+// backup section into the body; a "Reading guide" may close a chapter but is not required.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const files=fs.readdirSync('md').filter(f=>/^ch\d+.*\.md$/.test(f)).sort();
-const decks=new Map(files.map(f=>[f.slice(0,4),{file:f,text:fs.readFileSync('md/'+f,'utf8')}]));
-for(const d of decks.values())d.headings=[...d.text.matchAll(/^#{2,3} (.+)$/gm)].map(m=>m[1]);
-assert.equal(decks.size,14);
-for(const d of decks.values()){
- assert.equal(d.headings.filter(h=>h.startsWith('Reading guide — ')).length,1,d.file);
- assert.equal((d.text.match(/^::: quiz /gm)||[]).length,4,d.file);
+assert.equal(files.length,14);
+for(const f of files){
+ const text=fs.readFileSync('md/'+f,'utf8');
+ assert.equal((text.match(/^::: quiz /gm)||[]).length,4,f);
+ assert.equal([...text.matchAll(/^#{2,3} (?:Appendix|Backup) —/gm)].length,0,f+': an appendix or backup heading is back');
 }
-const position=(ch,prefix)=>{
- const d=decks.get(ch),hits=d.headings.map((h,i)=>h.startsWith(prefix)?i:-1).filter(i=>i>=0);
- assert.equal(hits.length,1,ch+': '+prefix);return hits[0];
-};
-const core=(ch,prefix)=>assert.ok(position(ch,prefix)<position(ch,'Appendix —'),ch+': required main lesson '+prefix);
-const advanced=(ch,prefix)=>assert.ok(position(ch,prefix)>position(ch,'Appendix —'),ch+': expected advanced lesson '+prefix);
-const order=(ch,prefixes)=>{
- const ps=prefixes.map(h=>position(ch,h));assert.ok(ps.every((n,i)=>!i||n>ps[i-1]),ch+': prerequisite order');
-};
-// Lectures 5–6 follow the 2026-10-11 rewrite: the problem, then research streams with their representative papers.
-for(const h of ['COMs — what we want','The loss, term by term','NEMO — uncertainty as','Structure — count'])core('ch05',h);
-for(const h of ['Backup — one COMs loss','Backup — RoMA','What the benchmark says'])advanced('ch05',h);
-order('ch05',['Offline model-based','COMs — what we want','Uncertainty is Lecture 4','Knowledge, ordered','Appendix —']);
-order('ch06',['Comparing two distributions','VAE — encode','Diffusion — learn the noise','CbAS — fit','G3 — ask','Classifier-free guidance','A KL-regularised view','How the KL view','G4 — use performance','Diffusion Policy —','Appendix —']);
-core('ch06','A conditional diffusion model');core('ch06','What the guidance strength');
-for(const h of ['Backup — one VAE calculation','DDOM and BootGen — the reported','BootGen — generated','Backup — GFlowNet','Backup — BootGen'])advanced('ch06',h);
-order('ch08',['Double DQN —','What comes after DQN']);
-order('ch10',['A deterministic actor explores','TD3 — keep','Calculate a TD3 target','SAC — reward','SAC in the learning loop','PPO and SAC —','Appendix —']);
-order('ch11',['Dyna — the same update','MBPO — branch','Dreamer — learn','What imagination teaches','From Dreamer to DreamerV3','Appendix —']);
-for(const h of ['Guided policy search — solve','What makes it work —','The teacher that watches'])advanced('ch11',h);
-order('ch12',['First answer —','Second answer —','Ask for a return —','Algorithm — advantage-weighted','TD3+BC —','CQL —','IQL —','Importance sampling —','Reading guide —']);
 const checks=[];
 function near(name,actual,expected,tol=1e-9){assert.ok(Math.abs(actual-expected)<tol,`${name}: ${actual} != ${expected}`);checks.push({name,actual,expected});}
 // Distances from coordinates, independently of the displayed simplified expressions.
@@ -81,5 +62,5 @@ near('Two-step imagined return',[2,1,4].reduce((s,r,i)=>s+.9**i*r,0),6.14);
  near('CFG guided guess (w=2) equals the guided noise prediction mapped to a guess, x1',C[0]+2*(C[0]-U[0]),2.18,.005);}
 // BootGen rank weights: best over worst is (k|D|+|D|-1)/(k|D|), about 1+1/k.
 {const k=.01,n=1000,w=r=>1/(k*n+r);near('BootGen best-to-worst rank weight ratio',w(0)/w(n-1),(k*n+n-1)/(k*n));}
-console.log(JSON.stringify({decks:decks.size,numericalChecks:checks.length,checks},null,2));
-console.log('PASS: reading guides, main/advanced placement, prerequisite order and new numerical examples.');
+console.log(JSON.stringify({decks:files.length,numericalChecks:checks.length,checks},null,2));
+console.log('PASS: four quizzes per deck, no appendix headings, and the numerical teaching examples.');
