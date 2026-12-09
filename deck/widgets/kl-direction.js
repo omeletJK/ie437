@@ -49,18 +49,18 @@ IE437.widget('kl-direction', function (host, opts) {
     E('line', { x1: L, x2: CW - Rm, y1: PY(0), y2: PY(0), stroke: INK, 'stroke-opacity': .3 }, sv);
     E('path', { d: path(p), fill: 'none', stroke: SLATE, 'stroke-width': 2.4 }, sv);
     E('path', { d: path(q), fill: 'none', stroke: BLUE, 'stroke-width': 2.4 }, sv);
-    E('text', { x: PX(-2.45), y: PY(0.16), 'text-anchor': 'end', 'font-size': 10.5, 'font-weight': 700, fill: SLATE, text: 'p — the data' }, sv);
-    E('text', { x: PX(2.55), y: PY(q(2.2)) - 4, 'font-size': 10.5, 'font-weight': 700, fill: BLUE, text: 'q — the model' }, sv);
+    E('text', { x: PX(-2.45), y: PY(0.16), 'text-anchor': 'end', 'font-size': 10.5, 'font-weight': 700, fill: SLATE, text: 'p, the data' }, sv);
+    E('text', { x: PX(2.55), y: PY(q(2.2)) - 4, 'font-size': 10.5, 'font-weight': 700, fill: BLUE, text: 'q, the model' }, sv);
     if (st === 0) E('text', { x: PX(-1.6), y: PY(p(-1.6)) - 10, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: RED, text: 'the model misses this mode' }, sv);
     E('text', { x: CW / 2, y: CH - 8, 'text-anchor': 'middle', 'font-size': 9.5, 'font-style': 'italic', fill: INK, 'fill-opacity': .45, text: 'design x' }, sv);
     var w = Math.max(1.5, 100 * K[st] / K[0]);
     host.querySelector('[data-bar]').innerHTML =
-      '<div style="margin-bottom:6px"><b style="color:' + RED + '">KL(data ‖ model)</b> — how much of the data the model misses</div>' +
+      '<div style="margin-bottom:6px"><b style="color:' + RED + '">KL(data ‖ model)</b>: how much of the data the model misses</div>' +
       '<div style="height:12px;background:rgba(22,24,29,.06);border-radius:2px"><div style="height:12px;width:' + w.toFixed(1) +
       '%;background:' + RED + ';opacity:.75;border-radius:2px;transition:width .4s"></div></div>';
     host.querySelector('[data-note]').innerHTML = [
-      'The data has two modes; the model covers one. Averaged over the data, the KL charges every place ==the data lives and the model does not==.',
-      'Spread the model over both modes and the charge is gone. Fitting a model drives this KL down: ==the model must cover the data==.'
+      'The data has two modes, and the model covers one.<br>The KL, averaged over the data, charges every place ==the data lives and the model does not==.',
+      'A model over both modes has no charge.<br>A good fit drives this KL down, so ==the model must cover the data==.'
     ][st].replace(/==(.+?)==/g, '<span class="hl">$1</span>');
   }
   var show = function (k) { st = Math.max(0, Math.min(1, k)); draw(); };

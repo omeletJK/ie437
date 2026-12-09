@@ -280,45 +280,55 @@ IE437.widget('cond-bars', function (host, opts) {
     }
     host.querySelector('[data-note]').innerHTML = ({
       heater: [
-        'The generator proposes ten rooms, five of each. The success model says the left heater reaches 22 °C ' +
-        '<b>8 times in 10</b>; the right one, under the window, only <b>2 in 10</b>.',
-        'Keep only the rooms that succeed: <b>4</b> of the five left, <b>1</b> of the five right. ' +
-        'Every kept room is still a real design — one heater on.',
-        'Among the kept rooms, 4 in 5 use the left heater. ==That share is p(x | S): propose, keep what succeeds, count.=='
+        'The generator proposes ten rooms, five of each.<br>' +
+        'The left heater reaches 22 °C <b>8 times in 10</b>, by the success model.<br>' +
+        'The right one, under the window, succeeds only <b>2 times in 10</b>.',
+        'Only the rooms that succeed are kept, <b>4</b> of the five left and <b>1</b> of the five right.<br>' +
+        'Every kept room is still a real design with one heater on.',
+        '4 in 5 kept rooms use the left heater.<br>' +
+        '==That share is p(x | S)==, found by proposing, keeping what succeeds and counting.'
       ],
       'try': [
-        'Same success model. But the generator now proposes the right heater <b>four times as often</b>: ' +
-        '5 left, 20 right.',
-        'Keep the rooms that succeed: <b>4</b> of the five left, <b>4</b> of the twenty right.',
-        'Four and four — half and half.<br>' +
+        'The success model is the same.<br>' +
+        'The generator now proposes the right heater <b>four times as often</b>, 5 left and 20 right.',
+        'The rooms that succeed are kept, <b>4</b> of the five left and <b>4</b> of the twenty right.',
+        'Four and four make half and half.<br>' +
         'Success favours the left heater 4×.<br>' +
         'Proposals favour the right heater 4×.<br>' +
-        '==Conditioning reweights the proposals — it does not pick the best design.=='
+        '==Conditioning reweights the proposals, and it does not pick the best design.=='
       ],
       rare: [
-        'A harder request: 22 °C in five minutes. The left heater manages it <b>5 times in 10</b>; the right one, ' +
-        'under the window, <b>never</b>. But the generator proposes the left heater only <b>2 times in 100</b>.',
-        'Keep the rooms that succeed: <b>1</b> of 100. Ninety-nine proposals are thrown away. ' +
+        'The harder request is 22 °C in five minutes.<br>' +
+        'The left heater manages it <b>5 times in 10</b>, and the right one, under the window, <b>never</b>.<br>' +
+        'The generator proposes the left heater only <b>2 times in 100</b>.',
+        'Only <b>1</b> room of 100 succeeds and is kept.<br>' +
+        'Ninety-nine proposals are thrown away.<br>' +
         'Ten proposals would usually keep none.',
-        'The answer, the left heater, is right. ==But it rests on one room.==<br><br>Two fixes follow.<br>' +
-        '<b>Fix 1</b> · propose from last round’s model, not the prior.<br>' +
-        '<b>Fix 2</b> · raise the bar step by step, not all at once.'
+        'The answer, the left heater, is right, ==but it rests on one room==.<br>' +
+        '<b>Fix 1</b> proposes from last round’s model.<br>' +
+        '<b>Fix 2</b> raises the bar a step at a time.'
       ],
       abc: [
-        'The <b>prior</b> p(x): the generator trained on the data. It says what real designs look like — A is common, C rare.<br>' +
+        'The <b>prior</b> p(x) is the generator trained on the data.<br>' +
+        'It says what real designs look like, with A common and C rare.<br>' +
         '==On its own it only reproduces the data.==',
-        'The <b>success model</b> P(S | x): Lecture 5’s surrogate, as a probability. It likes C best.<br>' +
-        'But C is the design the data rarely contains — ==where the success model is least checked==.',
-        'Multiply and normalise — Bayes’ rule. <b>B</b> wins: realistic <i>and</i> promising.<br>' +
-        'Success alone would put 57% on C; the prior alone, 60% on A. ==The target needs both.=='      ],
+        'The <b>success model</b> P(S | x) is Lecture 5’s surrogate, as a probability.<br>' +
+        'It likes C best.<br>' +
+        'But the data rarely contain C, so C is ==where the success model is least checked==.',
+        'Bayes’ rule multiplies the two and normalises, and <b>B</b> wins as realistic <i>and</i> promising.<br>' +
+        'Success alone would put 57% on C, and the prior alone 60% on A.'
+      ],
       ratio: [
-        'All three rows are ==probabilities over the three designs==. The goal of the round: a new q that proposes the target p(x | S).<br>' +
-        'Draw 100 designs from q, last round’s search model: about 20 A, 30 B, 50 C.',
-        'Try the CbAS slide’s weight, w(x) = P(S | x). It was right there because the draws came <b>from the prior</b>: C turned up about 10 times in 100.<br>' +
-        'Here the draws come from q: C turns up 50 times. The refit proposes C <b style="color:#D64545">70%</b> of the time, not 28%: ==q’s own lean, copied==.',
-        'Correct the count, not the success: q drew C with probability 0.5, the prior would have with 0.1 — five times too often — so each C draw counts p(C)/q(C) = 0.1/0.5 = 1/5.<br>' +
-        'Total weight of x = 100 q(x) × p(x)/q(x) × P(S | x) = 100 p(x) P(S | x): q cancels, and the new q is ==exactly the target==.',
-        'Then repeat: draw from the new q, and raise the success bar — the next slide.'
+        'All three rows are ==probabilities over the three designs==.<br>' +
+        'The round seeks a new q that proposes the target p(x | S).<br>' +
+        'The widget draws 100 designs from q, last round’s search model, about 20 A, 30 B and 50 C.',
+        'The CbAS slide’s weight, w(x) = P(S | x), was right there because the draws came <b>from the prior</b>.<br>' +
+        'C turned up about 10 times in 100 then.<br>' +
+        'Here the draws come from q, and C turns up 50 times.<br>' +
+        'The refit proposes C <b style="color:#D64545">70%</b> of the time, not 28%, which is ==q’s own lean, copied==.',
+        'q drew C with probability 0.5 and the prior with 0.1, so each C draw counts p(C)/q(C) = 1/5.<br>' +
+        'The total weight of x becomes 100 p(x) P(S | x), so ==the new q is exactly the target==.',
+        'The next round draws from the new q and raises the success bar, as the CbAS ladder shows.'
       ]
     })[MODE][st].replace(/==(.+?)==/g, '<span class="hl">$1</span>');
   }

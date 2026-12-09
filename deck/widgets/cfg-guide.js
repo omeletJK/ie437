@@ -181,26 +181,26 @@ IE437.widget('cfg-guide', function (host, opts) {
     draw();
     var NOTE = {
       cond: [
-        'Each dot is a measured design. <b>y</b> is its condition: here, whether it is a high-score design.<br>' +
-        'Act 2’s denoiser looks at a noisy design <b>x_t</b> and predicts the noise in it. ' +
+        'Each dot is a measured design.<br>Its condition <b>y</b> says whether it is a high-score design.<br>' +
+        'Act 2’s denoiser looks at a noisy design <b>x_t</b> and predicts the noise in it.<br>' +
         'Removing that noise gives ==its guess of the clean design==.',
-        'Asked <b>without y</b> (∅), the guess is a design like the data as a whole: ' +
+        'The guess <b>without y</b>, written ∅, is a design like the data as a whole.<br>' +
         'x_t could have come from either group, so the guess lands between them.',
-        'Asked <b>with y = high</b>, the guess is a high-score design.<br>' +
-        'Generate with y fixed at every step, and the designs come out high-score: ==a conditional generator, G3==.'
+        'The guess <b>with y = high</b> scores high.<br>' +
+        'A run with y fixed at every step generates high-score designs.<br>It is ==a conditional generator, G3==.'
       ],
       guide: [
-        'The same denoiser, asked both ways at the same noisy design. ' +
-        'The dashed arrow, from one guess to the other, is ==what the condition adds==.',
-        'Guidance takes the with-y guess and goes <b>w</b> times further along that arrow:<br>' +
-        'guided = with y + w × (with y − without y).<br>' +
-        'With w = 0 it is the plain conditional model; here w = ' + W + '.'
+        'The same denoiser is asked both ways at the same noisy design.<br>' +
+        'The dashed arrow from one guess to the other is ==what the condition adds==.',
+        'Guidance takes the with-y guess and goes <b>w</b> times further along that arrow.<br>' +
+        'guided = with y + w × (with y − without y)<br>' +
+        'w = 0 gives the plain conditional model, and here w = ' + W + '.'
       ],
       strength: MODE !== 'strength' ? [] : [
-        'Each circle is one generated design. With w = 0, ' + pct(SAMP[0].hi) + ' fall where the designs look ' +
-        'high-score; the rest land in the overlap with the other designs.',
-        'With w = 3, ' + pct(SAMP[1].hi) + ' look high-score, and they vary less: spread ' + SAMP[0].sd.toFixed(2) +
-        ' → ' + SAMP[1].sd.toFixed(2) + '.<br>They also move ==away from the other designs==, to the far edge of ' +
+        'Each circle is one generated design.<br>With w = 0, ' + pct(SAMP[0].hi) + ' fall where the designs look ' +
+        'high-score.<br>The rest land in the overlap with the other designs.',
+        'With w = 3, ' + pct(SAMP[1].hi) + ' look high-score, and they vary less.<br>Their spread falls from ' + SAMP[0].sd.toFixed(2) +
+        ' to ' + SAMP[1].sd.toFixed(2) + '.<br>They also move ==away from the other designs==, to the far edge of ' +
         'the high-score group.'
       ]
     }[MODE];

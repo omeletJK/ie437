@@ -123,11 +123,11 @@ IE437.widget('mins-explain', function (host, opts) {
         t2(540, 54, 'the data, p_D(y)', { 'font-size': 10.5, 'fill-opacity': .6 });
       }
       host.querySelector('[data-note]').innerHTML = hl([
-        'Train g on the data as it is, and it learns ==mostly middling scores==: the average is 1.30, while the best is 2.85.',
-        'Train on the best scores only, and two data points carry all the training. ==Too few to learn from==: the generator memorises noise.',
-        'Lean toward high scores, e^(y − y*): better. But the top bin still gets <b>27%</b> of the training — on the same two points.',
-        'MINs multiplies by a ==trust factor== N_y/(N_y + K): near 1 where many points share a score, small where few do. The top bin drops to <b>15%</b>; the average trained score rises to 1.95.<br>' +
-        'Each data point counts w = p(y)/p_D(y): 0.35 for a middling point, 7.6 for one of the best two.'
+        'A generator g trained on the data as it is learns ==mostly middling scores==.<br>The average trained score is 1.30, while the best is 2.85.',
+        'A generator trained on the best scores only has two data points to learn from.<br>==Two points are too few==, and the generator memorises noise.',
+        'A lean toward high scores, e^(y − y*), does better.<br>But the top bin still gets <b>27%</b> of the training, on the same two points.',
+        'MINs multiplies by a ==trust factor== N_y/(N_y + K), near 1 where many points share a score and small where few do.<br>The top bin drops to <b>15%</b>, and the average trained score rises to 1.95.<br>' +
+        'Each point counts w = p(y)/p_D(y).<br>Middling points count 0.35, and top points 7.6.'
       ][st]);
     }
     var show = function (k) { st = Math.max(0, Math.min(3, k)); draw(); };
@@ -231,9 +231,9 @@ IE437.widget('mins-explain', function (host, opts) {
       t3(PX(4.4), PY(pred(4.3)) + 20, 'they disagree', { 'text-anchor': 'end', 'font-size': 11, 'font-weight': 700, fill: RED });
     }
     host.querySelector('[data-note]').innerHTML = hl([
-      'Ask g for a score y, then hand the design it makes to ==f̂, a forward model trained separately==. On the dashed line the round trip closes: f̂ gives back the score asked.',
-      'Inside the data it closes: ask 2, get 2. Past the data’s best score (2.85) ==a gap opens==: g has never made such designs, so at least one model is guessing.',
-      'MINs raises y ==while the gap stays inside the band==, (y − f̂)² ≤ ε₁: up to about ' + YT.toFixed(1) + '.<br>Ask 4.3 and f̂ answers ' + pred(4.3).toFixed(1) + '. The models disagree, so ==trust neither number==.'
+      'The method asks g for a score y and hands the design to ==f̂, a forward model trained separately==.<br>On the dashed line the round trip closes, because f̂ gives back the score asked.',
+      'The trip closes inside the data, where a request of 2 gets 2.<br>==A gap opens== past the data’s best score, 2.85.<br>g has never made such designs, so at least one model is guessing.',
+      'MINs raises y ==while the gap stays inside the band== (y − f̂)² ≤ ε₁, up to about ' + YT.toFixed(1) + '.<br>A request of 4.3 gets ' + pred(4.3).toFixed(1) + ' from f̂.<br>The models disagree, so ==neither number can be trusted==.'
     ][qs]);
   }
   var show3 = function (k) { qs = Math.max(0, Math.min(2, k)); draw3(); };

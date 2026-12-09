@@ -81,9 +81,9 @@ IE437.widget('elbo-views', function (host, opts) {
         t(PX(wm) + 16, (PY(lm) + PY(ml)) / 2 + 4, 'gap ≥ 0', { fill: RED, 'font-weight': 700 });
       }
       host.querySelector('[data-note]').innerHTML = hl([
-        'Two values of w, and the curve log w. The curve ==bends down==: it is concave — the mirror image of Lecture 1\'s convex functions.',
-        '<b style="color:' + BLUE + '">log of the average</b> ' + lm.toFixed(3) + ' &nbsp;≥&nbsp; <b style="color:' + AMBER + '">average of the logs</b> ' + ml.toFixed(3).replace('-', '−') +
-        '. The chord of a concave curve lies below the curve — for any two points, any weights, and so for any average.'
+        'The picture shows two values of w and the curve log w.<br>The curve ==bends down==, so it is concave, the mirror image of Lecture 1\'s convex functions.',
+        '<b style="color:' + BLUE + '">log of the average</b> = ' + lm.toFixed(3) + ' is at least the <b style="color:' + AMBER + '">average of the logs</b> = ' + ml.toFixed(3).replace('-', '−') +
+        '.<br>The chord of a concave curve lies below the curve for any two points and any weights, and so for any average.'
       ][st]);
     }
     var show = function (k) { st = Math.max(0, Math.min(1, k)); draw(); };
@@ -148,12 +148,12 @@ IE437.widget('elbo-views', function (host, opts) {
       var rows = [{ c: SLATE, fill: SLATE, dash: '5 4', t: 'prior p(z)' }, { c: AMBER, t: 'how well z explains x: p(x|z)' }];
       if (pst >= 2) rows.push({ c: INK, fill: SLATE, t: 'posterior p(z|x)' });
       key(ps, pL, pT, rows);
-      E('text', { x: PW / 2, y: PH - 6, 'text-anchor': 'middle', 'font-style': 'italic', 'font-size': 10.5, fill: INK, 'fill-opacity': .5, text: 'code z — the decoder says x = z² + noise' }, ps);
+      E('text', { x: PW / 2, y: PH - 6, 'text-anchor': 'middle', 'font-style': 'italic', 'font-size': 10.5, fill: INK, 'fill-opacity': .5, text: 'code z; the decoder says x = z² + noise' }, ps);
       host.querySelector('[data-note]').innerHTML = hl([
-        'Which codes could have produced the design x = 2? The decoder says x = z² + noise, so ==only z near ±1.4==.',
-        'Draw codes from the prior and check each: <b style="color:' + AMBER + '">' + HITS + ' of 40</b> explain x; the rest are wasted. The evidence is the average of p(x|z) over such draws.<br><br>' +
-        'With one factor, about 1 draw in 4 is useful on average. With ten factors that must each land this well: ==about 1 in 800 000==.',
-        'Bayes\' rule: prior × likelihood ÷ evidence = the ==posterior, with two peaks==. This is what a simple q will have to imitate.'
+        'Which codes could have produced the design x = 2?<br>The decoder says x = z² + noise, so ==only z near ±1.4== can.',
+        'Codes drawn from the prior are checked one by one.<br><b style="color:' + AMBER + '">' + HITS + ' of 40</b> explain x, and the rest are wasted.<br>The evidence is the average of p(x|z) over such draws.<br><br>' +
+        'With one factor, about 1 draw in 4 is useful on average.<br>With ten factors that must each land this well, ==about 1 in 800 000== is useful.',
+        'Bayes\' rule divides prior × likelihood by the evidence and gives the ==posterior, with two peaks==.<br>A simple q will have to imitate this posterior.'
       ][pst]);
     }
     var pshow = function (j) { pst = Math.max(0, Math.min(2, j)); pdraw(); };
@@ -213,8 +213,8 @@ IE437.widget('elbo-views', function (host, opts) {
       '= ELBO &nbsp;<b style="color:' + BLUE + '">' + e.toFixed(2).replace('-', '−') + '</b><br>' +
       '+ KL(q‖p(z|x)) &nbsp;<b style="color:' + AMBER + '">' + k.toFixed(2) + '</b></div>' +
       '<div style="margin-top:8px;border-top:1px solid rgba(22,24,29,.1);padding-top:8px">' +
-      (k < 0.8 ? 'The best one-bump q sits on ==one peak==. Two peaks cannot be covered by one Gaussian, so a gap of about log 2 remains.'
-        : 'Move q: the evidence line ==never moves==. Whatever the ELBO gains, the KL gap loses.') + '</div>');
+      (k < 0.8 ? 'The best one-bump q sits on ==one peak==.<br>One Gaussian cannot cover two peaks, so a gap of about log 2 remains.'
+        : 'As q moves, the evidence line ==never moves==.<br>Whatever the ELBO gains, the KL gap loses.') + '</div>');
   }
   var slM = IE437.slider(host.querySelector('[data-m]'), {
     label: 'mean m', min: -2, max: 2, step: 0.01, value: m, width: 110,

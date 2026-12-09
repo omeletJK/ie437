@@ -141,17 +141,18 @@ IE437.widget('flow-balance', function (host, opts) {
     st = Math.max(0, Math.min(N, i));
     draw();
     host.querySelector('[data-note]').innerHTML = [
-      'A design is a pair of parts, built one part at a time from the empty start. ' +
-      '<b>AB can be built in two orders</b>: A first, or B first.<br>' +
-      'R(x), the reward of a finished design: AA 1, AB 2, BB 1. ' +
-      'The goal: draw each design with probability P(x) = R(x)/Z, where Z = 1 + 2 + 1 = 4 — so 25%, 50%, 25%.',
-      'First try: weight each building order by the reward of the design it ends at — 1, 2, 2, 1, of 6 in all.<br>' +
-      'AB collects 2 + 2 = 4 of 6 = <b style="color:#D64545">67%</b>, not 50%. ' +
+      'A design is a pair of parts, built one part at a time from the empty start.<br>' +
+      '<b>AB can be built in two orders</b>, A first or B first.<br>' +
+      'The finished designs have rewards R(AA) = 1, R(AB) = 2 and R(BB) = 1.<br>' +
+      'The goal is to draw each design with probability P(x) = R(x)/Z, with Z = 4, so 25%, 50% and 25%.',
+      'A first try weights each building order by the reward of the design it ends at, 1, 2, 2 and 1, of 6 in all.<br>' +
+      'AB collects 2 + 2 = 4 of 6 = <b style="color:#D64545">67%</b>, not 50%.<br>' +
       '==A design is over-drawn once per extra building order.==',
-      'Put a flow F(s → s′) on every step. Into a finished design flows its reward R(x); ' +
-      'through a partial one, <b>in = out</b>: A takes in 2, passes on 1 + 1.<br>' +
-      'The sampler steps by the share of the outflow: A with 2/4, then AB with 1/2. ' +
-      'P(AB) = 2/4 × 1/2 + 2/4 × 1/2 = 1/2. ==Every design comes out at exactly R(x)/Z.=='
+      'A flow F(s → s′) sits on every step.<br>' +
+      'A finished design takes in its reward R(x), and a partial one passes on what it takes in.<br>' +
+      'A takes in 2 and passes on 1 + 1.<br>' +
+      'The sampler steps by the share of the outflow, A with 2/4, then AB with 1/2.<br>' +
+      'P(AB) = 2/4 × 1/2 + 2/4 × 1/2 = 1/2, so ==every design comes out at exactly R(x)/Z==.'
     ][st].replace(/==(.+?)==/g, '<span class="hl">$1</span>');
   }
   show(0);

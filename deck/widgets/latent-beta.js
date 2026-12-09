@@ -184,12 +184,12 @@ IE437.widget('latent-beta', function (host, opts) {
     drawLatent(beta); drawDesigns(beta);
     var sum = (codeVar(0, beta) + blurVar(0, beta) + codeVar(1, beta) + blurVar(1, beta)) / 2;
     var kl = klAgg(beta), rc = reconRMSE(beta);
-    var verdict = beta < 1 ? '<span style="color:' + AMBER + '">the codes spill outside the prior &mdash; ' +
-        'draw z from N(0, I) and the decoder lands where it was never trained</span>'
-      : beta > 1 ? '<span style="color:' + AMBER + '">the codes are collapsing toward the origin &mdash; ' +
-        'the blur has swallowed them and every design decodes to the average one</span>'
-      : '<span style="color:' + BLUE + '">the aggregate code <b>is</b> the prior, exactly &mdash; ' +
-        'every z the decoder will ever be handed is a z it has seen</span>';
+    var verdict = beta < 1 ? '<span style="color:' + AMBER + '">The codes spill outside the prior.<br>' +
+        'A z drawn from N(0, I) lands where the decoder was never trained.</span>'
+      : beta > 1 ? '<span style="color:' + AMBER + '">The codes collapse toward the origin.<br>' +
+        'The blur swallows them, and every design decodes to the average one.</span>'
+      : '<span style="color:' + BLUE + '">The aggregate code <b>is</b> the prior, exactly.<br>' +
+        'Every z the decoder will ever be handed is a z it has seen.</span>';
     host.querySelector('[data-val]').textContent = 'beta = ' + (beta < 1 ? beta.toFixed(2) : beta.toFixed(0));
     host.querySelector('[data-num]').innerHTML =
       'code spread<sup>2</sup> <b>' + (sum - (blurVar(0, beta) + blurVar(1, beta)) / 2).toFixed(3) + '</b>' +

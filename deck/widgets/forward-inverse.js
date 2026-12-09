@@ -198,11 +198,10 @@ IE437.widget('forward-inverse', function (host, opts) {
     host.querySelector('[data-val]').textContent = 'y* = ' + y.toFixed(2);
     host.querySelector('[data-num]').innerHTML =
       'Every point of that curve is worth exactly ' + y.toFixed(2) + ', and ' +
-      '<span style="color:' + BLUE + '">' + (nA + nB) + ' designs in D sit on it</span> (' +
-      nA + ' near A, ' + nB + ' near B). &nbsp;' +
+      '<span style="color:' + BLUE + '">' + (nA + nB) + ' designs in D sit on it</span>.<br>' +
       '<span style="color:' + RED + '">Its midpoint is a design worth <b>' + F(C.x, C.y).toFixed(2) +
-      '</b></span> &mdash; what a deterministic inverse map returns. ' +
-      '<span style="color:var(--ink4)">Best in D: ' + DMAX.toFixed(2) + '.</span>';
+      '</b></span>.<br>' +
+      '<span style="color:var(--ink4)">The best design in D is worth ' + DMAX.toFixed(2) + '.</span>';
   }
 
   IE437.slider(host.querySelector('[data-sl]'), {

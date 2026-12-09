@@ -260,24 +260,24 @@ IE437.widget('condition-shift', function (host, opts) {
     var head =
       '<span style="color:' + AMBER + '">①</span> asked for: <b>' + g.toFixed(2) + '</b><br>' +
       '<span style="color:' + BLUE + '">②</span> design returned: <b>x = ' + xd.toFixed(2) + '</b> ' +
-      '<span style="color:var(--ink3)">&mdash; ' + (inside ? 'among the measured designs' : 'past the measured designs') + '</span><br>';
+      '<span style="color:var(--ink3)">, ' + (inside ? 'among the measured designs' : 'past the measured designs') + '</span><br>';
     if (!TRIP) {
       host.querySelector('[data-num]').innerHTML = head +
         '<span style="color:' + col + '">③</span> you get: <b style="color:' + col + '">' + got.toFixed(2) + '</b> ' +
-        '<span style="color:var(--ink3)">&mdash; the best measured design is ' + BEST.toFixed(2) + '</span>';
-      if (inside) v = '<span style="color:' + SLATE + '">Inside the data: you get what you ask for.</span>';
-      else if (got > BEST && got >= g - 0.06) v = '<span style="color:' + GREEN + '">Just past the data: still about what you asked &mdash; better than every measured design.</span>';
-      else if (got > BEST) v = '<span style="color:' + AMBER + '">Further past: less than you asked, though still above the data&rsquo;s best.</span>';
-      else v = '<span style="color:' + RED + '">Far past the data: the learned link was a guess &mdash; you get less than the data already had.</span>';
+        '<span style="color:var(--ink3)">, against ' + BEST.toFixed(2) + ' for the best measured design</span>';
+      if (inside) v = '<span style="color:' + SLATE + '">Inside the data you get what you ask for.</span>';
+      else if (got > BEST && got >= g - 0.06) v = '<span style="color:' + GREEN + '">Just past the data you still get about what you asked, more than any measured design.</span>';
+      else if (got > BEST) v = '<span style="color:' + AMBER + '">Further past, you get less than you asked, but still more than the data&rsquo;s best.</span>';
+      else v = '<span style="color:' + RED + '">Far past the data the link was a guess, so you get less than the data had.</span>';
     } else {
       var shut = Math.abs(g - r) <= TOL;
       host.querySelector('[data-num]').innerHTML = head +
         '<span style="color:' + (shut ? TEAL : RED) + '">④</span> forward model f̂ says: <b style="color:' + (shut ? TEAL : RED) + '">' + r.toFixed(2) +
-        '</b> <span style="color:var(--ink3)">&mdash; gap to the request ' + Math.abs(g - r).toFixed(2) + (shut ? ', closes' : ', open') + '</span><br>' +
+        '</b> <span style="color:var(--ink3)">, a gap of ' + Math.abs(g - r).toFixed(2) + (shut ? ' that closes' : ' that stays open') + '</span><br>' +
         '<span style="color:var(--ink3)">③ true score, hidden from the method: ' + got.toFixed(2) + '</span>';
-      if (gi === PICK) v = '<span style="color:' + TEAL + '">MINs&rsquo; pick: the highest request whose round trip still closes.</span>';
-      else if (shut) v = '<span style="color:' + TEAL + '">The round trip closes: the two models agree.</span>';
-      else v = '<span style="color:' + RED + '">Open: the models disagree &mdash; the design has left the data.</span>';
+      if (gi === PICK) v = '<span style="color:' + TEAL + '">MINs picks this request, the highest whose round trip still closes.</span>';
+      else if (shut) v = '<span style="color:' + TEAL + '">The round trip closes, so the two models agree.</span>';
+      else v = '<span style="color:' + RED + '">The trip stays open, so the design has left the data.</span>';
     }
     host.querySelector('[data-v]').innerHTML = v;
   }

@@ -156,10 +156,10 @@ IE437.widget('kl-tilt', function (host, opts) {
       'distance from the generator, KL <b>' + T.KL.toFixed(2) + '</b>' +
       '<br><span style="color:var(--ink3)">the data: average 1.52, best 2.43</span>';
     host.querySelector('[data-note]').innerHTML = st
-      ? 'Tilt by <b>μ − 2σ</b> instead. In this example a large β piles q onto the best edge of the data and leaves it there: the pessimistic estimate suppresses improvements the data does not support. Its reliability still depends on the uncertainty estimate.'
-      : beta === 0 ? 'β = 0: q is the generator itself — designs like the data.'
-      : T.out < 0.3 ? 'A gentle tilt pulls q to the high end of the data, and the truth rises with it — q stays where the generator has mass.'
-      : 'Too hard a tilt overwhelms the generator’s thin tail: q leaves for x = 10, where the surrogate promises 4.3 and the truth is about zero. ==Lecture 5’s failure, as a distribution.=='.replace(/==(.+?)==/g, '<b>$1</b>');
+      ? 'This tilt uses <b>μ − 2σ</b> instead.<br>A large β piles q onto the best edge of the data and leaves it there.<br>The pessimistic estimate suppresses improvements that the data do not support.<br>It still relies on the uncertainty estimate.'
+      : beta === 0 ? 'At β = 0, q is the generator itself, with designs like the data.'
+      : T.out < 0.3 ? 'A gentle tilt pulls q to the high end of the data, and the truth rises with it.<br>q stays where the generator has mass.'
+      : 'Too hard a tilt overwhelms the generator’s thin tail.<br>q leaves for x = 10, where the surrogate promises 4.3 and the truth is about zero.<br>==Lecture 5’s failure returns as a distribution.=='.replace(/==(.+?)==/g, '<b>$1</b>');
   }
   var dial = IE437.slider(host.querySelector('[data-sl]'), {
     bare: true, min: 0, max: 8, step: 0.5, value: beta,

@@ -160,7 +160,7 @@ IE437.widget('manifold-search', function (host, opts) {
     E('text', { x: PX(lp[0]) + 4, y: PY(lp[1]) + 22, 'font-size': 10, fill: GREEN, 'font-weight': 700, text: 'the valid designs' }, sv);
     var sb = c(1.8);
     E('path', { d: 'M' + PX(sb[0]) + ' ' + (PY(sb[1]) - 7) + 'l2 5 5 0 -4 3 2 5 -5 -3 -5 3 2 -5 -4 -3 5 0z', fill: '#fff', stroke: INK, 'stroke-opacity': .55 }, sv);
-    E('text', { x: PX(sb[0]) - 6, y: PY(sb[1]) - 12, 'text-anchor': 'end', 'font-size': 9.5, fill: INK, 'fill-opacity': .55, text: 'true best — never measured' }, sv);
+    E('text', { x: PX(sb[0]) - 6, y: PY(sb[1]) - 12, 'text-anchor': 'end', 'font-size': 9.5, fill: INK, 'fill-opacity': .55, text: 'true best, never measured' }, sv);
     D.forEach(function (d) { E('circle', { cx: PX(d.x[0]), cy: PY(d.x[1]), r: 2.7, fill: INK }, sv); });
     E('text', { x: PX(0), y: CH - 1, 'text-anchor': 'middle', 'font-size': 9.5, 'font-style': 'italic', fill: INK, 'fill-opacity': .45, text: 'design x = (x₁, x₂)' }, sv);
   }
@@ -218,10 +218,10 @@ IE437.widget('manifold-search', function (host, opts) {
     }
     E('text', { x: PX(0), y: CH - 4, 'text-anchor': 'middle', 'font-size': 10, 'font-style': 'italic', fill: INK, 'fill-opacity': .45, text: 'a design x = (x₁, x₂);  its code t = how far along the road' }, sv);
     host.querySelector('[data-note]').innerHTML = [
-      'A design is two numbers, but only points on the <b style="color:' + GREEN + '">road</b> are real designs. The decoder gives each road point one number — <b>how far along the road</b>, like a milepost. That number is the code <i>t</i>.',
-      '<b>Search the plane.</b> From the best measured design, climb the surrogate. Within two steps the path <span class="hl">leaves the road</span>: the answer is not a design, though the surrogate promises <b>' + f2(fhx(XP[XP.length - 1])) + '</b>.',
-      '<b>Search the code.</b> Move only along the road, by changing <i>t</i>. Every candidate is a design — <span class="hl">valid by construction</span>. The search runs to the end of the road.',
-      '<b>But is it good?</b> True value ' + f2(g(TB)) + '. The best design (★ ' + f2(g(1.8)) + ') lies <b>past the measured stretch</b>, where the predictor only guesses. <span class="hl">Valid is not reliable</span> — Lecture 5’s tools are still needed.'
+      'A design is two numbers, but only points on the <b style="color:' + GREEN + '">road</b> are real designs.<br>The decoder gives each road point one number, <b>how far along the road</b> it lies.<br>That number is the code <i>t</i>.',
+      '<b>Search the plane.</b><br>The search climbs the surrogate from the best measured design.<br>Within two steps the path <span class="hl">leaves the road</span>.<br>The answer is not a design, although the surrogate promises <b>' + f2(fhx(XP[XP.length - 1])) + '</b>.',
+      '<b>Search the code.</b><br>The search moves only along the road, by changing <i>t</i>.<br>Every candidate is a design, <span class="hl">valid by construction</span>.<br>The search runs to the end of the road.',
+      '<b>Is the answer good?</b><br>Its true value is ' + f2(g(TB)) + '.<br>The best design is the ★ at ' + f2(g(1.8)) + '.<br>It lies <b>past the measured stretch</b>, and there the predictor only guesses.<br><span class="hl">Valid is not reliable.</span><br>Lecture 5’s tools are still needed.'
     ][st];
   }
   function drawG4() {
@@ -239,10 +239,10 @@ IE437.widget('manifold-search', function (host, opts) {
       'and true, on average <b style="color:' + (mt > 0.85 ? GREEN : INK) + '">' + f2(mt) + '</b><br>' +
       '<span style="color:var(--ink3)">the data: average 0.68, best 1.40</span>';
     host.querySelector('[data-note]').innerHTML = sg === 0
-      ? 'No guidance: the sampler reproduces the data — mostly valid, mostly average. A few samples fall off the curve: a learned density has tails.'
+      ? 'Without guidance the sampler reproduces the data, mostly valid and mostly average.<br>A few samples fall off the curve, because a learned density has tails.'
       : sg <= 1.5
-      ? 'A little guidance moves samples along the curve toward higher predictions; on the valid samples, prediction and truth rise together.'
-      : 'More guidance stops paying: the valid samples are worth no more, and more samples leave the valid set — the surrogate’s gradient off the curve, where it has no data, pulls them out. <span class="hl">Here the failure is validity</span>, not over-prediction on the valid designs.';
+      ? 'A little guidance moves samples along the curve toward higher predictions.<br>Valid samples rise in prediction and truth.'
+      : 'More guidance stops paying, because the valid samples are worth no more.<br>More samples leave the valid set, pulled out by the surrogate’s gradient off the curve, where it has no data.<br><span class="hl">The failure here is validity</span>, not over-prediction on the valid designs.';
   }
   /* forward against inverse: climb f_hat(x), or sample where designs live and keep what is predicted good */
   var FTH = 1.1;
@@ -287,10 +287,10 @@ IE437.widget('manifold-search', function (host, opts) {
     kv.forEach(function (q) { mp += fhx(q.x); mt += g(q.t); });
     if (kv.length) { mp /= kv.length; mt /= kv.length; }
     host.querySelector('[data-note]').innerHTML = [
-      'A design is two numbers, but only points on the <b style="color:' + GREEN + '">road</b> are real designs. The measured designs (●) cover part of it. Two ways to use them.',
-      '<b>Forward — search a model.</b> Fit f̂(x), then climb it from the best measured design. The climb <span class="hl">hunts the surrogate’s error</span>: it leaves the road, and f̂ promises <b>' + f2(fhx(XP[XP.length - 1])) + '</b> for a point that is not a design. Lecture 5’s failure.',
-      '<b>Inverse — sample a model.</b> Learn where designs live, ask for a good score, and draw. ' + K.length + ' of ' + S.length + ' samples are predicted ≥ ' + FTH.toFixed(1) + ': predicted <b>' + f2(mp) + '</b>, truly <b>' + f2(mt) + '</b>. <span class="hl">No arg-max, no attacker.</span>',
-      '<b>The price.</b> The samples stay on the measured stretch. The true best (★ ' + f2(g(1.8)) + ') lies past it. To get there the generator needs a performance signal — <span class="hl">and there Lecture 5’s failure can return</span>.'
+      'A design is two numbers, but only points on the <b style="color:' + GREEN + '">road</b> are real designs.<br>The measured designs, drawn as ●, cover part of it.<br>There are two ways to use them.',
+      '<b>Forward design searches a model.</b><br>It fits f̂(x), then climbs it from the best measured design.<br>The climb <span class="hl">hunts the surrogate’s error</span> and leaves the road.<br>f̂ promises <b>' + f2(fhx(XP[XP.length - 1])) + '</b> for a point that is not a design, which is Lecture 5’s failure.',
+      '<b>Inverse design samples a model.</b><br>It learns where designs live, asks for a good score and draws.<br>' + K.length + ' of ' + S.length + ' samples are predicted ≥ ' + FTH.toFixed(1) + ', with an average prediction of <b>' + f2(mp) + '</b> and a true average of <b>' + f2(mt) + '</b>.<br><span class="hl">A sampler has no arg-max for errors to win.</span>',
+      '<b>Sampling has a cost.</b><br>The samples stay on the measured stretch, and the true best, the ★ at ' + f2(g(1.8)) + ', lies past it.<br>The generator needs a performance signal to get there, <span class="hl">and with it Lecture 5’s failure can return</span>.'
     ][st];
   }
   function draw() { while (sv.firstChild) sv.removeChild(sv.firstChild); (FI ? drawFI : G1 ? drawG1 : drawG4)(); }

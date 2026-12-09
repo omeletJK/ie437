@@ -65,7 +65,7 @@ IE437.widget('cbas-ladder', function (host, opts) {
     '<div data-c></div><div style="width:320px;display:flex;flex-direction:column;gap:10px">' +
     '<div data-read style="font:400 13px/1.6 var(--sans);color:var(--ink2)"></div>' +
     '<div data-note style="font:400 13px/1.6 var(--sans);color:var(--ink2);border-top:1px solid rgba(22,24,29,.1);padding-top:9px"></div></div></div>';
-  var CW = 600, CH = 180, L = 16, Rm = 16, TOP = 24, B = 30, X0 = 0, X1 = 8;
+  var CW = 600, CH = 162, L = 16, Rm = 16, TOP = 24, B = 30, X0 = 0, X1 = 8;
   var sv = IE437.svg(CW, CH); host.querySelector('[data-c]').appendChild(sv);
   var PX = function (v) { return L + (v - X0) / (X1 - X0) * (CW - L - Rm); };
   var YM = 2.7, BASE = CH - B, PY = function (v) { return BASE - Math.min(v, YM) / YM * (BASE - TOP); };
@@ -140,19 +140,19 @@ IE437.widget('cbas-ladder', function (host, opts) {
 
   var r1 = R[0];
   var NOTES = [
-    '<b>Line 1</b> — propose from the generator; round 1 proposes from the prior. ==None of the 20 reaches the target==: with the bar at 6 at once, every weight in line 3 would be 0.',
-    '<b>Line 2</b> — set the bar at the 80th percentile of this round\'s scores: γ₁ = ' + fx(r1.bar) + '. The best 4 of 20 clear it — an easy request.',
-    '<b>Line 3</b> — weigh: 1 right of the bar, 0 left of it. Round 1 proposes from the prior, so p/q = 1 and the four count equally.',
-    '<b>Line 4</b> — refit q to the weighted designs: their weighted mean and variance. The generator moves right.'
+    '<b>Propose.</b><br>Round 1 proposes from the prior.<br>==None of the 20 reaches the target==, so a bar at 6 at once would give every weight 0.',
+    '<b>Set the bar.</b><br>The bar sits at the 80th percentile of this round\'s scores, γ₁ = ' + fx(r1.bar) + '.<br>The best 4 of 20 clear it, so the request is easy.',
+    '<b>Weight.</b><br>A design right of the bar weighs 1, and one left of it weighs 0.<br>Round 1 proposes from the prior, so p/q = 1 and the four count equally.',
+    '<b>Refit.</b><br>q takes the weighted mean and variance of the weighted designs.<br>The generator moves right.'
   ];
   for (r = 1; r < NR; r++) {
     NOTES.push(r === 1
-      ? '<b>Round 2</b> — lines 1–4 again, proposing from the refit. Now q is not the prior, so line 3\'s ratio p/q matters — dot size is weight. γ₂ = ' + fx(R[1].bar) + '.'
+      ? '<b>Round 2</b> repeats the four lines, proposing from the refit.<br>q is no longer the prior, so the ratio p/q matters, and dot size shows the weight.<br>The bar is γ₂ = ' + fx(R[1].bar) + '.'
       : R[r].bar >= T
-        ? '<b>Round ' + (r + 1) + '</b> — the percentile passes the target, so line 2 caps the bar at γ = ' + T + '. ' + reach(R[r].dots) + ' of 20 already pass.'
-        : '<b>Round ' + (r + 1) + '</b> — the same four lines, one rung higher: γ' + sub(r + 1) + ' = ' + fx(R[r].bar) + '.');
+        ? 'In <b>round ' + (r + 1) + '</b> the percentile passes the target, so the bar is capped at γ = ' + T + '.<br>' + reach(R[r].dots) + ' of 20 already pass.'
+        : '<b>Round ' + (r + 1) + '</b> repeats the four lines with a higher bar, γ' + sub(r + 1) + ' = ' + fx(R[r].bar) + '.');
   }
-  NOTES.push('The last refit: ==' + reach(LAST.dots) + ' of 20 proposals reach the target==. No round asked for more than its best 20%.');
+  NOTES.push('==' + reach(LAST.dots) + ' of 20 proposals now reach the target==.<br>No round asked for more than its best 20%.');
 
   function light() {
     var sec = host.closest('section'); if (!sec) return;
